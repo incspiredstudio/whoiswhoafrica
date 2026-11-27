@@ -407,7 +407,7 @@ final class AddProfileTest extends TestCase {
 	}
 
 	public function test_REQ_244_the_service_refuses_a_user_without_the_capability(): void {
-		wp_set_current_user( $this->user( 'wiw_reviewer' ) );
+		wp_set_current_user( $this->user( 'wiw_profile_owner' ) );
 		$this->expectException( \DomainException::class );
 		( new AddProfileService() )->create( 'individual', array( 'name' => 'Nobody' ), array( 'https://example.org/x' ), $this->country );
 	}
