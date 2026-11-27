@@ -96,6 +96,9 @@ final class NominationService {
 		if ( null === $archived || (int) $archived ) {
 			throw new \DomainException( 'Choose a current award category.' );
 		}
+		if ( $this->is_nominated( $profile_id, $category_id ) ) {
+			throw new \DomainException( 'Already nominated in this category.' );
+		}
 		$contact_email = trim( $contact_email );
 		if ( '' !== $contact_email && ! is_email( $contact_email ) ) {
 			throw new \DomainException( 'The Contact email is not a valid address.' );
@@ -111,6 +114,7 @@ final class NominationService {
 				'stage'         => 'nominated',
 				'status'        => 'not_live',
 				'source'        => 'staff',
+				'added_by'      => get_current_user_id(),
 				'created_at'    => $now,
 				'updated_at'    => $now,
 			)
@@ -131,6 +135,18 @@ final class NominationService {
 			)
 		);
 		return $id;
+	}
+
+	/**
+	 * Whether a profile already has a nomination in a category (any stage, status or source). Staff only: the Add profile form
+	 * asks it to warn before adding, and add_profile() refuses a second one.
+	 *
+	 * @param int $profile_id  Profile.
+	 * @param int $category_id Category.
+	 */
+	public function is_nominated( int $profile_id, int $category_id ): bool {
+		global $wpdb;
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM ' . AwardsTables::table( AwardsTables::NOMINATIONS ) . ' WHERE profile_id = %d AND category_id = %d', $profile_id, $category_id ) ) > 0; // phpcs:ignore WordPress.DB, WordPress.DB.PreparedSQL.NotPrepared -- fixed table name.
 	}
 
 	/**

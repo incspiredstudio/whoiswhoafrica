@@ -126,7 +126,7 @@ final class AddProfileFormTest extends WpTestCase {
 		$this->assertStringNotContainsString( 'Pickme Unpublished Zq', $html );
 		$this->assertDoesNotMatchRegularExpression( '/<input[^>]+name="(nominee_name|name|profile_name)"/', $html, 'there is no free-text nominee name field' );
 		$this->assertStringContainsString( 'Only existing profiles can be nominated', $this->form()->html( 'Nobody Anywhere' ) );
-		$this->assertStringNotContainsString( '<form method="post"', $this->form()->html( '' ), 'nothing to submit until a profile is found' );
+		$this->assertStringContainsString( 'data-wiw-none="1" hidden="hidden"', $this->form()->html( '' ), 'the no-match message waits for a search' );
 
 		// A made-up or unpublished profile id is refused even when someone posts it by hand.
 		$category = $this->category();
@@ -156,7 +156,7 @@ final class AddProfileFormTest extends WpTestCase {
 		$found = ( new ProfilePicker() )->search( 'Pickme Queued' );
 		$this->assertSame( array( $id ), array_column( $found, 'id' ) );
 		$category = $this->category();
-		$this->assertStringContainsString( 'in the review queue, not public', $this->form()->html( 'Pickme Queued' ) );
+		$this->assertStringContainsString( 'data-wiw-unreviewed="1">This profile is not reviewed yet; it can be nominated but cannot go Live until a reviewer approves it.', $this->form()->html( 'Pickme Queued' ) );
 
 		$service    = NominationService::for_site();
 		$nomination = $service->add_profile( $id, $category );

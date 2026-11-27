@@ -5,7 +5,7 @@
  * up, Move down, Archive or Restore, and Remove (the confirmation step for that one row). Bulk actions repeat Archive, Restore
  * and Remove through the same CategoryService calls, so the capability is checked and the audit row written per category; a
  * category with nominations is skipped with the service's own reason. Rename and the order need one value per category and stay
- * single actions.
+ * single actions. The Nominations count links to the Nominations list filtered to that category (REQ-267).
  *
  * @package WhoIsWho
  */
@@ -169,7 +169,13 @@ final class CategoriesTable extends ListTable {
 				/* translators: 1: position, 2: number of categories in the group. */
 				return esc_html( sprintf( __( '%1$d of %2$d', 'whoiswho' ), (int) $item['position'], (int) $item['of'] ) );
 			case 'in_use':
-				return esc_html( (string) $this->categories->nomination_count( (int) $item['id'] ) );
+				$count = $this->categories->nomination_count( (int) $item['id'] );
+				if ( 0 === $count ) {
+					return esc_html( '0' );
+				}
+				/* translators: 1: number of nominations, 2: category name. */
+				$label = sprintf( _n( '%1$d nomination in %2$s: show it', '%1$d nominations in %2$s: show them', $count, 'whoiswho' ), $count, (string) $item['title'] );
+				return '<a class="wiw-awards-count-link" href="' . esc_url( add_query_arg( 'category', (int) $item['id'], admin_url( 'admin.php?page=' . NominationsSwitch::SCREEN ) ) ) . '" aria-label="' . esc_attr( $label ) . '">' . esc_html( (string) $count ) . '</a>';
 		}
 		return '';
 	}

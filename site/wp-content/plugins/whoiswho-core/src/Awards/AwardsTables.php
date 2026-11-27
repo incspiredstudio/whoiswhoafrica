@@ -1,6 +1,7 @@
 <?php
 /**
- * Table definitions of the Awards module (REQ-034, REQ-266, REQ-267, REQ-268, REQ-202). Stage is Nominated or Winner; status is
+ * Table definitions of the Awards module (REQ-034, REQ-266, REQ-267, REQ-268, REQ-202): editions, award groups, categories,
+ * nominations and their change log. A staff-added nomination records who added it (added_by). Stage is Nominated or Winner; status is
  * Live or Not live; there is no Ineligible, Declined, Shortlisted or Finalist value, and no judge, conflict or score column
  * (judging happens offline, D-064). No Awards table has a foreign key to, or a column about, any commercial table: the Awards
  * module has no reference to Commerce (REQ-199).
@@ -21,13 +22,16 @@ final class AwardsTables {
 	public const CATEGORIES   = 'wiw_award_categories';
 	public const NOMINATIONS  = 'wiw_nominations';
 	public const CHANGES      = 'wiw_nomination_changes';
+	public const GROUPS_TABLE = 'wiw_award_groups';
 	public const STAGES       = array( 'nominated', 'winner' );
 	public const STATUSES     = array( 'not_live', 'live' );
 	public const SOURCES      = array( 'public_form', 'staff' );
 	public const CHANGE_TYPES = array( 'stage', 'status', 'removal' );
 
 	/**
-	 * The five award groups categories sit under (REQ-266), key => label.
+	 * The five award groups the site started with (REQ-266), key => label. Groups are data now (the wiw_award_groups table,
+	 * managed on the Award categories screen): this list only seeds that table (migration 2026112720) and is the fallback
+	 * AwardGroups reads while the table does not exist yet. Read groups through AwardGroups, never from here.
 	 */
 	public const GROUPS = array(
 		'leadership-public-impact'     => 'Leadership and Public Impact',
@@ -36,6 +40,16 @@ final class AwardsTables {
 		'professional-excellence'      => 'Professional Excellence',
 		'industry-institutional-recog' => 'Industry and Institutional Recognition',
 	);
+
+	public const GROUPS_DEFINITION = 'id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+		slug varchar(40) NOT NULL,
+		title varchar(120) NOT NULL,
+		sort_order int(11) NOT NULL DEFAULT 0,
+		archived tinyint(1) unsigned NOT NULL DEFAULT 0,
+		created_at datetime NOT NULL,
+		PRIMARY KEY  (id),
+		UNIQUE KEY slug (slug),
+		KEY archived_order (archived, sort_order)';
 
 	public const EDITIONS_DEFINITION = 'id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 		title varchar(120) NOT NULL,
@@ -81,6 +95,7 @@ final class AwardsTables {
 		nomination_sent_at datetime NULL,
 		winner_sent_by bigint(20) unsigned NULL,
 		winner_sent_at datetime NULL,
+		added_by bigint(20) unsigned NULL,
 		created_at datetime NOT NULL,
 		updated_at datetime NOT NULL,
 		PRIMARY KEY  (id),
@@ -117,10 +132,11 @@ final class AwardsTables {
 	 */
 	public static function definitions(): array {
 		return array(
-			self::EDITIONS    => self::EDITIONS_DEFINITION,
-			self::CATEGORIES  => self::CATEGORIES_DEFINITION,
-			self::NOMINATIONS => self::NOMINATIONS_DEFINITION,
-			self::CHANGES     => self::CHANGES_DEFINITION,
+			self::EDITIONS     => self::EDITIONS_DEFINITION,
+			self::GROUPS_TABLE => self::GROUPS_DEFINITION,
+			self::CATEGORIES   => self::CATEGORIES_DEFINITION,
+			self::NOMINATIONS  => self::NOMINATIONS_DEFINITION,
+			self::CHANGES      => self::CHANGES_DEFINITION,
 		);
 	}
 }

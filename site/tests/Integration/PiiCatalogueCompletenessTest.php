@@ -23,6 +23,7 @@ final class PiiCatalogueCompletenessTest extends TestCase {
 	 */
 	private const NO_PERSONAL_TABLES = array(
 		'wiw_award_categories'            => 'Category titles and rules, set by staff.',
+		'wiw_award_groups'                => 'Award group keys, titles and order, set by staff (REQ-266).',
 		'wiw_curation_screen_audit_probe' => 'Scratch table made by a test.',
 		'wiw_duplicates'                  => 'Pairs of profile ids with a staff reason.',
 		'wiw_editions'                    => 'Edition wording set by staff.',

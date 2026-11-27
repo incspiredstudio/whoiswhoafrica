@@ -121,10 +121,20 @@ final class PublicNominee {
 		$this->category_id = (int) $row['category_id'];
 		$this->category    = (string) $row['category_title'];
 		$this->group_key   = (string) $row['group_key'];
-		$this->group       = AwardsTables::GROUPS[ $this->group_key ] ?? $this->group_key;
+		$this->group       = self::group_title( $this->group_key );
 		$this->year        = (int) ( $row['edition_year'] ?? 0 ) > 0 ? (int) $row['edition_year'] : (int) substr( (string) $row['created_at'], 0, 4 );
 		$this->is_winner   = 'winner' === $row['stage'];
 		$this->citation    = isset( $row['citation'] ) ? (string) $row['citation'] : '';
+	}
+
+	/**
+	 * A group's name from the award groups (REQ-266), or the key when the group is unknown.
+	 *
+	 * @param string $key Group key.
+	 */
+	private static function group_title( string $key ): string {
+		$title = AwardGroups::for_site()->title( $key );
+		return '' === $title ? $key : $title;
 	}
 
 	/**

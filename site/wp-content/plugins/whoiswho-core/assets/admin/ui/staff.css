@@ -485,3 +485,207 @@ h3.wiw-card__title { font-size: 15px; }
 	.wiw-staff .wiw-next-step,
 	.wiw-staff .wiw-save-hint { flex-basis: 100%; }
 }
+
+/* ================================================================ Awards (REQ-266, REQ-267, REQ-202, REQ-031). */
+
+/* Award groups card, Nominations filters and counts, the type-ahead profile picker, and the one-click row controls. Admin
+ * neutrals and the scheme colour only; no brand values. */
+
+.wiw-staff .wiw-awards-note { color: var(--wiw-muted); font-size: 13px; }
+.wiw-staff .wiw-awards-scroll { max-width: 100%; overflow-x: auto; }
+.wiw-staff .wiw-groups-table input.wiw-input { max-width: 100%; min-height: 32px; width: 18rem; }
+.wiw-staff .wiw-groups-table td { vertical-align: middle; }
+.wiw-staff .wiw-inline-choice { align-items: center; display: inline-flex; flex-wrap: wrap; gap: 6px; }
+
+/* Filters and counts. */
+.wiw-staff .wiw-awards-filters { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 12px; }
+.wiw-staff .wiw-awards-filters select { max-width: 100%; min-height: 36px; }
+.wiw-staff .wiw-awards-summary ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0 0 12px; padding: 0; }
+.wiw-staff .wiw-awards-summary li { margin: 0; }
+
+.wiw-staff .wiw-awards-summary a {
+	align-items: center;
+	background: var(--wiw-surface);
+	border: 1px solid var(--wiw-line);
+	border-radius: 999px;
+	color: var(--wiw-text);
+	display: inline-flex;
+	gap: 6px;
+	min-height: 32px;
+	padding: 2px 12px;
+	text-decoration: none;
+}
+
+.wiw-staff .wiw-awards-summary a[aria-current="true"] { border-color: var(--wiw-accent); box-shadow: inset 0 0 0 1px var(--wiw-accent); }
+.wiw-staff .wiw-awards-summary a:focus-visible { box-shadow: var(--wiw-ring); outline: none; }
+.wiw-staff .wiw-awards-count { background: var(--wiw-soft); border-radius: 999px; font-weight: 600; padding: 0 8px; }
+
+/* The type-ahead profile picker. */
+.wiw-staff .wiw-awards-picker { position: relative; }
+.wiw-staff .wiw-awards-combo { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; position: relative; }
+.wiw-staff .wiw-awards-combo input.wiw-input { flex: 1 1 16rem; max-width: 32rem; min-width: 0; }
+.wiw-staff .wiw-awards-nojs[hidden] { display: none; }
+
+.wiw-staff .wiw-awards-listbox {
+	background: var(--wiw-surface);
+	border: 1px solid var(--wiw-line-strong);
+	border-radius: 6px;
+	box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+	left: 0;
+	list-style: none;
+	margin: 0;
+	max-height: 20rem;
+	max-width: 32rem;
+	overflow-y: auto;
+	padding: 4px 0;
+	position: absolute;
+	right: 0;
+	top: 100%;
+	z-index: 20;
+}
+
+.wiw-staff .wiw-awards-listbox[hidden] { display: none; }
+
+.wiw-staff .wiw-awards-option {
+	cursor: pointer;
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	min-height: 44px;
+	justify-content: center;
+	padding: 6px 12px;
+}
+
+.wiw-staff .wiw-awards-option[aria-selected="true"],
+.wiw-staff .wiw-awards-option:hover { background: var(--wiw-soft); box-shadow: inset 3px 0 0 var(--wiw-accent); }
+.wiw-staff .wiw-awards-option__name { font-weight: 600; }
+.wiw-staff .wiw-awards-option__meta { color: var(--wiw-muted); font-size: 12px; }
+
+.wiw-staff .wiw-awards-picked {
+	align-items: center;
+	background: var(--wiw-soft);
+	border: 1px solid var(--wiw-line);
+	border-radius: var(--wiw-radius);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 0 0 12px;
+	max-width: 36rem;
+	padding: 12px;
+}
+
+.wiw-staff .wiw-awards-picked[hidden] { display: none; }
+
+.wiw-staff .wiw-awards-picked__thumb {
+	align-items: center;
+	background: var(--wiw-line);
+	border-radius: 50%;
+	color: var(--wiw-text);
+	display: inline-flex;
+	flex: none;
+	font-weight: 600;
+	height: 48px;
+	justify-content: center;
+	overflow: hidden;
+	width: 48px;
+}
+
+.wiw-staff .wiw-awards-picked__thumb img { height: 48px; object-fit: cover; width: 48px; }
+.wiw-staff .wiw-awards-picked__body { display: flex; flex: 1 1 12rem; flex-direction: column; gap: 2px; min-width: 0; }
+.wiw-staff .wiw-awards-picked__body .wiw-pill { align-self: flex-start; }
+.wiw-staff .wiw-awards-picked__meta { color: var(--wiw-muted); font-size: 13px; }
+.wiw-staff .wiw-awards-inline-msg { font-size: 13px; margin: 0 0 12px; }
+
+.wiw-staff .wiw-awards-inline-msg[hidden],
+.wiw-staff .wiw-awards-create[hidden] { display: none; }
+
+.wiw-staff .wiw-awards-inline-msg--warn {
+	background: #fcf9e8;
+	border-left: 4px solid #dba617;
+	color: #614200;
+	max-width: 48rem;
+	padding: 8px 12px;
+}
+
+/* Rows: the Nominated / Winner control, the Live switch, the Nominated by column and the highlighted row. */
+.wiw-staff .wiw-awards-segmented {
+	border: 1px solid var(--wiw-line-strong);
+	border-radius: 6px;
+	display: inline-flex;
+	overflow: hidden;
+}
+
+.wiw-staff .wiw-awards-segmented__option {
+	background: var(--wiw-surface);
+	border: 0;
+	color: var(--wiw-text);
+	cursor: pointer;
+	font: inherit;
+	font-size: 13px;
+	min-height: 32px;
+	padding: 4px 12px;
+}
+
+.wiw-staff .wiw-awards-segmented__option + .wiw-awards-segmented__option { border-left: 1px solid var(--wiw-line-strong); }
+.wiw-staff .wiw-awards-segmented__option[aria-pressed="true"] { background: var(--wiw-accent); color: #fff; font-weight: 600; }
+.wiw-staff .wiw-awards-segmented__option:focus-visible { box-shadow: var(--wiw-ring); outline: none; position: relative; }
+
+.wiw-staff .wiw-awards-switch {
+	align-items: center;
+	background: none;
+	border: 0;
+	color: var(--wiw-text);
+	cursor: pointer;
+	display: inline-flex;
+	font: inherit;
+	font-size: 13px;
+	gap: 8px;
+	min-height: 32px;
+	padding: 2px;
+}
+
+.wiw-staff .wiw-awards-switch__track {
+	background: var(--wiw-line-strong);
+	border-radius: 999px;
+	display: inline-block;
+	flex: none;
+	height: 22px;
+	position: relative;
+	width: 40px;
+}
+
+.wiw-staff .wiw-awards-switch__thumb {
+	background: var(--wiw-surface);
+	border-radius: 50%;
+	box-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+	height: 16px;
+	left: 3px;
+	position: absolute;
+	top: 3px;
+	transition: transform .15s ease;
+	width: 16px;
+}
+
+.wiw-staff .wiw-awards-switch[aria-checked="true"] .wiw-awards-switch__track { background: var(--wiw-accent); }
+.wiw-staff .wiw-awards-switch[aria-checked="true"] .wiw-awards-switch__thumb { transform: translateX(18px); }
+.wiw-staff .wiw-awards-switch:focus-visible { box-shadow: var(--wiw-ring); border-radius: 6px; outline: none; }
+.wiw-staff [aria-busy="true"] { opacity: .6; }
+.wiw-staff .wiw-awards-by { display: block; font-weight: 600; }
+.wiw-staff .wiw-awards-by__email { color: var(--wiw-muted); display: block; font-size: 12px; overflow-wrap: anywhere; }
+.wiw-staff .wiw-awards-row-msg { display: block; font-size: 12px; }
+.wiw-staff .wiw-awards-row-msg:empty { display: none; }
+.wiw-staff .wiw-awards-row-msg.is-error { color: var(--wiw-danger); font-weight: 600; }
+.wiw-list-table tr.wiw-awards-row--new > * { background: #f0f6fc; }
+.wiw-list-table tr.wiw-awards-row--new > :first-child { box-shadow: inset 4px 0 0 var(--wiw-accent); }
+
+@media screen and (width <= 782px) {
+	.wiw-staff .wiw-awards-filters { align-items: stretch; flex-direction: column; }
+
+	.wiw-staff .wiw-awards-segmented__option,
+	.wiw-staff .wiw-awards-switch { min-height: 44px; }
+	.wiw-staff .wiw-groups-table input.wiw-input { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wiw-staff .wiw-awards-switch__thumb { transition: none; }
+}

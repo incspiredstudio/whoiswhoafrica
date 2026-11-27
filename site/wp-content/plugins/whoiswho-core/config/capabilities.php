@@ -22,7 +22,7 @@ $wiw_review = array( 'reviewer', 'administrator' );
 $wiw_owner  = array( 'profile_owner' );
 
 return array(
-	'version'      => 7,
+	'version'      => 8,
 	'roles'        => array(
 		'wiw_reviewer'      => array(
 			'label'  => 'Reviewer',
@@ -300,6 +300,12 @@ return array(
 			'roles'  => $wiw_admin,
 		),
 		'wiw_toggle_nominations'        => array(
+			'source' => 'plugin',
+			'roles'  => $wiw_admin,
+			'fixed'  => true,
+		),
+		// Award groups (REQ-266): add, rename, reorder, archive and restore the groups award categories sit under. Administrator only.
+		'wiw_manage_award_groups'       => array(
 			'source' => 'plugin',
 			'roles'  => $wiw_admin,
 			'fixed'  => true,

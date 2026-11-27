@@ -121,6 +121,14 @@ final class AwardsTablesTest extends TestCase {
 		( new Runner( dirname( __DIR__, 3 ) . '/wp-content/plugins/whoiswho-core/migrations', false, false ) )->run();
 		( new Runner( dirname( __DIR__, 3 ) . '/wp-content/plugins/whoiswho-core/migrations', false, false ) )->run();
 		$this->assertSame( 'nominated', $this->nomination()['stage'] );
+		// The five starting groups are rows of the groups table, read through AwardGroups.
+		\WhoIsWho\Core\Awards\AwardGroups::flush();
+		global $wpdb;
+		$slugs = (array) $wpdb->get_col( 'SELECT slug FROM ' . AwardsTables::table( AwardsTables::GROUPS_TABLE ) ); // phpcs:ignore WordPress.DB, WordPress.DB.PreparedSQL.NotPrepared -- fixed name.
+		foreach ( array_keys( AwardsTables::GROUPS ) as $slug ) {
+			$this->assertContains( $slug, $slugs );
+		}
+		$this->assertTrue( \WhoIsWho\Core\Awards\AwardGroups::for_site()->stored() );
 	}
 
 	public function test_REQ_268_nominator_and_contact_columns_are_in_the_pii_catalogue(): void {

@@ -1,8 +1,9 @@
 <?php
 /**
- * Award categories: add, rename, reorder, archive and remove, under the five award groups (REQ-266). Removal is refused while
- * any nomination uses the category. Every change is audited and purges the pages that list categories. A category holds a group,
- * a title and an order only: eligibility and judging criteria are page copy (REQ-200, REQ-260).
+ * Award categories: add, rename, reorder, archive and remove, under the award groups (REQ-266). The groups are read through
+ * AwardGroups; a new category goes into an active group only. Removal is refused while any nomination uses the category. Every
+ * change is audited and purges the pages that list categories. A category holds a group, a title and an order only: eligibility
+ * and judging criteria are page copy (REQ-200, REQ-260).
  *
  * @package WhoIsWho
  */
@@ -29,12 +30,28 @@ final class CategoryService {
 	private AuditLogger $audit;
 
 	/**
+	 * Award groups.
+	 *
+	 * @var AwardGroups
+	 */
+	private AwardGroups $groups;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param AuditLogger $audit Audit logger.
+	 * @param AuditLogger      $audit  Audit logger.
+	 * @param AwardGroups|null $groups Award groups; read with the same audit logger by default.
 	 */
-	public function __construct( AuditLogger $audit ) {
-		$this->audit = $audit;
+	public function __construct( AuditLogger $audit, ?AwardGroups $groups = null ) {
+		$this->audit  = $audit;
+		$this->groups = $groups ?? new AwardGroups( $audit );
+	}
+
+	/**
+	 * The award groups this service files categories under.
+	 */
+	public function groups(): AwardGroups {
+		return $this->groups;
 	}
 
 	/**
@@ -47,7 +64,7 @@ final class CategoryService {
 	/**
 	 * Add a category at the end of its group.
 	 *
-	 * @param string $group Group key (one of AwardsTables::GROUPS).
+	 * @param string $group Group slug (an active award group).
 	 * @param string $title Title.
 	 * @return int New category id.
 	 * @throws \DomainException When not allowed or the input is invalid.
@@ -55,8 +72,11 @@ final class CategoryService {
 	 */
 	public function add( string $group, string $title ): int {
 		$this->require_cap();
-		if ( ! isset( AwardsTables::GROUPS[ $group ] ) ) {
-			throw new \DomainException( 'Choose one of the five award groups.' );
+		if ( ! $this->groups->exists( $group ) ) {
+			throw new \DomainException( 'Choose one of the award groups.' );
+		}
+		if ( ! $this->groups->is_active( $group ) ) {
+			throw new \DomainException( 'This award group is archived. Restore it before adding categories.' );
 		}
 		$title = $this->clean_title( $title );
 		global $wpdb;
@@ -117,8 +137,8 @@ final class CategoryService {
 	 */
 	public function reorder( string $group, array $ids ): void {
 		$this->require_cap();
-		if ( ! isset( AwardsTables::GROUPS[ $group ] ) ) {
-			throw new \DomainException( 'Choose one of the five award groups.' );
+		if ( ! $this->groups->exists( $group ) ) {
+			throw new \DomainException( 'Choose one of the award groups.' );
 		}
 		$current = array_column( $this->in_group( $group, true ), 'id' );
 		$wanted  = array();
@@ -158,6 +178,9 @@ final class CategoryService {
 		$row = $this->require_row( $id );
 		if ( (int) $row['archived'] === (int) $archived ) {
 			return;
+		}
+		if ( ! $archived && ! $this->groups->is_active( (string) $row['group_key'] ) ) {
+			throw new \DomainException( 'This category is in an archived award group. Restore the group first.' );
 		}
 		$this->update( $id, array( 'archived' => $archived ? 1 : 0 ) );
 		$this->audit->log( $archived ? 'award_category.archive' : 'award_category.restore', $this->subject( $id ), null, array( 'title' => $row['title'] ) );
@@ -221,17 +244,23 @@ final class CategoryService {
 	}
 
 	/**
-	 * Categories under every group, in group order, for the Awards page, the Nominate guidance and the home marquee.
+	 * Categories under every group, in the groups' sort order, for the Awards page, the Nominate guidance and the home marquee.
+	 * Public callers get the active groups only; staff screens ask for archived groups too.
 	 *
-	 * @param bool $include_archived Include archived categories.
-	 * @return array<string, array{label: string, categories: array<int, array<string, mixed>>}>
+	 * @param bool $include_archived        Include archived categories.
+	 * @param bool $include_archived_groups Include archived groups.
+	 * @return array<string, array{label: string, archived: bool, categories: array<int, array<string, mixed>>}>
 	 */
-	public function grouped( bool $include_archived = false ): array {
+	public function grouped( bool $include_archived = false, bool $include_archived_groups = false ): array {
 		$out = array();
-		foreach ( AwardsTables::GROUPS as $key => $label ) {
-			$out[ $key ] = array(
-				'label'      => $label,
-				'categories' => $this->in_group( $key, $include_archived ),
+		foreach ( $this->groups->all() as $group ) {
+			if ( $group['archived'] && ! $include_archived_groups ) {
+				continue;
+			}
+			$out[ $group['slug'] ] = array(
+				'label'      => $group['title'],
+				'archived'   => $group['archived'],
+				'categories' => $this->in_group( $group['slug'], $include_archived ),
 			);
 		}
 		return $out;
