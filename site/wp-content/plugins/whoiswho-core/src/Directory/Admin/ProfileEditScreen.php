@@ -3,8 +3,12 @@
  * The staff Profile edit screen (REQ-125, REQ-188, REQ-232, REQ-244, REQ-162, REQ-009; prototype A06): the allowlisted fields of a
  * profile with their plain labels from config/profile-fields.php, the long texts (summary, mandate and the four narrative sections)
  * as multi-line boxes that keep paragraph breaks with a character counter, a mandatory reason, the "this resolves the open item"
- * select, the classification (Industry picker, Organisation type, Country and City, see ClassificationPicker; a person's
- * professions stay a list), and a Photo or Logo panel (media library picker, open licence, credit, source). Needs
+ * select, the classification (Industry picker, Organisation type, and Country > State > City, see ClassificationPicker; a
+ * person's professions stay a list), and a Photo or Logo panel (media library picker, open licence, credit, source). Each field
+ * has its plain-English help line from config/profile-fields.php. A refused save comes back with an error summary at the top
+ * that links to the field it is about (the focus moves to it). The form reads top to bottom: details, classification, sections,
+ * then the highlighted "Save your changes" card with the required reason; the panels that save on their own follow under their
+ * own heading. Needs
  * edit_wiw_profiles on the screen and on both actions (a Reviewer does not hold it). The handlers read only allowlisted field
  * names and call ProfileEditor or ProfileImageEditor. The markup uses the staff form kit (Platform\Admin\Ui\Form, REQ-275): card
  * sections, labels above fields, a sticky save bar and the unsaved-changes warning.
@@ -178,7 +182,7 @@ final class ProfileEditScreen {
 			$result = ( new ProfileEditor() )->edit( $id, self::changes_from( $request, $type ), $request->string( 'reason' ), get_current_user_id(), $request->int( 'resolves' ), $terms, $classification, '' === $label || $label === $type ? null : $label );
 			self::back( $id, $result['applied'] ? 'saved' : 'pending' );
 		} catch ( EditRefused $e ) {
-			self::back( $id, 'refused', $e->getMessage() );
+			self::back( $id, 'refused', $e->getMessage(), $e->field() );
 		}
 	}
 
@@ -218,10 +222,17 @@ final class ProfileEditScreen {
 	 * @param int    $profile_id Profile.
 	 * @param string $result     Result word.
 	 * @param string $why        A refusal message fit to show.
+	 * @param string $field      The field the refusal is about, or empty.
 	 */
-	private static function back( int $profile_id, string $result, string $why = '' ): void {
+	private static function back( int $profile_id, string $result, string $why = '', string $field = '' ): void {
 		$url = add_query_arg( 'result', $result, self::url( $profile_id ) );
-		wp_safe_redirect( '' === $why ? $url : add_query_arg( 'why', rawurlencode( $why ), $url ) );
+		if ( '' !== $why ) {
+			$url = add_query_arg( 'why', rawurlencode( $why ), $url );
+		}
+		if ( '' !== $field ) {
+			$url = add_query_arg( 'field', rawurlencode( $field ), $url );
+		}
+		wp_safe_redirect( $url );
 		exit;
 	}
 
@@ -243,7 +254,7 @@ final class ProfileEditScreen {
 			return $out . '<p>' . esc_html__( 'Choose a profile from the Profiles screen.', 'whoiswho' ) . '</p></div>';
 		}
 		$type = (string) $state['entity_type'];
-		$out .= $this->notice( $request );
+		$out .= $this->notice( $request, $type );
 		$out .= '<header class="wiw-page-head"><h2 class="wiw-page-head__title">' . esc_html( get_the_title( $id ) ) . '</h2><p>' . esc_html( Labels::entity_type( $type ) . ' · ' . Labels::state( (string) $state['pub_state'], (string) ( $state['origin'] ?? '' ) ) ) . '</p>' . $this->original_name( $id ) . '</header>';
 		if ( (int) $state['claimed'] > 0 ) {
 			$out .= '<div class="notice notice-info inline"><p>' . esc_html__( 'This profile is claimed. An edit by its assigned manager goes to review before it shows.', 'whoiswho' ) . '</p></div>';
@@ -257,14 +268,13 @@ final class ProfileEditScreen {
 				'unsaved' => true,
 			)
 		);
+		$out   .= Form::required_note();
 		$out   .= Form::section(
 			__( 'Profile details', 'whoiswho' ),
 			$this->label_choice( $type ) . $fields[0],
-			array(
-				'id'          => 'wiw-details',
-				'description' => __( 'Fields marked * are required.', 'whoiswho' ),
-			)
+			array( 'id' => 'wiw-details' )
 		);
+		$out   .= $this->terms( $id, $type );
 		if ( '' !== $fields[1] ) {
 			$out .= Form::section(
 				__( 'Profile sections', 'whoiswho' ),
@@ -275,7 +285,6 @@ final class ProfileEditScreen {
 				)
 			);
 		}
-		$out .= $this->terms( $id, $type );
 		$why  = Form::text(
 			'reason',
 			__( 'Reason or request reference (required)', 'whoiswho' ),
@@ -284,11 +293,21 @@ final class ProfileEditScreen {
 				'id'       => 'wiw-f-reason',
 				'class'    => 'large-text',
 				'required' => true,
-				'help'     => __( 'Every save writes a version and an audit row with this reason.', 'whoiswho' ),
+				'help'     => __( 'For example "Correction from the subject, ticket 123". Every save writes a version and an audit row with this reason.', 'whoiswho' ),
 			)
 		);
-		$out .= Form::section( __( 'Save the change', 'whoiswho' ), $why . $this->resolves( $id, $request->int( 'resolves' ) ), array( 'id' => 'wiw-save' ) );
-		$out .= Form::actions( '<button type="submit" class="button button-primary">' . esc_html__( 'Save changes', 'whoiswho' ) . '</button>', array( 'sticky' => true ) ) . '</form>';
+		$out .= Form::section(
+			__( 'Save your changes', 'whoiswho' ),
+			$why . $this->resolves( $id, $request->int( 'resolves' ) ),
+			array(
+				'id'          => 'wiw-save',
+				'class'       => 'wiw-card--save',
+				'description' => __( 'Write why you are changing this profile, then press Save changes. Nothing is saved without a reason.', 'whoiswho' ),
+			)
+		);
+		$hint = '<p class="wiw-save-hint" id="wiw-save-hint">' . esc_html__( 'Needs a reason:', 'whoiswho' ) . ' <a href="#wiw-f-reason">' . esc_html__( 'write it in Save your changes', 'whoiswho' ) . '</a></p>';
+		$out .= Form::actions( '<button type="submit" class="button button-primary wiw-save-button" aria-describedby="wiw-save-hint">' . esc_html__( 'Save changes', 'whoiswho' ) . '</button>' . $hint, array( 'sticky' => true ) ) . '</form>';
+		$out .= '<h2 class="wiw-panels-head">' . esc_html__( 'Photo, address, sources and records', 'whoiswho' ) . '</h2><p class="wiw-panels-lead">' . esc_html__( 'Each panel below saves on its own, with its own button and reason.', 'whoiswho' ) . '</p>';
 		return $out . $this->image_panel( $id, $type ) . ( new ProfilePanels() )->html( $id, $state ) . '</div>';
 	}
 
@@ -364,20 +383,68 @@ final class ProfileEditScreen {
 	}
 
 	/**
-	 * The result notice.
+	 * The result notice. A refusal about one field comes back as an error summary that links to that field.
 	 *
 	 * @param Request $request Request.
+	 * @param string  $type    Entity type (for the field's label).
 	 */
-	private function notice( Request $request ): string {
+	private function notice( Request $request, string $type ): string {
 		$result = $request->string( 'result' );
 		if ( 'refused' === $result ) {
-			return '<div class="notice notice-error"><p>' . esc_html( rawurldecode( $request->string( 'why' ) ) ) . '</p></div>';
+			$why   = rawurldecode( $request->string( 'why' ) );
+			$field = self::field_target( sanitize_key( rawurldecode( $request->string( 'field' ) ) ), $type );
+			if ( null !== $field ) {
+				return Form::error_summary( array( $field['id'] => $field['label'] . ': ' . $why ), __( 'The changes were not saved', 'whoiswho' ) );
+			}
+			return '<div class="notice notice-error"><p>' . esc_html( $why ) . '</p></div>';
 		}
 		$words = array(
 			'saved'   => __( 'Saved. A version and an audit row were written.', 'whoiswho' ),
 			'pending' => __( 'Sent to review as a pending revision.', 'whoiswho' ),
 		);
 		return isset( $words[ $result ] ) ? '<div class="notice notice-success"><p>' . esc_html( $words[ $result ] ) . '</p></div>' : '';
+	}
+
+	/**
+	 * Where a refusal's field is on this form: the control id and the field's label, or null for an unknown field.
+	 *
+	 * @param string $field Field from EditRefused::field().
+	 * @param string $type  Entity type.
+	 * @return array{id: string, label: string}|null
+	 */
+	public static function field_target( string $field, string $type ): ?array {
+		$classified = array(
+			'primary_industry' => __( 'Industry', 'whoiswho' ),
+			'industries'       => __( 'Other industries', 'whoiswho' ),
+			'org_type'         => __( 'Organisation type', 'whoiswho' ),
+			'country'          => __( 'Country', 'whoiswho' ),
+			'state'            => __( 'State or region', 'whoiswho' ),
+			'city'             => __( 'City', 'whoiswho' ),
+		);
+		if ( '' === $field ) {
+			return null;
+		}
+		if ( 'reason' === $field ) {
+			return array(
+				'id'    => 'wiw-f-reason',
+				'label' => __( 'Reason', 'whoiswho' ),
+			);
+		}
+		if ( isset( $classified[ $field ] ) ) {
+			$name = ClassificationPicker::EDIT_NAMES[ $field ];
+			return array(
+				'id'    => 'wiw-f-' . $name . ( 'industries' === $field ? '_add' : '' ),
+				'label' => $classified[ $field ],
+			);
+		}
+		$allowlist = new FieldAllowlist();
+		if ( ! $allowlist->is_allowed( $type, $field ) ) {
+			return null;
+		}
+		return array(
+			'id'    => 'wiw-f-' . $field,
+			'label' => $allowlist->label( $type, $field ),
+		);
 	}
 
 	/**
@@ -420,9 +487,13 @@ final class ProfileEditScreen {
 			$name  = 'f_' . $key;
 			$value = $values[ $key ] ?? '';
 			$label = $allowlist->label( $type, $key ) . ( ! empty( $rule['required'] ) ? ' *' : '' );
+			$help  = $allowlist->help( $type, $key );
 			$args  = array( 'id' => 'wiw-f-' . $key );
+			if ( '' !== $help ) {
+				$args['help'] = $help;
+			}
 			if ( 'list' === $rule['type'] ) {
-				$details .= Form::textarea( $name, $label, is_array( $value ) ? implode( "\n", $value ) : '', array_merge( $args, array( 'help' => __( 'One per line.', 'whoiswho' ) ) ) );
+				$details .= Form::textarea( $name, $label, is_array( $value ) ? implode( "\n", $value ) : '', array_merge( array( 'help' => __( 'One per line.', 'whoiswho' ) ), $args ) );
 			} elseif ( in_array( $key, self::LONG_TEXT, true ) ) {
 				$max   = (int) ( $rule['max'] ?? self::DEFAULT_MAX );
 				$story = in_array( $key, array( 'bio', 'achievement', 'influence', 'legacy' ), true );
@@ -450,7 +521,7 @@ final class ProfileEditScreen {
 
 
 	/**
-	 * The classification (Industry picker, Organisation type, Country and City) and, for people, the professions list. Shown only to
+	 * The classification (Industry picker, Organisation type, Country > State > City) and, for people, the professions list. Shown only to
 	 * a user who may assign terms.
 	 *
 	 * @param int    $id   Profile.

@@ -1,0 +1,5 @@
+[
+	{ "country_iso": "NG", "city_slug": "ikeja", "city": "Ikeja", "state": "Lagos State", "state_iso": "NG-LA" },
+	{ "country_iso": "NG", "city_slug": "lagos", "city": "Lagos", "state": "Lagos State", "state_iso": "NG-LA" },
+	{ "country_iso": "KE", "city_slug": "mombasa", "city": "Mombasa", "state": "Mombasa County", "state_iso": "" }
+]

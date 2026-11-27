@@ -2,7 +2,8 @@
 /**
  * The staff Add profile screen in the Directory menu (REQ-209, REQ-208, REQ-145, REQ-244, REQ-267). A staff member with
  * wiw_add_profile picks the entity type, then fills the fields of that type (taken from the allowlist in
- * config/profile-fields.php), the classification (Industry picker, Organisation type, Country and City, as on Edit profile), the
+ * config/profile-fields.php, each with its plain-English help line), the classification (Industry picker, Organisation type, and
+ * Country > State > City, as on Edit profile), the
  * four narrative sections, an optional photo or logo from the media library with its
  * open licence, credit and source, and at least one source URL. Before saving, possible duplicates are listed with links, and the
  * profile is only created when none is found or the staff member ticks "create anyway". The new profile starts Imported not public,
@@ -11,7 +12,8 @@
  *
  * The screen and its one action need wiw_add_profile (registry and ActionGuard), the handler reads values only through Request and
  * the one validator, and a submission that cannot be saved yet is kept for an hour in a transient tied to the staff member, so the
- * form comes back filled in.
+ * form comes back filled in, with an error summary at the top that links to each field with an error (the focus moves to it).
+ * The Save button says what happens next: the profile goes to the Review queue and someone else must approve it.
  *
  * @package WhoIsWho
  */
@@ -52,6 +54,13 @@ final class AddProfileScreen {
 	 * How long an unsaved submission is kept.
 	 */
 	private const DRAFT_TTL = HOUR_IN_SECONDS;
+
+	/**
+	 * The error summary being built while the form's rows are drawn: control id => "Label: error".
+	 *
+	 * @var array<string, string>
+	 */
+	private array $summary = array();
 
 	/**
 	 * Hook registration into the admin.
@@ -217,6 +226,7 @@ final class AddProfileScreen {
 			'entity_type'      => $type,
 			'name'             => $request->string( 'name' ),
 			'country'          => $request->string( 'country' ),
+			'state'            => $request->string( 'state' ),
 			'city'             => $request->string( 'city' ),
 			'primary_industry' => $request->string( 'primary_industry' ),
 			'org_type'         => $request->string( 'org_type' ),
@@ -408,7 +418,8 @@ final class AddProfileScreen {
 	private function draft_notice( array $draft ): string {
 		$status = (string) ( $draft['status'] ?? '' );
 		if ( 'invalid' === $status ) {
-			return '<div class="notice notice-error"><p>' . esc_html__( 'Some fields need attention. They are marked below.', 'whoiswho' ) . '</p></div>';
+			// The error summary at the top of the form lists and links each field (see main_form()).
+			return '';
 		}
 		if ( 'refused' === $status ) {
 			return '<div class="notice notice-error"><p>' . esc_html( (string) ( $draft['message'] ?? '' ) ) . '</p></div>';
@@ -439,7 +450,7 @@ final class AddProfileScreen {
 	private function main_form( AddProfileFields $form, string $type, string $name, string $back, array $values, array $errors, bool $duplicates ): string {
 		$value  = static fn ( string $key ): string => (string) ( $values[ $key ] ?? '' );
 		$kind   = (string) AddProfileFields::kind_of( $type );
-		$out    = '<p>' . esc_html__( 'Fields marked * are required. The new profile goes to the review queue and is not public until a reviewer approves it.', 'whoiswho' ) . '</p>';
+		$out    = Form::required_note();
 		$hidden = '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '" /><input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( self::ACTION ) ) . '" />';
 		if ( '' !== $back ) {
 			$hidden .= '<input type="hidden" name="return" value="' . esc_attr( $back ) . '" />';
@@ -458,6 +469,7 @@ final class AddProfileScreen {
 			'industries'       => array_values( array_filter( array_map( 'intval', explode( ',', $value( 'industries' ) ) ) ) ),
 			'org_type'         => (int) $value( 'org_type' ),
 			'country'          => (int) $value( 'country' ),
+			'state'            => (int) $value( 'state' ),
 			'city'             => (int) $value( 'city' ),
 		);
 		$classes = '';
@@ -477,7 +489,7 @@ final class AddProfileScreen {
 				if ( in_array( $key, AddProfileFields::SECTIONS, true ) ) {
 					continue;
 				}
-				$own .= $this->row( 'f_' . $key, $form->label( $sample, $key ) . ( $rule['required'] ? ' *' : '' ), $this->input( $key, $rule, $value( 'f_' . $key ) ), $errors );
+				$own .= $this->row( 'f_' . $key, $form->label( $sample, $key ) . ( $rule['required'] ? ' *' : '' ), $this->input( $key, $rule, $value( 'f_' . $key ) ), $errors, $form->help( $sample, $key ) );
 			}
 			if ( 'organisation' === $each ) {
 				$own .= $this->row( 'rc_number', __( 'Registration number (optional)', 'whoiswho' ), '<input type="text" id="wiw-f-rc_number" name="rc_number" maxlength="40" value="' . esc_attr( $value( 'rc_number' ) ) . '" />', $errors );
@@ -493,7 +505,7 @@ final class AddProfileScreen {
 		$sections = '';
 		foreach ( $form->for_type( $type ) as $key => $rule ) {
 			if ( in_array( $key, AddProfileFields::SECTIONS, true ) ) {
-				$sections .= $this->row( 'f_' . $key, $form->label( $type, $key ), $this->input( $key, $rule, $value( 'f_' . $key ) ), $errors );
+				$sections .= $this->row( 'f_' . $key, $form->label( $type, $key ), $this->input( $key, $rule, $value( 'f_' . $key ) ), $errors, $form->help( $type, $key ) );
 			}
 		}
 		$out    .= Form::section(
@@ -510,7 +522,27 @@ final class AddProfileScreen {
 			$sources .= Form::checkbox( 'create_anyway', __( 'None of the matches above is the same. Create anyway.', 'whoiswho' ) );
 		}
 		$out .= Form::section( __( 'Sources', 'whoiswho' ), $sources, array( 'id' => 'wiw-add-sources' ) );
-		return $out . Form::actions( '<button type="submit" class="button button-primary">' . esc_html__( 'Save profile', 'whoiswho' ) . '</button>', array( 'sticky' => true ) ) . '</form>';
+		$next = '<p class="wiw-next-step" id="wiw-add-next">' . esc_html__( 'What happens next: it goes to the Review queue. Someone else must approve it before it is public.', 'whoiswho' ) . '</p>';
+		$out .= Form::actions( '<button type="submit" class="button button-primary" aria-describedby="wiw-add-next">' . esc_html__( 'Save profile', 'whoiswho' ) . '</button>' . $next, array( 'sticky' => true ) ) . '</form>';
+		return $this->summary_for( $errors ) . $out;
+	}
+
+	/**
+	 * The error summary of a submission that came back invalid: the fields drawn with an error, in page order, then any other
+	 * error (linked to the top of the form).
+	 *
+	 * @param array<string, string> $errors Field => code.
+	 */
+	private function summary_for( array $errors ): string {
+		$items = $this->summary;
+		foreach ( $errors as $name => $code ) {
+			$id = 'wiw-f-' . $name;
+			if ( ! isset( $items[ $id ] ) ) {
+				$items[ 'entity_type' === $name ? 'wiw-add-details' : $id ] = self::error_text( (string) $code );
+			}
+		}
+		$this->summary = array();
+		return Form::error_summary( $items, __( 'The profile was not saved', 'whoiswho' ) );
 	}
 	/**
 	 * The photo or logo fields.
@@ -571,6 +603,8 @@ final class AddProfileScreen {
 		$args = array( 'help' => $help );
 		if ( isset( $errors[ $name ] ) ) {
 			$args['error'] = self::error_text( (string) $errors[ $name ] );
+			// One summary line per field: its label (without the required mark) and the error.
+			$this->summary[ 'wiw-f-' . $name ] = rtrim( $label, ' *' ) . ': ' . $args['error'];
 		}
 		return Form::row( 'wiw-f-' . $name, $label, $input, $args );
 	}
@@ -628,11 +662,13 @@ final class AddProfileScreen {
 	 */
 	private static function error_text( string $code ): string {
 		$words = array(
-			'required'    => __( 'This is required.', 'whoiswho' ),
-			'too_long'    => __( 'This is too long.', 'whoiswho' ),
-			'too_many'    => __( 'Give at most 10 source URLs.', 'whoiswho' ),
-			'invalid_url' => __( 'Enter a full web address that starts with http:// or https://.', 'whoiswho' ),
-			'not_allowed' => __( 'Choose one of the open licences in the list.', 'whoiswho' ),
+			'required'     => __( 'This is required.', 'whoiswho' ),
+			'too_long'     => __( 'This is too long.', 'whoiswho' ),
+			'too_many'     => __( 'Give at most 10 source URLs.', 'whoiswho' ),
+			'invalid_url'  => __( 'Enter a full web address that starts with http:// or https://.', 'whoiswho' ),
+			'not_allowed'  => __( 'Choose one of the open licences in the list.', 'whoiswho' ),
+			'invalid'      => __( 'Choose or enter a valid value.', 'whoiswho' ),
+			'not_in_state' => __( 'This city is not in the chosen state. Choose another city, or leave State empty.', 'whoiswho' ),
 		);
 		return $words[ $code ] ?? __( 'Check this value.', 'whoiswho' );
 	}

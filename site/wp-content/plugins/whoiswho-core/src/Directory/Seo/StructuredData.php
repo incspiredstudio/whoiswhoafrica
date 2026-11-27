@@ -2,9 +2,11 @@
 /**
  * Schema.org JSON-LD for a profile page (REQ-006, REQ-139, REQ-140, REQ-217): Person for individuals and entrepreneurs,
  * Organization for businesses and institutions. It is built only from the allowlisted, sourced facts of the public read model,
- * never carries an email, phone, address, age or any forbidden attribute, and is not output at all for a page whose state policy
+ * never carries an email, phone, street or home address, age or any forbidden attribute, and is not output at all for a page whose state policy
  * has no schema (pending review, unpublished, anything not public). Schema another plugin tries to add to such a page is
- * emptied through the filters of the common SEO plugins.
+ * emptied through the filters of the common SEO plugins. An organisation's head-office place (the public place line: city, state
+ * and country; REQ-009 as amended 2026-11-27) is given as a PostalAddress with addressLocality, addressRegion (the state, when
+ * there is one) and addressCountry, and nothing finer. A person gets no address of any kind (REQ-140).
  *
  * @package WhoIsWho
  */
@@ -86,6 +88,10 @@ final class StructuredData {
 			$this->put( $data, 'description', $this->text( $profile, 'summary' ) );
 			$this->put( $data, 'foundingDate', $this->text( $profile, 'year_founded' ) );
 			$this->put( $data, 'sameAs', $this->urls( $this->text( $profile, 'website' ) ) );
+			$address = $this->address( $profile );
+			if ( null !== $address ) {
+				$data['address'] = $address;
+			}
 		}//end if
 		return $data;
 	}
@@ -128,6 +134,42 @@ final class StructuredData {
 			'@type'           => 'BreadcrumbList',
 			'itemListElement' => $items,
 		);
+	}
+
+	/**
+	 * An organisation's head-office place as a PostalAddress: the city (addressLocality), its state (addressRegion) and the
+	 * country's two-letter code (addressCountry; the name when it has no code, nothing for Pan-African). Null with none of them.
+	 *
+	 * @param PublicProfile $profile Profile.
+	 * @return array<string, string>|null
+	 */
+	private function address( PublicProfile $profile ): ?array {
+		$place   = $profile->place();
+		$country = $profile->classification()['country'];
+		$out     = array( '@type' => 'PostalAddress' );
+		$this->put_text( $out, 'addressLocality', (string) ( $place['city'] ?? '' ) );
+		$this->put_text( $out, 'addressRegion', (string) ( $place['state'] ?? '' ) );
+		if ( null !== $country ) {
+			$code = strtoupper( (string) $country['code'] );
+			$name = 'PAN' === $code ? '' : (string) $country['name'];
+			$iso  = 1 === preg_match( '/^[A-Z]{2}$/', $code );
+			$this->put_text( $out, 'addressCountry', $iso ? $code : $name );
+		}
+		return count( $out ) > 1 ? $out : null;
+	}
+
+	/**
+	 * Set a text key when the value is not empty.
+	 *
+	 * @param array<string, string> $data  Data.
+	 * @param string                $key   Key.
+	 * @param string                $value Value.
+	 */
+	private function put_text( array &$data, string $key, string $value ): void {
+		$value = trim( $value );
+		if ( '' !== $value ) {
+			$data[ $key ] = $value;
+		}
 	}
 
 	/**

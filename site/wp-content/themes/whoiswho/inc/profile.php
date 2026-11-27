@@ -123,10 +123,10 @@ if ( ! function_exists( 'wiw_key_fact_rows' ) ) {
 	 * (an unclassified profile, an unknown city) is left out. A source that is not an http(s) address, such as "Staff edit" on a
 	 * staff-edited fact, is kept as plain text in source_label and never linked; source_url and source_host are then empty.
 	 *
-	 * @param array<string, array<string, mixed>>  $facts          Sourced facts from the read model.
-	 * @param array<string, mixed>                 $classification From wiw_profile_classification().
-	 * @param string                               $org_type       Organisation type name.
-	 * @param array{city: string, country: string} $place         From wiw_profile_place().
+	 * @param array<string, array<string, mixed>>                  $facts          Sourced facts from the read model.
+	 * @param array<string, mixed>                                 $classification From wiw_profile_classification().
+	 * @param string                                               $org_type       Organisation type name.
+	 * @param array{city: string, state?: string, country: string} $place From wiw_profile_place().
 	 * @return array<int, array{label: string, value: string, source_url: string, source_host: string, source_label: string, retrieved: string, retrieved_iso: string}>
 	 */
 	function wiw_key_fact_rows( array $facts, array $classification, string $org_type, array $place ): array {
@@ -319,15 +319,17 @@ if ( ! function_exists( 'wiw_profile_org_type' ) ) {
 
 if ( ! function_exists( 'wiw_profile_place' ) ) {
 	/**
-	 * The profile's city and country names (REQ-009), each an empty string when unknown. Read through PublicProfile::place().
+	 * The profile's city, state and country names (REQ-009 as amended 2026-11-27), each an empty string when unknown. Read
+	 * through PublicProfile::place().
 	 *
 	 * @param PublicProfile $profile Profile.
-	 * @return array{city: string, country: string}
+	 * @return array{city: string, state: string, country: string}
 	 */
 	function wiw_profile_place( PublicProfile $profile ): array {
 		$place = $profile->place();
 		return array(
 			'city'    => (string) ( $place['city'] ?? '' ),
+			'state'   => (string) ( $place['state'] ?? '' ),
 			'country' => (string) ( $place['country'] ?? '' ),
 		);
 	}
@@ -615,7 +617,8 @@ if ( ! function_exists( 'wiw_profile_foot_credit' ) ) {
 
 if ( ! function_exists( 'wiw_profile_where' ) ) {
 	/**
-	 * The header's place line (REQ-009, REQ-003): city and country, industry, then the kind of profile. Read through place() and
+	 * The header's place line (REQ-009, REQ-003): "City, State, Country" (the state only when there is one), industry, then the
+	 * kind of profile. The breadcrumb stays Country > Sector > Industry > Name; only this line names the state. Read through place() and
 	 * classification(), never the old text fields.
 	 *
 	 * @param PublicProfile $profile Profile.
@@ -631,7 +634,7 @@ if ( ! function_exists( 'wiw_profile_where' ) ) {
 		return array_values(
 			array_filter(
 				array(
-					implode( ', ', array_filter( array( $place['city'], $country ) ) ),
+					implode( ', ', array_filter( array( $place['city'], $place['state'], $country ) ) ),
 					$industry !== $skip ? $industry : '',
 					$kind['label'],
 				)

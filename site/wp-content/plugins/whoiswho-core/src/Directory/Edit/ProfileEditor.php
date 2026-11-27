@@ -128,7 +128,7 @@ final class ProfileEditor {
 		}
 		$reason = trim( $reason );
 		if ( '' === $reason ) {
-			throw EditRefused::because( 'A reason or request reference is required to edit a profile.' );
+			throw EditRefused::because( 'A reason or request reference is required to edit a profile.', 'reason' );
 		}
 		$state = ( new StateRepository() )->get( $profile_id );
 		if ( null === $state || ProfileType::POST_TYPE !== get_post_type( $profile_id ) ) {
@@ -171,7 +171,7 @@ final class ProfileEditor {
 			$empty = null === $value || '' === $value || array() === $value;
 			if ( $empty ) {
 				if ( ! empty( $rule['required'] ) ) {
-					throw EditRefused::because( 'A required field cannot be left empty.' );
+					throw EditRefused::because( 'A required field cannot be left empty.', $key ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- an allowlisted field key for the form's link, never printed raw.
 				}
 				$was = $current[ $key ];
 				if ( is_array( $was ) ? array() !== $was : '' !== (string) $was ) {
@@ -182,7 +182,7 @@ final class ProfileEditor {
 				continue;
 			}
 			if ( ! $validator->value_acceptable( $type, $key, $value ) ) {
-				throw EditRefused::because( 'That value is not acceptable for the field.' );
+				throw EditRefused::because( 'That value is not acceptable for the field.', $key ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- an allowlisted field key for the form's link, never printed raw.
 			}
 			if ( wp_json_encode( $current[ $key ] ) !== wp_json_encode( $value ) ) {
 				$old[ $key ] = $current[ $key ];

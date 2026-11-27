@@ -84,6 +84,32 @@ test.describe("add a profile by hand", () => {
     await expect(page.getByRole("link", { name })).toHaveCount(0);
   });
 
+  test("an invalid save comes back with an error summary that links each field (REQ-275)", async ({ page, baseURL }) => {
+    await loginAs(page, baseURL as string, "editor");
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(adminUrl("admin.php?page=wiw-profile-add"));
+      await expect(page.locator(".wiw-required-note")).toContainText("Fields marked * are required");
+      await expect(page.locator("#wiw-add-next")).toContainText("Review queue");
+      // Skip the browser's own required checks so the server answers.
+      await page.locator("form.wiw-add-profile-form").evaluate((form) => form.setAttribute("novalidate", "novalidate"));
+      await page.fill("#wiw-f-f_website", "not a web address");
+      await page.getByRole("button", { name: "Save profile" }).click();
+      const summary = page.locator("[data-wiw-error-summary]");
+      await expect(summary).toBeVisible();
+      await expect(summary).toBeFocused();
+      await expect(summary.getByRole("heading", { name: "The profile was not saved" })).toBeVisible();
+      await expect(summary.getByRole("link", { name: /^Website:/ })).toBeVisible();
+      const link = summary.getByRole("link", { name: /^Name:/ });
+      await link.click();
+      await expect(page.locator("#wiw-f-name")).toBeFocused();
+      await expect(page.locator("#wiw-f-name")).toHaveAttribute("aria-invalid", "true");
+      // Help lines sit under the fields.
+      await expect(page.locator("#wiw-f-f_website-help")).toContainText("main site");
+      await expectNoA11yViolations(page);
+    }
+  });
+
   test("the Nominations shortcut creates the nominee and comes back", async ({ page, baseURL }) => {
     const name = `E2E Addp Nominee ${stamp}`;
     await loginAs(page, baseURL as string, "editor");

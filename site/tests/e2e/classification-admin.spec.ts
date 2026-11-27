@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { expectNoA11yViolations } from "./helpers/a11y";
 import {
   adminUrl,
   loginAs,
@@ -11,6 +12,7 @@ import {
 
 // Classification admin (REQ-009, REQ-125, REQ-209, REQ-091): Add profile and Edit profile use the Industry picker (grouped by
 // sector, with a filter box and chips for the other industries), the Organisation type dropdown and the Country and City selects;
+// the place cascade is Country > State (optional) > City (REQ-009 as amended 2026-11-27);
 // the Profiles list has a "Needs classification" view with its count; the term screens refuse a city without a country, keep
 // Unclassified undeletable, and an old industry slug redirects to the new one. Fictional names only; seed-classification.php makes
 // a small tree (kept for the next run; profiles are removed by cleanup-added-profiles.php). Needs WIW_THEME_READY=1, WIW_SECRETS_FILE, WIW_E2E_TEST_MODE=1 and E2E_STAFF_PASS.
@@ -23,6 +25,8 @@ type Tree = {
   company: number;
   nigeria: number;
   city: number;
+  state: number;
+  state_city: number;
 };
 
 test.describe("classification admin", () => {
@@ -115,6 +119,62 @@ test.describe("classification admin", () => {
         }),
       );
       expect(overflow).toEqual([]);
+    });
+  }
+
+  for (const width of [360, 1280]) {
+    test(`the place cascade goes Country, State, City at ${width} px (REQ-009)`, async ({
+      page,
+      baseURL,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await loginAs(page, baseURL as string, "editor");
+      await openOrganisationForm(page);
+      const state = page.locator("#wiw-f-state");
+      const city = page.locator("#wiw-f-city");
+      await expect(page.getByLabel("State or region (optional)")).toBeVisible();
+      // Choosing a country narrows the states to it.
+      await page.selectOption("#wiw-f-country", String(tree.nigeria));
+      await expect(
+        state.locator(`optgroup[data-wiw-country="${tree.nigeria}"]`),
+      ).not.toHaveAttribute("hidden", /.*/);
+      // With no state, the country's cities are offered: one under the state and one directly under the country.
+      await expect(
+        city.locator(`option[value="${tree.city}"]`),
+      ).not.toHaveAttribute("hidden", /.*/);
+      await expect(
+        city.locator(`option[value="${tree.state_city}"]`),
+      ).not.toHaveAttribute("hidden", /.*/);
+      // Choosing the state narrows the cities to it.
+      await state.selectOption(String(tree.state));
+      await expect(
+        city.locator(`option[value="${tree.state_city}"]`),
+      ).not.toHaveAttribute("hidden", /.*/);
+      await expect(
+        city.locator(`option[value="${tree.city}"]`),
+      ).toHaveAttribute("hidden", /.*/);
+      // Choosing a city fills in its state.
+      await state.selectOption("0");
+      await city.selectOption(String(tree.state_city));
+      await expect(state).toHaveValue(String(tree.state));
+      // Another country clears both.
+      const other = await page
+        .locator(
+          `#wiw-f-country option:not([value=""]):not([value="${tree.nigeria}"])`,
+        )
+        .first()
+        .getAttribute("value");
+      await page.selectOption("#wiw-f-country", other as string);
+      await expect(state).toHaveValue("0");
+      await expect(city).toHaveValue("0");
+      const overflow = await page.evaluate(() =>
+        ["#wiw-f-state", "#wiw-f-city"].filter((sel) => {
+          const box = document.querySelector(sel)?.getBoundingClientRect();
+          return !box || box.right > document.documentElement.clientWidth + 1;
+        }),
+      );
+      expect(overflow).toEqual([]);
+      await expectNoA11yViolations(page);
     });
   }
 
@@ -213,7 +273,13 @@ test.describe("classification admin", () => {
     await page.fill("#tag-name", "E2E Orphan City");
     await page.selectOption("#wiw_place_kind", "city");
     await page.locator("#submit").click();
-    await expect(page.locator("#ajax-response")).toContainText("A city needs its country as Parent.", { timeout: 30_000 });
+    await expect(page.locator("#ajax-response")).toContainText("A city needs its state, or its country when it has no state, as Parent.", { timeout: 30_000 });
+    // A state needs a country as Parent too, and the kind select explains each kind.
+    await expect(page.locator("#wiw_place_kind-help")).toContainText("State or region");
+    await page.fill("#tag-name", "E2E Orphan State");
+    await page.selectOption("#wiw_place_kind", "state");
+    await page.locator("#submit").click();
+    await expect(page.locator("#ajax-response")).toContainText("A state needs its country as Parent.", { timeout: 30_000 });
 
     await page.goto(
       adminUrl("edit-tags.php?taxonomy=wiw_industry&post_type=wiw_profile"),

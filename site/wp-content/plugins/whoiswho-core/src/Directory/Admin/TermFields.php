@@ -1,8 +1,10 @@
 <?php
 /**
  * Extra fields and rules on the native term screens of the classification lists (REQ-009):
- * - Places: kind (Country, City or Pan-African body), a two-letter country code (required and unique for countries) and a parent
- *   country (required for cities).
+ * - Places (Country > State > City, REQ-009 as amended 2026-11-27): kind (Country, State, City or Pan-African body), a two-letter
+ *   country code (required and unique for countries), an optional ISO 3166-2 code for a state (such as NG-LA), a country as a
+ *   state's parent, and a state or a country as a city's parent (states are optional). A new state gets a slug no other place
+ *   uses (Lagos State and the city of Lagos never collide: "lagos-state").
  * - Industries: top-level terms are sectors; an industry needs a sector as its parent (never a third level). "Also known as" names
  *   are kept in term meta wiw_alias and used by import matching.
  * - Organisation types: "Also known as".
@@ -23,7 +25,7 @@ declare(strict_types=1);
 namespace WhoIsWho\Core\Directory\Admin;
 
 use WhoIsWho\Core\Directory\Classification;
-use WhoIsWho\Core\Directory\Edit\ClassificationInput;
+use WhoIsWho\Core\Directory\Places;
 use WhoIsWho\Core\Directory\Taxonomies;
 use WhoIsWho\Core\Platform\Admin\Request;
 use WhoIsWho\Core\Platform\Audit\AuditLogger;
@@ -72,6 +74,7 @@ final class TermFields {
 		add_action( 'edited_term', array( $self, 'record_slug' ), 10, 3 );
 		add_filter( 'wp_update_term_data', array( $self, 'lock_unclassified' ), 10, 3 );
 		add_filter( 'map_meta_cap', array( $self, 'no_delete_unclassified' ), 10, 4 );
+		add_filter( 'wp_unique_term_slug', array( $self, 'state_slug' ), 10, 3 );
 		add_filter( Taxonomies::INDUSTRY . '_row_actions', array( $self, 'row_actions' ), 10, 2 );
 		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue' ) );
 	}
@@ -100,28 +103,7 @@ final class TermFields {
 		// Parent "None" on the term screens sends -1: anything below 1 means no parent.
 		$parent = max( 0, (int) ( $data['parent'] ?? 0 ) );
 		if ( Taxonomies::PLACE === $taxonomy ) {
-			$kind = (string) ( $data['kind'] ?? '' );
-			$code = strtoupper( trim( (string) ( $data['code'] ?? '' ) ) );
-			if ( ! in_array( $kind, array( Taxonomies::KIND_COUNTRY, Taxonomies::KIND_CITY, Taxonomies::KIND_BODY ), true ) ) {
-				return 'kind';
-			}
-			if ( Taxonomies::KIND_COUNTRY === $kind ) {
-				if ( 1 !== preg_match( '/^[A-Z]{2}$/', $code ) ) {
-					return 'code';
-				}
-				if ( $this->code_taken( $code, $term_id ) ) {
-					return 'code_taken';
-				}
-				return $parent > 0 ? 'country_parent' : null;
-			}
-			if ( Taxonomies::KIND_BODY === $kind ) {
-				if ( '' !== $code && 1 !== preg_match( '/^([A-Z]{2}|PAN)$/', $code ) ) {
-					return 'code';
-				}
-				return $parent > 0 ? 'country_parent' : null;
-			}
-			$country = $parent > 0 ? get_term( $parent, Taxonomies::PLACE ) : null;
-			return $country instanceof \WP_Term && Taxonomies::KIND_COUNTRY === ClassificationInput::place_kind( $parent ) ? null : 'city_parent';
+			return $this->place_refusal( (string) ( $data['kind'] ?? '' ), strtoupper( trim( (string) ( $data['code'] ?? '' ) ) ), $parent, $term_id );
 		}//end if
 		if ( Taxonomies::INDUSTRY === $taxonomy ) {
 			$term = $term_id > 0 ? get_term( $term_id, Taxonomies::INDUSTRY ) : null;
@@ -156,17 +138,91 @@ final class TermFields {
 	}
 
 	/**
+	 * Why a place's values are refused, or null.
+	 *
+	 * @param string $kind    Kind.
+	 * @param string $code    Code, upper case.
+	 * @param int    $parent_id Parent term, or 0.
+	 * @param int    $term_id The term being edited, or 0.
+	 */
+	private function place_refusal( string $kind, string $code, int $parent_id, int $term_id ): ?string {
+		if ( ! in_array( $kind, Taxonomies::PLACE_KINDS, true ) ) {
+			return 'kind';
+		}
+		$parent_kind = $parent_id > 0 && get_term( $parent_id, Taxonomies::PLACE ) instanceof \WP_Term ? Places::kind( $parent_id ) : '';
+		if ( Taxonomies::KIND_COUNTRY === $kind ) {
+			if ( 1 !== preg_match( '/^[A-Z]{2}$/', $code ) ) {
+				return 'code';
+			}
+			if ( $this->code_taken( $code, $term_id ) ) {
+				return 'code_taken';
+			}
+			return $parent_id > 0 ? 'country_parent' : null;
+		}
+		if ( Taxonomies::KIND_BODY === $kind ) {
+			if ( '' !== $code && 1 !== preg_match( '/^([A-Z]{2}|PAN)$/', $code ) ) {
+				return 'code';
+			}
+			return $parent_id > 0 ? 'country_parent' : null;
+		}
+		if ( Taxonomies::KIND_STATE === $kind ) {
+			if ( '' !== $code && 1 !== preg_match( '/^[A-Z]{2}-[A-Z0-9]{1,3}$/', $code ) ) {
+				return 'state_code';
+			}
+			if ( Taxonomies::KIND_COUNTRY !== $parent_kind ) {
+				return 'state_parent';
+			}
+			return $this->has_child_places( $term_id, Taxonomies::KIND_STATE ) ? 'state_children' : null;
+		}
+		if ( ! in_array( $parent_kind, array( Taxonomies::KIND_COUNTRY, Taxonomies::KIND_STATE ), true ) ) {
+			return 'city_parent';
+		}
+		return $this->has_child_places( $term_id, '' ) ? 'city_children' : null;
+	}
+
+	/**
+	 * Whether a place being edited has places under it (of one kind, or of any kind when $kind is empty).
+	 *
+	 * @param int    $term_id The term being edited, or 0.
+	 * @param string $kind    Kind to look for, or empty for any.
+	 */
+	private function has_child_places( int $term_id, string $kind ): bool {
+		if ( $term_id <= 0 ) {
+			return false;
+		}
+		$children = get_terms(
+			array(
+				'taxonomy'   => Taxonomies::PLACE,
+				'parent'     => $term_id,
+				'hide_empty' => false,
+				'fields'     => 'ids',
+				'number'     => 200,
+			)
+		);
+		foreach ( is_array( $children ) ? $children : array() as $child ) {
+			if ( '' === $kind || Places::kind( (int) $child ) === $kind ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * A refusal code in words.
 	 *
 	 * @param string $code Code.
 	 */
 	public static function message( string $code ): string {
 		$words = array(
-			'kind'           => __( 'Choose what kind of place this is: Country, City or Pan-African body.', 'whoiswho' ),
+			'kind'           => __( 'Choose what kind of place this is: Country, State or region, City or Pan-African body.', 'whoiswho' ),
 			'code'           => __( 'A country needs its two-letter code, for example NG for Nigeria. A Pan-African body may use PAN.', 'whoiswho' ),
 			'code_taken'     => __( 'Another country already has this code. Each country code is used once.', 'whoiswho' ),
 			'country_parent' => __( 'A country or Pan-African body is at the top of the list: leave Parent empty.', 'whoiswho' ),
-			'city_parent'    => __( 'A city needs its country as Parent.', 'whoiswho' ),
+			'city_parent'    => __( 'A city needs its state, or its country when it has no state, as Parent. A city cannot go under another city.', 'whoiswho' ),
+			'city_children'  => __( 'Other places are filed under this one, so it cannot be a city. Move them first.', 'whoiswho' ),
+			'state_parent'   => __( 'A state needs its country as Parent.', 'whoiswho' ),
+			'state_code'     => __( 'A state code is the country code, a hyphen and up to three letters or digits, for example NG-LA for Lagos State. Leave it empty if you do not know it.', 'whoiswho' ),
+			'state_children' => __( 'A state cannot have another state under it.', 'whoiswho' ),
 			'sector_parent'  => __( 'An industry can only go under a sector. Choose a sector as Parent, not another industry or Unclassified. To add a new sector, set Parent to None.', 'whoiswho' ),
 			'sector_moved'   => __( 'This sector has industries under it, so it cannot be moved under another sector.', 'whoiswho' ),
 			'unclassified'   => __( 'Unclassified holds the profiles that still need an industry. It cannot be renamed, moved or deleted.', 'whoiswho' ),
@@ -249,7 +305,7 @@ final class TermFields {
 		echo '<div class="form-field wiw-term-help"><p>' . esc_html( $this->help( $taxonomy ) ) . '</p></div>';
 		if ( Taxonomies::PLACE === $taxonomy ) {
 			echo '<div class="form-field"><label for="wiw_place_kind">' . esc_html__( 'Kind', 'whoiswho' ) . '</label>' . $this->kind_select( '' ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped.
-			echo '<div class="form-field"><label for="wiw_iso_code">' . esc_html__( 'Country code', 'whoiswho' ) . '</label><input type="text" id="wiw_iso_code" name="wiw_iso_code" maxlength="3" size="4" value="" /><p>' . esc_html__( 'Two letters, for example NG for Nigeria. Required for a country; leave empty for a city.', 'whoiswho' ) . '</p></div>';
+			echo '<div class="form-field"><label for="wiw_iso_code">' . esc_html__( 'Code', 'whoiswho' ) . '</label><input type="text" id="wiw_iso_code" name="wiw_iso_code" maxlength="6" size="7" value="" aria-describedby="wiw_iso_code-help" /><p id="wiw_iso_code-help">' . esc_html( self::code_help() ) . '</p></div>';
 			return;
 		}
 		echo '<div class="form-field"><label for="wiw_alias">' . esc_html__( 'Also known as', 'whoiswho' ) . '</label><input type="text" id="wiw_alias" name="wiw_alias" value="" /><p>' . esc_html__( 'Other names for this entry, separated by commas. The import uses them to match values.', 'whoiswho' ) . '</p></div>';
@@ -270,7 +326,7 @@ final class TermFields {
 		if ( Taxonomies::PLACE === $taxonomy ) {
 			$kind = (string) get_term_meta( $term->term_id, Taxonomies::META_KIND, true );
 			echo '<tr class="form-field"><th scope="row"><label for="wiw_place_kind">' . esc_html__( 'Kind', 'whoiswho' ) . '</label></th><td>' . $this->kind_select( $kind ) . '</td></tr>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built escaped.
-			echo '<tr class="form-field"><th scope="row"><label for="wiw_iso_code">' . esc_html__( 'Country code', 'whoiswho' ) . '</label></th><td><input type="text" id="wiw_iso_code" name="wiw_iso_code" maxlength="3" size="4" value="' . esc_attr( (string) get_term_meta( $term->term_id, Taxonomies::META_ISO, true ) ) . '" /><p class="description">' . esc_html__( 'Two letters, for example NG for Nigeria. Required for a country; leave empty for a city.', 'whoiswho' ) . '</p></td></tr>';
+			echo '<tr class="form-field"><th scope="row"><label for="wiw_iso_code">' . esc_html__( 'Code', 'whoiswho' ) . '</label></th><td><input type="text" id="wiw_iso_code" name="wiw_iso_code" maxlength="6" size="7" value="' . esc_attr( (string) get_term_meta( $term->term_id, Taxonomies::META_ISO, true ) ) . '" aria-describedby="wiw_iso_code-help" /><p class="description" id="wiw_iso_code-help">' . esc_html( self::code_help() ) . '</p></td></tr>';
 			return;
 		}
 		if ( Taxonomies::INDUSTRY === $taxonomy && Classification::unclassified_slug() === $term->slug ) {
@@ -295,14 +351,14 @@ final class TermFields {
 		$before  = $this->values( $term );
 		if ( Taxonomies::PLACE === $term->taxonomy ) {
 			$kind = $request->string( 'wiw_place_kind' );
-			if ( in_array( $kind, array( Taxonomies::KIND_COUNTRY, Taxonomies::KIND_CITY, Taxonomies::KIND_BODY ), true ) ) {
+			if ( in_array( $kind, Taxonomies::PLACE_KINDS, true ) ) {
 				update_term_meta( $term_id, Taxonomies::META_KIND, $kind );
 			}
-			$code = strtoupper( preg_replace( '/[^A-Za-z]/', '', $request->string( 'wiw_iso_code' ) ) ?? '' );
+			$code = Taxonomies::sanitize_code( $request->string( 'wiw_iso_code' ) );
 			if ( Taxonomies::KIND_CITY === $kind || '' === $code ) {
 				delete_term_meta( $term_id, Taxonomies::META_ISO );
 			} else {
-				update_term_meta( $term_id, Taxonomies::META_ISO, substr( $code, 0, 3 ) );
+				update_term_meta( $term_id, Taxonomies::META_ISO, $code );
 			}
 		} elseif ( $request->has( 'wiw_alias' ) ) {
 			$aliases = self::parse_aliases( $request->string( 'wiw_alias' ) );
@@ -450,8 +506,8 @@ final class TermFields {
 		if ( Taxonomies::PLACE === $taxonomy ) {
 			$extra = array(
 				'wiw_kind'    => __( 'Kind', 'whoiswho' ),
-				'wiw_code'    => __( 'Country code', 'whoiswho' ),
-				'wiw_country' => __( 'Country (parent)', 'whoiswho' ),
+				'wiw_code'    => __( 'Code', 'whoiswho' ),
+				'wiw_country' => __( 'Parent', 'whoiswho' ),
 			);
 		} elseif ( Taxonomies::INDUSTRY === $taxonomy ) {
 			$extra = array(
@@ -483,7 +539,7 @@ final class TermFields {
 		switch ( $column ) {
 			case 'wiw_kind':
 				$labels = self::kinds();
-				return esc_html( $labels[ ClassificationInput::place_kind( $term_id ) ] ?? '' );
+				return esc_html( $labels[ Places::kind( $term_id ) ] ?? '' );
 			case 'wiw_code':
 				return esc_html( (string) get_term_meta( $term_id, Taxonomies::META_ISO, true ) );
 			case 'wiw_country':
@@ -539,6 +595,7 @@ final class TermFields {
 	public static function kinds(): array {
 		return array(
 			Taxonomies::KIND_COUNTRY => __( 'Country', 'whoiswho' ),
+			Taxonomies::KIND_STATE   => __( 'State or region', 'whoiswho' ),
 			Taxonomies::KIND_CITY    => __( 'City', 'whoiswho' ),
 			Taxonomies::KIND_BODY    => __( 'Pan-African body', 'whoiswho' ),
 		);
@@ -551,7 +608,7 @@ final class TermFields {
 	 */
 	private function help( string $taxonomy ): string {
 		if ( Taxonomies::PLACE === $taxonomy ) {
-			return __( 'A country needs its two-letter code, for example NG for Nigeria, and no Parent. A city needs its country as Parent. Pan-African bodies use the place Pan-African.', 'whoiswho' );
+			return __( 'Places go Country, then State, then City. A country needs its two-letter code, for example NG for Nigeria, and no Parent. A state (also a region, province, governorate or county) needs its country as Parent. A city needs its state as Parent, or its country when you do not use states there. Pan-African bodies use the place Pan-African.', 'whoiswho' );
 		}
 		if ( Taxonomies::INDUSTRY === $taxonomy ) {
 			return __( 'Top-level entries are sectors. To add an industry, choose its sector as Parent; to add a sector, set Parent to None. Unclassified cannot be changed.', 'whoiswho' );
@@ -560,16 +617,47 @@ final class TermFields {
 	}
 
 	/**
+	 * The help under the code field: what each kind takes.
+	 */
+	public static function code_help(): string {
+		return __( 'Country: two letters, required, for example NG for Nigeria. State: optional, for example NG-LA for Lagos State. City: leave empty.', 'whoiswho' );
+	}
+
+	/**
+	 * The help under the kind select: one plain sentence per kind.
+	 */
+	public static function kind_help(): string {
+		return __( 'Country: a country, at the top. State or region: the first division of a country (a state, region, province, governorate or county), under its country. City: a town or city, under its state or its country. Pan-African body: the place for bodies that cover the continent.', 'whoiswho' );
+	}
+
+	/**
+	 * A new state made on the term screen gets a slug no other place uses: "<name>-state" (or a country or number suffix) when the
+	 * name's own slug is taken, so Lagos State and the city of Lagos never collide. Other terms keep WordPress's own answer.
+	 *
+	 * @param string $slug          The slug WordPress chose.
+	 * @param mixed  $term          The term being saved (an object with taxonomy and parent).
+	 * @param string $original_slug The slug asked for.
+	 */
+	public function state_slug( $slug, $term, $original_slug ): string {
+		$slug = (string) $slug;
+		if ( ! is_object( $term ) || Taxonomies::PLACE !== ( $term->taxonomy ?? '' ) || ! $this->from_screen() || Taxonomies::KIND_STATE !== Request::from_globals()->string( 'wiw_place_kind' ) ) {
+			return $slug;
+		}
+		$wanted = sanitize_title( (string) $original_slug );
+		return '' === $wanted ? $slug : Places::state_slug( $wanted, (int) ( $term->parent ?? 0 ) );
+	}
+
+	/**
 	 * The kind select.
 	 *
 	 * @param string $current Current kind.
 	 */
 	private function kind_select( string $current ): string {
-		$out = '<select id="wiw_place_kind" name="wiw_place_kind" required="required"><option value="">' . esc_html__( 'Choose', 'whoiswho' ) . '</option>';
+		$out = '<select id="wiw_place_kind" name="wiw_place_kind" required="required" aria-describedby="wiw_place_kind-help"><option value="">' . esc_html__( 'Choose', 'whoiswho' ) . '</option>';
 		foreach ( self::kinds() as $kind => $label ) {
 			$out .= '<option value="' . esc_attr( $kind ) . '"' . selected( $current, $kind, false ) . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- selected() returns a fixed attribute.
 		}
-		return $out . '</select>';
+		return $out . '</select><p class="description" id="wiw_place_kind-help">' . esc_html( self::kind_help() ) . '</p>';
 	}
 
 	/**
@@ -613,7 +701,7 @@ final class TermFields {
 			)
 		);
 		foreach ( is_array( $ids ) ? $ids : array() as $id ) {
-			if ( (int) $id !== $term_id && Taxonomies::KIND_COUNTRY === ClassificationInput::place_kind( (int) $id ) ) {
+			if ( (int) $id !== $term_id && Taxonomies::KIND_COUNTRY === Places::kind( (int) $id ) ) {
 				return true;
 			}
 		}
