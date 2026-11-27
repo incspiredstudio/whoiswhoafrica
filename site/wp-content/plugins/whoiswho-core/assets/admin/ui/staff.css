@@ -154,6 +154,8 @@ h3.wiw-card__title { font-size: 15px; }
 
 .wiw-media-pick { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 12px; }
 .wiw-media-pick .wiw-image-preview { border: 1px solid var(--wiw-line); border-radius: 6px; flex-basis: 100%; height: auto; max-width: 96px; }
+.wiw-media-pick .wiw-image-preview-slot { display: block; flex-basis: 100%; }
+.wiw-media-pick .wiw-image-preview-slot:empty { display: none; }
 
 .wiw-inline-fields { align-items: end; display: grid; gap: 12px 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin: 0 0 16px; }
 .wiw-inline-fields .wiw-field { margin: 0; }

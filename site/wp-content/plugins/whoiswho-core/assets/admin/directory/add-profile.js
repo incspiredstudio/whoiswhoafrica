@@ -3,8 +3,8 @@
  * Organisation in place (REQ-004, REQ-005). Each kind's own fields sit in a fieldset; the one not chosen is disabled and hidden,
  * so its controls are not submitted. Without JavaScript the server renders the chosen kind the same way.
  *
- * Opens the WordPress media modal limited to images, writes the chosen attachment id into the image field and shows the file
- * name. Remove clears it. Without JavaScript the id can still be typed; the server checks the file type and licence either way.
+ * Opens the WordPress media modal limited to images, writes the chosen attachment id into the hidden image field and shows a
+ * preview and the file name. Remove clears them. The server checks the file type and licence either way.
  */
 ( function () {
 	'use strict';
@@ -17,6 +17,7 @@
 		return {
 			input: form.querySelector( 'input[name="image_id"]' ),
 			label: form.querySelector( '.wiw-add-image-name' ),
+			slot: form.querySelector( '.wiw-image-preview-slot' ),
 		};
 	}
 
@@ -37,6 +38,15 @@
 			if ( found.label ) {
 				found.label.textContent = attachment.filename || attachment.title;
 			}
+			if ( found.slot ) {
+				var sizes = attachment.sizes || {};
+				var thumb = sizes.thumbnail || sizes.medium || sizes.full || { url: attachment.url };
+				var img = document.createElement( 'img' );
+				img.className = 'wiw-image-preview';
+				img.src = thumb.url;
+				img.alt = '';
+				found.slot.replaceChildren( img );
+			}
 		} );
 		frame.open();
 	}
@@ -49,6 +59,9 @@
 		found.input.value = '';
 		if ( found.label ) {
 			found.label.textContent = 'Nothing chosen';
+		}
+		if ( found.slot ) {
+			found.slot.replaceChildren();
 		}
 	}
 

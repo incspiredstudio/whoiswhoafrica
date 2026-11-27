@@ -527,6 +527,16 @@ final class AddProfileTest extends TestCase {
 		$this->assertStringNotContainsString( 'Licence category', $html );
 	}
 
+	public function test_REQ_209_the_image_is_chosen_with_the_button_and_shown_as_a_preview_with_no_number_to_type(): void {
+		$this->as_editor();
+		$html = ( new AddProfileScreen() )->html( new Request( array() ) );
+		$this->assertMatchesRegularExpression( '#<input type="hidden" name="image_id" value=""#', $html );
+		$this->assertDoesNotMatchRegularExpression( '#<input type="number"[^>]*name="image_id"#', $html );
+		$this->assertMatchesRegularExpression( '#<button type="button" id="wiw-f-image_id" class="button wiw-add-image-pick"#', $html, 'the label points at the button' );
+		$this->assertStringContainsString( 'class="wiw-image-preview-slot"', $html );
+		$this->assertStringNotContainsString( 'media library item id', $html );
+	}
+
 	public function test_REQ_005_each_label_creates_its_stored_type(): void {
 		$this->as_editor();
 		$result = $this->submit( $this->person( array( 'entity_type' => 'entrepreneur' ) ) );

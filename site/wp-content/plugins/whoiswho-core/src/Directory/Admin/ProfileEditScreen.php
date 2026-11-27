@@ -304,11 +304,8 @@ final class ProfileEditScreen {
 		$current = ProfileImageEditor::current( $id );
 		$has     = $current['id'] > 0;
 		$hidden  = '<input type="hidden" name="action" value="' . esc_attr( self::IMAGE ) . '" /><input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( self::IMAGE ) ) . '" /><input type="hidden" name="profile_id" value="' . esc_attr( (string) $id ) . '" />';
-		$preview = $has ? wp_get_attachment_image( $current['id'], 'thumbnail', false, array( 'class' => 'wiw-image-preview' ) ) : '';
 		$name    = $has ? (string) get_the_title( $current['id'] ) : __( 'Nothing chosen', 'whoiswho' );
-		$pick    = '<div class="wiw-media-pick">' . $preview . '<input type="number" min="0" id="wiw-f-image_id" name="image_id" value="' . esc_attr( $has ? (string) $current['id'] : '' ) . '" class="small-text wiw-input" aria-describedby="wiw-image-name" /> <span id="wiw-image-name" class="wiw-add-image-name">' . esc_html( $name ) . '</span> ';
-		$pick   .= '<button type="button" class="button wiw-add-image-pick">' . esc_html__( 'Choose from media library', 'whoiswho' ) . '</button></div>';
-		$body    = Form::row( 'wiw-f-image_id', __( 'Image', 'whoiswho' ), $pick, array( 'help' => __( 'The number is the media library item id; the button fills it in.', 'whoiswho' ) ) );
+		$body    = Form::row( 'wiw-f-image_id', __( 'Image', 'whoiswho' ), AddProfileScreen::media_pick( $has ? (int) $current['id'] : 0, $name, false ), array( 'help' => __( 'Click the button, then upload or choose a picture in the media library.', 'whoiswho' ) ) );
 		$body   .= Form::select(
 			'image_licence',
 			__( 'Licence', 'whoiswho' ),

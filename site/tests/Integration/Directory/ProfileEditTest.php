@@ -317,6 +317,9 @@ final class ProfileEditTest extends TestCase {
 		foreach ( array( 'f_licence_category', 'f_regulator', 'f_mandate' ) as $name ) {
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $html, $name );
 		}
+		$this->assertMatchesRegularExpression( '#<input type="hidden" name="image_id"#', $html, 'the image id is not typed (REQ-209)' );
+		$this->assertDoesNotMatchRegularExpression( '#<input type="number"[^>]*name="image_id"#', $html );
+		$this->assertStringContainsString( 'class="wiw-image-preview-slot"', $html );
 		$changes = ProfileEditScreen::changes_from( new Request( array( 'f_mandate' => 'Something' ) ), 'institution' );
 		$this->assertArrayNotHasKey( 'mandate', $changes );
 		wp_set_current_user( 0 );

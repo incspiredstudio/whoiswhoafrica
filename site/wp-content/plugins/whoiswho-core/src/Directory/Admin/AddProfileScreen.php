@@ -524,9 +524,7 @@ final class AddProfileScreen {
 		$id     = (int) ( $values['image_id'] ?? 0 );
 		$out    = '';
 		$name   = $id > 0 ? (string) get_the_title( $id ) : __( 'Nothing chosen', 'whoiswho' );
-		$pick   = '<div class="wiw-media-pick"><input type="number" min="0" id="wiw-f-image_id" name="image_id" value="' . esc_attr( $id > 0 ? (string) $id : '' ) . '" class="small-text wiw-input" aria-describedby="wiw-image-name" /> <span id="wiw-image-name" class="wiw-add-image-name">' . esc_html( $name ) . '</span> ';
-		$pick  .= '<button type="button" class="button wiw-add-image-pick">' . esc_html__( 'Choose from media library', 'whoiswho' ) . '</button> <button type="button" class="button-link wiw-add-image-clear">' . esc_html__( 'Remove', 'whoiswho' ) . '</button></div>';
-		$out   .= $this->row( 'image_id', __( 'Image', 'whoiswho' ), $pick, $errors, __( 'The number is the media library item id; the button fills it in.', 'whoiswho' ) );
+		$out   .= $this->row( 'image_id', __( 'Image', 'whoiswho' ), self::media_pick( $id, $name ), $errors, __( 'Click the button, then upload or choose a picture in the media library.', 'whoiswho' ) );
 		$select = '<select id="wiw-f-image_licence" name="image_licence" class="wiw-input wiw-select"><option value="">' . esc_html__( 'Choose a licence', 'whoiswho' ) . '</option>';
 		foreach ( ImagePolicy::licence_choices() as $licence => $label ) {
 			$select .= '<option value="' . esc_attr( $licence ) . '"' . selected( (string) ( $values['image_licence'] ?? '' ), $licence, false ) . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- selected() returns a fixed attribute.
@@ -542,6 +540,22 @@ final class AddProfileScreen {
 				'description' => __( 'A photo for a person, a logo for an organisation. Choose a JPEG, PNG or WebP from the media library. Only openly licensed images may be used, and the licence, credit and source are then required.', 'whoiswho' ),
 			)
 		);
+	}
+
+	/**
+	 * The image picker shared by Add profile and Edit profile (REQ-209): a button that opens the media library, a preview of the
+	 * chosen picture and its file name. The attachment id travels in a hidden field that the script fills in; staff never type it.
+	 *
+	 * @param int    $id   Attachment id, or 0.
+	 * @param string $name  File name or "Nothing chosen".
+	 * @param bool   $clear Whether to offer the in-form Remove link (Edit profile has its own Remove button).
+	 */
+	public static function media_pick( int $id, string $name, bool $clear = true ): string {
+		$preview = $id > 0 ? (string) wp_get_attachment_image( $id, 'thumbnail', false, array( 'class' => 'wiw-image-preview' ) ) : '';
+		$out     = '<div class="wiw-media-pick"><input type="hidden" name="image_id" value="' . esc_attr( $id > 0 ? (string) $id : '' ) . '" />';
+		$out    .= '<span class="wiw-image-preview-slot">' . $preview . '</span> <span id="wiw-image-name" class="wiw-add-image-name">' . esc_html( $name ) . '</span> ';
+		$out    .= '<button type="button" id="wiw-f-image_id" class="button wiw-add-image-pick" aria-label="' . esc_attr__( 'Choose from media library', 'whoiswho' ) . '" aria-describedby="wiw-image-name">' . esc_html__( 'Choose from media library', 'whoiswho' ) . '</button> ';
+		return $out . ( $clear ? '<button type="button" class="button-link wiw-add-image-clear">' . esc_html__( 'Remove', 'whoiswho' ) . '</button>' : '' ) . '</div>';
 	}
 
 	/**
