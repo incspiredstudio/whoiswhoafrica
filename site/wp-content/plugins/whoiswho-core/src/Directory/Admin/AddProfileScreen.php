@@ -340,38 +340,64 @@ final class AddProfileScreen {
 		$name   = (string) ( $values['name'] ?? rawurldecode( $request->string( 'name' ) ) );
 		$back   = self::RETURN_NOMINATIONS === $request->string( 'return' ) ? self::RETURN_NOMINATIONS : '';
 		$form   = new AddProfileFields();
-		if ( ! $form->is_type( $type ) ) {
-			return $out . $this->type_form( $form, $name, $back ) . '</div>';
+		if ( null === AddProfileFields::kind_of( $type ) || ! $form->is_type( $type ) ) {
+			$type = 'organisation';
 		}
 		$out .= $this->draft_notice( $draft );
 		return $out . $this->main_form( $form, $type, $name, $back, $values, (array) ( $draft['errors'] ?? array() ), ! empty( $draft['matches'] ) ) . '</div>';
 	}
 
 	/**
-	 * Step one: choose the entity type (a GET form, so the choice is in the address).
+	 * The Type choice (Person or Organisation) and, per kind, its Label, which is the stored entity type (REQ-004, REQ-005). The
+	 * kind that is not chosen sits in a disabled fieldset, so its controls are not submitted; the script swaps them in place.
 	 *
-	 * @param AddProfileFields $form   Form fields.
-	 * @param string           $name   Name to carry.
-	 * @param string           $back Return target.
+	 * @param string $type Chosen entity type.
 	 */
-	private function type_form( AddProfileFields $form, string $name, string $back ): string {
-		$hidden = '<input type="hidden" name="page" value="' . esc_attr( self::SCREEN ) . '" /><input type="hidden" name="name" value="' . esc_attr( $name ) . '" />';
-		if ( '' !== $back ) {
-			$hidden .= '<input type="hidden" name="return" value="' . esc_attr( $back ) . '" />';
+	private function kind_choice( string $type ): string {
+		$kind   = (string) AddProfileFields::kind_of( $type );
+		$radios = '';
+		foreach ( array(
+			'person'       => __( 'Person', 'whoiswho' ),
+			'organisation' => __( 'Organisation', 'whoiswho' ),
+		) as $value => $label ) {
+			$radios .= '<label class="wiw-kind-option"><input type="radio" id="wiw-kind-' . esc_attr( $value ) . '" name="wiw_kind" value="' . esc_attr( $value ) . '"' . checked( $kind, $value, false ) . ' /> ' . esc_html( $label ) . '</label> ';
 		}
-		$types = array();
-		foreach ( $form->types() as $type ) {
-			$types[ $type ] = self::type_label( $type );
+		$out = '<fieldset class="wiw-field wiw-kind-choice"><legend>' . esc_html__( 'Type *', 'whoiswho' ) . '</legend><div class="wiw-control">' . $radios . '</div></fieldset>';
+		foreach ( array_keys( AddProfileFields::KINDS ) as $each ) {
+			$select = '<select id="wiw-f-label-' . esc_attr( $each ) . '" name="entity_type" class="wiw-input wiw-select">';
+			foreach ( array_keys( AddProfileFields::KINDS[ $each ] ) as $stored ) {
+				$select .= '<option value="' . esc_attr( $stored ) . '"' . selected( $type, $stored, false ) . '>' . esc_html( self::label_text( $stored ) ) . '</option>';
+			}
+			$select .= '</select>';
+			$help    = 'person' === $each ? __( 'Entrepreneur: a person known for founding or running businesses.', 'whoiswho' ) : __( 'Institution: a university, public body, NGO or other institution. Business: any other organisation.', 'whoiswho' );
+			$out    .= $this->kind_open( $each, $kind ) . Form::row( 'wiw-f-label-' . $each, __( 'Label', 'whoiswho' ), $select, array( 'help' => $help ) ) . '</fieldset>';
 		}
-		$body  = Form::open(
-			$hidden,
-			array(
-				'method' => 'get',
-				'action' => admin_url( 'admin.php' ),
-			)
-		) . Form::select( 'entity_type', __( 'Type', 'whoiswho' ), $types, '', array( 'id' => 'wiw-add-type' ) );
-		$body .= Form::actions( '<button type="submit" class="button button-primary">' . esc_html__( 'Continue', 'whoiswho' ) . '</button>' ) . '</form>';
-		return Form::section( __( 'What are you adding?', 'whoiswho' ), $body, array( 'description' => __( 'Choose what you are adding. The form then shows the fields for that type.', 'whoiswho' ) ) );
+		return $out;
+	}
+
+	/**
+	 * The opening tag of one kind's fieldset: disabled and hidden unless it is the chosen kind.
+	 *
+	 * @param string $each   Kind of this fieldset.
+	 * @param string $chosen Chosen kind.
+	 */
+	private function kind_open( string $each, string $chosen ): string {
+		return '<fieldset class="wiw-kind-fields" data-wiw-kind="' . esc_attr( $each ) . '"' . ( $each === $chosen ? '' : ' disabled="disabled" hidden="hidden"' ) . '>';
+	}
+
+	/**
+	 * A label's words on the staff forms.
+	 *
+	 * @param string $type Entity type.
+	 */
+	public static function label_text( string $type ): string {
+		$labels = array(
+			'individual'   => __( 'None', 'whoiswho' ),
+			'entrepreneur' => __( 'Entrepreneur', 'whoiswho' ),
+			'organisation' => __( 'Business', 'whoiswho' ),
+			'institution'  => __( 'Institution', 'whoiswho' ),
+		);
+		return $labels[ $type ] ?? $type;
 	}
 
 	/**
@@ -399,22 +425,22 @@ final class AddProfileScreen {
 	}
 
 	/**
-	 * Step two: the form for one type.
+	 * The one-page form: the kind and label, then every field. Fields of one kind only sit in that kind's fieldset; the shared
+	 * ones (name, classification, sections, image, sources) appear once.
 	 *
 	 * @param AddProfileFields      $form       Form fields.
-	 * @param string                $type       Entity type.
+	 * @param string                $type       Chosen entity type.
 	 * @param string                $name       Name.
-	 * @param string                $back     Return target.
+	 * @param string                $back       Return target.
 	 * @param array<string, string> $values     Values to fill in.
 	 * @param array<string, string> $errors     Field => code.
 	 * @param bool                  $duplicates Whether possible duplicates were found.
 	 */
 	private function main_form( AddProfileFields $form, string $type, string $name, string $back, array $values, array $errors, bool $duplicates ): string {
-		$value   = static fn ( string $key ): string => (string) ( $values[ $key ] ?? '' );
-		$out     = '<p>' . esc_html( sprintf( /* translators: %s: entity type. */ __( 'Type: %s.', 'whoiswho' ), self::type_label( $type ) ) ) . ' <a href="' . esc_url( self::url( $name, $back ) ) . '">' . esc_html__( 'Change type', 'whoiswho' ) . '</a></p>';
-		$out    .= '<p>' . esc_html__( 'Fields marked * are required. The new profile goes to the review queue and is not public until a reviewer approves it.', 'whoiswho' ) . '</p>';
-		$hidden  = '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '" /><input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( self::ACTION ) ) . '" />';
-		$hidden .= '<input type="hidden" name="entity_type" value="' . esc_attr( $type ) . '" />';
+		$value  = static fn ( string $key ): string => (string) ( $values[ $key ] ?? '' );
+		$kind   = (string) AddProfileFields::kind_of( $type );
+		$out    = '<p>' . esc_html__( 'Fields marked * are required. The new profile goes to the review queue and is not public until a reviewer approves it.', 'whoiswho' ) . '</p>';
+		$hidden = '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '" /><input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( self::ACTION ) ) . '" />';
 		if ( '' !== $back ) {
 			$hidden .= '<input type="hidden" name="return" value="' . esc_attr( $back ) . '" />';
 		}
@@ -425,7 +451,8 @@ final class AddProfileScreen {
 				'unsaved' => true,
 			)
 		);
-		$main    = $this->row( 'name', __( 'Name', 'whoiswho' ) . ' *', '<input type="text" id="wiw-f-name" name="name" class="regular-text" maxlength="200" required="required" value="' . esc_attr( $name ) . '" />', $errors );
+		$main    = $this->kind_choice( $type );
+		$main   .= $this->row( 'name', __( 'Name', 'whoiswho' ) . ' *', '<input type="text" id="wiw-f-name" name="name" class="regular-text" maxlength="200" required="required" value="' . esc_attr( $name ) . '" />', $errors );
 		$current = array(
 			'primary_industry' => (int) $value( 'primary_industry' ),
 			'industries'       => array_values( array_filter( array_map( 'intval', explode( ',', $value( 'industries' ) ) ) ) ),
@@ -434,19 +461,33 @@ final class AddProfileScreen {
 			'city'             => (int) $value( 'city' ),
 		);
 		$classes = '';
-		foreach ( ( new ClassificationPicker( ClassificationPicker::ADD_NAMES ) )->rows( $current, $type, true ) as $picker_row ) {
-			$classes .= $this->row( $picker_row['name'], $picker_row['label'], $picker_row['html'], $errors );
-		}
-		foreach ( $form->for_type( $type ) as $key => $rule ) {
-			if ( in_array( $key, AddProfileFields::SECTIONS, true ) ) {
-				continue;
+		$org_row = '';
+		foreach ( ( new ClassificationPicker( ClassificationPicker::ADD_NAMES ) )->rows( $current, 'organisation', true ) as $picker_row ) {
+			$markup = $this->row( $picker_row['name'], $picker_row['label'], $picker_row['html'], $errors );
+			if ( ClassificationPicker::ADD_NAMES['org_type'] === $picker_row['name'] ) {
+				$org_row = $markup;
+			} else {
+				$classes .= $markup;
 			}
-			$main .= $this->row( 'f_' . $key, $form->label( $type, $key ) . ( $rule['required'] ? ' *' : '' ), $this->input( $key, $rule, $value( 'f_' . $key ) ), $errors );
 		}
-		$main .= $this->row( 'wikidata_qid', __( 'Wikidata id (optional, for example Q42)', 'whoiswho' ), '<input type="text" id="wiw-f-wikidata_qid" name="wikidata_qid" maxlength="20" value="' . esc_attr( $value( 'wikidata_qid' ) ) . '" />', $errors );
-		if ( in_array( $type, AddProfileValidator::ORG_TYPES, true ) ) {
-			$main .= $this->row( 'rc_number', __( 'Registration number (optional)', 'whoiswho' ), '<input type="text" id="wiw-f-rc_number" name="rc_number" maxlength="40" value="' . esc_attr( $value( 'rc_number' ) ) . '" />', $errors );
+		foreach ( array_keys( AddProfileFields::KINDS ) as $each ) {
+			$sample = (string) array_key_first( AddProfileFields::KINDS[ $each ] );
+			$own    = '';
+			foreach ( $form->for_type( $sample ) as $key => $rule ) {
+				if ( in_array( $key, AddProfileFields::SECTIONS, true ) ) {
+					continue;
+				}
+				$own .= $this->row( 'f_' . $key, $form->label( $sample, $key ) . ( $rule['required'] ? ' *' : '' ), $this->input( $key, $rule, $value( 'f_' . $key ) ), $errors );
+			}
+			if ( 'organisation' === $each ) {
+				$own .= $this->row( 'rc_number', __( 'Registration number (optional)', 'whoiswho' ), '<input type="text" id="wiw-f-rc_number" name="rc_number" maxlength="40" value="' . esc_attr( $value( 'rc_number' ) ) . '" />', $errors );
+			}
+			$main .= $this->kind_open( $each, $kind ) . $own . '</fieldset>';
+			if ( 'organisation' === $each ) {
+				$classes = $this->kind_open( $each, $kind ) . $org_row . '</fieldset>' . $classes;
+			}
 		}
+		$main    .= $this->row( 'wikidata_qid', __( 'Wikidata id (optional, for example Q42)', 'whoiswho' ), '<input type="text" id="wiw-f-wikidata_qid" name="wikidata_qid" maxlength="20" value="' . esc_attr( $value( 'wikidata_qid' ) ) . '" />', $errors );
 		$out     .= Form::section( __( 'Profile details', 'whoiswho' ), $main, array( 'id' => 'wiw-add-details' ) );
 		$out     .= Form::section( __( 'Classification', 'whoiswho' ), $classes, array( 'id' => 'wiw-add-classification' ) );
 		$sections = '';
@@ -471,7 +512,6 @@ final class AddProfileScreen {
 		$out .= Form::section( __( 'Sources', 'whoiswho' ), $sources, array( 'id' => 'wiw-add-sources' ) );
 		return $out . Form::actions( '<button type="submit" class="button button-primary">' . esc_html__( 'Save profile', 'whoiswho' ) . '</button>', array( 'sticky' => true ) ) . '</form>';
 	}
-
 	/**
 	 * The photo or logo fields.
 	 *
@@ -480,7 +520,7 @@ final class AddProfileScreen {
 	 * @param array<string, string> $errors Errors.
 	 */
 	private function image_fields( string $type, array $values, array $errors ): string {
-		$person = in_array( $type, AddProfileFields::PERSON_TYPES, true );
+		unset( $type );
 		$id     = (int) ( $values['image_id'] ?? 0 );
 		$out    = '';
 		$name   = $id > 0 ? (string) get_the_title( $id ) : __( 'Nothing chosen', 'whoiswho' );
@@ -495,11 +535,11 @@ final class AddProfileScreen {
 		$out .= $this->row( 'image_credit', __( 'Credit (who made it, as the licence asks)', 'whoiswho' ), '<input type="text" id="wiw-f-image_credit" name="image_credit" class="regular-text" maxlength="300" value="' . esc_attr( (string) ( $values['image_credit'] ?? '' ) ) . '" />', $errors );
 		$out .= $this->row( 'image_source', __( 'Image source URL', 'whoiswho' ), '<input type="url" id="wiw-f-image_source" name="image_source" class="regular-text" maxlength="2000" value="' . esc_attr( (string) ( $values['image_source'] ?? '' ) ) . '" />', $errors );
 		return Form::section(
-			$person ? __( 'Photo (optional)', 'whoiswho' ) : __( 'Logo (optional)', 'whoiswho' ),
+			__( 'Photo or logo (optional)', 'whoiswho' ),
 			$out,
 			array(
 				'id'          => 'wiw-add-image',
-				'description' => __( 'Choose a JPEG, PNG or WebP from the media library. Only openly licensed images may be used, and the licence, credit and source are then required.', 'whoiswho' ),
+				'description' => __( 'A photo for a person, a logo for an organisation. Choose a JPEG, PNG or WebP from the media library. Only openly licensed images may be used, and the licence, credit and source are then required.', 'whoiswho' ),
 			)
 		);
 	}

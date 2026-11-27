@@ -279,6 +279,49 @@ final class ProfileEditTest extends TestCase {
 		wp_delete_term( $tid, Taxonomies::ORG_TYPE );
 	}
 
+	public function test_REQ_005_the_label_changes_within_its_kind_with_a_version_and_an_audit_row(): void {
+		$id     = $this->profile();
+		$editor = $this->user( 'wiw_editor' );
+		$result = ( new ProfileEditor() )->edit( $id, array(), 'It is a public university', $editor, 0, array(), null, 'institution' );
+		$this->assertTrue( $result['applied'] );
+		$this->assertSame( 'institution', ( new StateRepository() )->get( $id )['entity_type'] );
+		$versions = $this->versions( $id );
+		$this->assertCount( 1, $versions );
+		$this->assertSame( array( 'entity_type' => 'organisation' ), json_decode( (string) $versions[0]['old_value'], true ) );
+		$this->assertSame( array( 'entity_type' => 'institution' ), json_decode( (string) $versions[0]['new_value'], true ) );
+		$this->assertSame( 1, $this->audit_rows( 'profile.edit', $id ) );
+	}
+
+	public function test_REQ_005_the_label_cannot_turn_an_organisation_into_a_person(): void {
+		$id     = $this->profile();
+		$editor = $this->user( 'wiw_editor' );
+		$this->expectException( EditRefused::class );
+		( new ProfileEditor() )->edit( $id, array(), 'Wrong kind', $editor, 0, array(), null, 'individual' );
+	}
+
+	public function test_REQ_005_the_same_label_is_not_a_change(): void {
+		$id     = $this->profile();
+		$editor = $this->user( 'wiw_editor' );
+		$this->expectException( EditRefused::class );
+		( new ProfileEditor() )->edit( $id, array(), 'No change', $editor, 0, array(), null, 'organisation' );
+	}
+
+	public function test_REQ_004_the_screen_offers_the_label_and_not_licence_regulator_or_mandate(): void {
+		$id = $this->profile();
+		wp_set_current_user( $this->user( 'wiw_editor' ) );
+		$html = ( new ProfileEditScreen() )->html( new Request( array( 'profile_id' => $id ) ) );
+		$this->assertMatchesRegularExpression( '#<select[^>]*name="entity_type"#', $html );
+		$this->assertStringContainsString( '>Business<', $html );
+		$this->assertStringContainsString( '>Institution<', $html );
+		$this->assertStringNotContainsString( '>Entrepreneur<', $html, 'only the labels of its own kind' );
+		foreach ( array( 'f_licence_category', 'f_regulator', 'f_mandate' ) as $name ) {
+			$this->assertStringNotContainsString( 'name="' . $name . '"', $html, $name );
+		}
+		$changes = ProfileEditScreen::changes_from( new Request( array( 'f_mandate' => 'Something' ) ), 'institution' );
+		$this->assertArrayNotHasKey( 'mandate', $changes );
+		wp_set_current_user( 0 );
+	}
+
 	public function test_REQ_125_the_screen_reads_only_allowlisted_fields(): void {
 		$request = new Request(
 			array(

@@ -50,8 +50,7 @@ test.describe("classification admin", () => {
 
   async function openOrganisationForm(page: Page): Promise<void> {
     await page.goto(adminUrl("admin.php?page=wiw-profile-add"));
-    await page.selectOption("#wiw-add-type", "organisation");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.check("#wiw-kind-organisation");
     await expect(page.locator("#wiw-f-primary_industry")).toBeVisible();
     // The script shows the filter box once it has run, so the chips and city narrowing are wired up.
     await expect(page.getByLabel("Filter the industries")).toBeVisible();

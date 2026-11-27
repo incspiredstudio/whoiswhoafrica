@@ -195,7 +195,7 @@ final class ProfileEditSectionsAndImageTest extends TestCase {
 		}
 		$org = $this->screen_html( $this->profile( 'organisation' ) );
 		$this->assertMatchesRegularExpression( '#<textarea[^>]*name="f_summary"[^>]*maxlength="2000"#', $org );
-		$this->assertMatchesRegularExpression( '#<textarea[^>]*name="f_mandate"[^>]*maxlength="2000"#', $org );
+		$this->assertStringNotContainsString( 'name="f_mandate"', $org, 'mandate is no longer on the staff forms (REQ-005)' );
 		$this->assertMatchesRegularExpression( '#<textarea[^>]*name="f_achievement"[^>]*maxlength="6000"#', $org );
 	}
 
@@ -205,7 +205,7 @@ final class ProfileEditSectionsAndImageTest extends TestCase {
 		$this->assertStringContainsString( '>Public roles on record<', $person );
 		$this->assertStringContainsString( '<label for="wiw-f-current_title">', $person, 'each label points at its field' );
 		$org = $this->screen_html( $this->profile( 'organisation' ) );
-		$this->assertStringContainsString( '>Licence category<', $org );
+		$this->assertStringContainsString( '>Year founded<', $org );
 		$this->assertStringContainsString( '>Organisation type<', $org );
 		foreach ( array( 'Hq city', 'Org type', 'Current_title', 'Year_founded' ) as $machine ) {
 			$this->assertStringNotContainsString( '>' . $machine, $org . $person );

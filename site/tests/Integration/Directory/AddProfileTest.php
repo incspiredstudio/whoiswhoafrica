@@ -445,34 +445,102 @@ final class AddProfileTest extends TestCase {
 		$this->assertStringContainsString( 'profile_q=', $url );
 	}
 
-	public function test_REQ_209_the_form_lists_the_fields_of_the_chosen_type_from_the_config(): void {
+	/**
+	 * The markup inside one kind's fieldsets (person or organisation), joined.
+	 *
+	 * @param string $html Page.
+	 * @param string $kind person or organisation.
+	 */
+	private function kind_fields( string $html, string $kind ): string {
+		$this->assertGreaterThan( 0, preg_match_all( '#<fieldset[^>]*data-wiw-kind="' . $kind . '"[^>]*>(.*?)</fieldset>#s', $html, $m ), $kind . ' fieldset' );
+		return implode( '', $m[1] );
+	}
+
+	/**
+	 * The opening tag of one kind's fieldsets, which all share one state.
+	 *
+	 * @param string $html Page.
+	 * @param string $kind person or organisation.
+	 */
+	private function kind_tag( string $html, string $kind ): string {
+		$this->assertGreaterThan( 0, preg_match_all( '#<fieldset[^>]*data-wiw-kind="' . $kind . '"[^>]*>#', $html, $m ), $kind . ' fieldset' );
+		$this->assertCount( 1, array_unique( $m[0] ), 'every ' . $kind . ' fieldset is in the same state' );
+		return $m[0][0];
+	}
+
+	public function test_REQ_209_one_page_offers_person_or_organisation_with_a_label(): void {
 		$this->as_editor();
-		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'individual' ) ) );
-		foreach ( array( 'f_current_title', 'f_current_organisation', 'f_bio', 'f_achievement', 'f_influence', 'f_legacy', 'f_lifespan', 'sources', 'country', 'city', 'primary_industry', 'industries[]' ) as $name ) {
-			$this->assertStringContainsString( 'name="' . $name . '"', $html, $name );
+		$html = ( new AddProfileScreen() )->html( new Request( array() ) );
+		$this->assertStringNotContainsString( 'What are you adding?', $html, 'no separate first step' );
+		$this->assertStringNotContainsString( 'Change type', $html );
+		$this->assertStringNotContainsString( '>Continue<', $html );
+		$this->assertMatchesRegularExpression( '#<input[^>]*type="radio"[^>]*name="wiw_kind"[^>]*value="person"#', $html );
+		$this->assertMatchesRegularExpression( '#<input[^>]*type="radio"[^>]*name="wiw_kind"[^>]*value="organisation"[^>]*checked#', $html, 'Organisation is the default' );
+		$person = $this->kind_fields( $html, 'person' );
+		$org    = $this->kind_fields( $html, 'organisation' );
+		$this->assertMatchesRegularExpression( '#<select[^>]*name="entity_type"#', $person );
+		$this->assertMatchesRegularExpression( '#<select[^>]*name="entity_type"#', $org );
+		$this->assertStringContainsString( 'value="individual"', $person );
+		$this->assertStringContainsString( 'value="entrepreneur"', $person );
+		$this->assertStringContainsString( 'value="organisation"', $org );
+		$this->assertStringContainsString( 'value="institution"', $org );
+		$this->assertStringContainsString( '>Business<', $org );
+		$this->assertStringContainsString( '>Institution<', $org );
+		$this->assertStringContainsString( '>Entrepreneur<', $person );
+		$this->assertStringContainsString( 'disabled', $this->kind_tag( $html, 'person' ), 'the other kind is not submitted' );
+		$this->assertStringNotContainsString( 'disabled', $this->kind_tag( $html, 'organisation' ) );
+		// Each kind's own fields sit in its fieldset; the shared ones once, outside.
+		foreach ( array( 'f_current_title', 'f_current_organisation', 'f_lifespan' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $person, $name );
+			$this->assertStringNotContainsString( 'name="' . $name . '"', $org, $name );
 		}
-		foreach ( array( 'f_org_type', 'org_type', 'f_field', 'f_industry' ) as $name ) {
+		foreach ( array( 'f_website', 'f_year_founded', 'f_summary', 'org_type', 'rc_number' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $org, $name );
+			$this->assertStringNotContainsString( 'name="' . $name . '"', $person, $name );
+		}
+		foreach ( array( 'name', 'f_bio', 'f_achievement', 'f_influence', 'f_legacy', 'sources', 'country', 'city', 'primary_industry', 'industries[]', 'image_id', 'wikidata_qid' ) as $name ) {
+			$this->assertSame( 1, substr_count( $html, 'name="' . $name . '"' ), $name . ' appears once' );
+		}
+		foreach ( array( 'f_org_type', 'f_field', 'f_industry', 'f_sector', 'f_hq_city' ) as $name ) {
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $html, $name );
 		}
-		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'organisation' ) ) );
-		foreach ( array( 'org_type', 'f_website', 'f_bio', 'f_legacy', 'primary_industry', 'country', 'city' ) as $name ) {
-			$this->assertStringContainsString( 'name="' . $name . '"', $html, $name );
-		}
-		foreach ( array( 'f_org_type', 'f_industry', 'f_sector', 'f_hq_city' ) as $name ) {
+	}
+
+	public function test_REQ_005_an_old_link_preselects_the_kind_and_the_label(): void {
+		$this->as_editor();
+		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'entrepreneur' ) ) );
+		$this->assertMatchesRegularExpression( '#<input[^>]*name="wiw_kind"[^>]*value="person"[^>]*checked#', $html );
+		$this->assertMatchesRegularExpression( '#<option value="entrepreneur"[^>]*selected#', $this->kind_fields( $html, 'person' ) );
+		$this->assertStringContainsString( 'disabled', $this->kind_tag( $html, 'organisation' ) );
+		$this->assertStringNotContainsString( 'disabled', $this->kind_tag( $html, 'person' ) );
+		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'institution' ) ) );
+		$this->assertMatchesRegularExpression( '#<option value="institution"[^>]*selected#', $this->kind_fields( $html, 'organisation' ) );
+		$this->assertStringContainsString( 'disabled', $this->kind_tag( $html, 'person' ) );
+	}
+
+	public function test_REQ_004_licence_category_regulator_and_mandate_are_not_on_the_form(): void {
+		$this->as_editor();
+		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'institution' ) ) );
+		foreach ( array( 'f_licence_category', 'f_regulator', 'f_mandate' ) as $name ) {
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $html, $name );
 		}
-		$this->assertStringNotContainsString( 'name="f_current_title"', $html );
-		$this->assertStringNotContainsString( 'name="f_lifespan"', $html );
+		$this->assertStringNotContainsString( 'Licence category', $html );
+	}
+
+	public function test_REQ_005_each_label_creates_its_stored_type(): void {
+		$this->as_editor();
+		$result = $this->submit( $this->person( array( 'entity_type' => 'entrepreneur' ) ) );
+		$this->assertSame( 'created', $result['status'] );
+		$this->assertSame( 'entrepreneur', ( new StateRepository() )->get( (int) $result['profile_id'] )['entity_type'] );
 	}
 
 	public function test_REQ_209_labels_come_from_the_config_and_long_boxes_have_a_counter(): void {
 		$this->as_editor();
 		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'organisation' ) ) );
-		$this->assertStringContainsString( '>Licence category<', $html, 'the label is the config label' );
+		$this->assertStringContainsString( '>Year founded<', $html, 'the label is the config label' );
 		$this->assertStringContainsString( '>Organisation type *<', $html );
 		$this->assertStringContainsString( '>City (optional)<', $html );
 		foreach ( array(
-			'f_mandate' => 2000,
 			'f_summary' => 2000,
 			'f_bio'     => 6000,
 		) as $name => $max ) {

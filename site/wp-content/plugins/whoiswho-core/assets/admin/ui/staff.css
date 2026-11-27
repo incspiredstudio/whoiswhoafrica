@@ -407,3 +407,30 @@ h3.wiw-card__title { font-size: 15px; }
 	.wiw-staff *,
 	.wiw-list-table * { transition: none !important; }
 }
+
+/* Add profile: the Type choice and each kind's own fields (REQ-004, REQ-005). The fieldsets only group; they draw nothing. */
+.wiw-staff .wiw-kind-choice,
+.wiw-staff .wiw-kind-fields {
+	border: 0;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+}
+
+.wiw-staff .wiw-kind-fields[hidden] {
+	display: none;
+}
+
+.wiw-staff .wiw-kind-choice legend {
+	font-weight: 600;
+	margin-bottom: 8px;
+	padding: 0;
+}
+
+.wiw-staff .wiw-kind-option {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-right: 24px;
+	min-height: 44px;
+}

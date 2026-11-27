@@ -54,6 +54,7 @@ None for the directory itself. There is no SEO plugin; the guard plugin writes a
 
 ## Business rules
 
+- Staff add a profile on one page. They choose the type, Person or Organisation, and a label within it: Entrepreneur for a person, or Business or Institution for an organisation. The label can be changed later on Edit profile; the type cannot. Licence category, regulator and mandate are not on the staff forms; imports may still carry them (REQ-004, REQ-005).
 - A profile has exactly one publication state: Imported (not public), Published (review pending), Published (reviewed), Unpublished, Rejected, Removed and suppressed. Only the two Published states are public (REQ-208, 210).
 - Individuals and entrepreneurs are public only after a human approves them. Organisations can be public on import with the label "Compiled automatically from public sources. Human review pending." and a noindex rule (REQ-216, 217).
 - Lists, the home page and industry pages show reviewed profiles only, so a pending name cannot be indexed through a list. Pending profiles can be found by direct URL and on-site search, always with the label (REQ-218).

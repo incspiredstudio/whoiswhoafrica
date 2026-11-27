@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { expectNoA11yViolations } from "./helpers/a11y";
 import { adminUrl, loginAs, removeStaff, runHelper, seedStaff, staffReady, STAFF_SKIP_REASON } from "./helpers/staff-users";
 
 // Issue 798 (REQ-209, REQ-208, REQ-145, REQ-267): an editor adds a profile by hand from Directory > Add profile. The new profile is
@@ -25,8 +26,7 @@ test.describe("add a profile by hand", () => {
 
   async function fill(page: Page, name: string | null): Promise<void> {
     await expect(page.getByRole("heading", { name: "Add profile", level: 1 })).toBeVisible();
-    await page.selectOption("#wiw-add-type", "individual");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.check("#wiw-kind-person");
     if (name !== null) await page.fill("#wiw-f-name", name);
     const country = page.locator("#wiw-f-country");
     const first = await country.locator("option").nth(1).getAttribute("value");
@@ -38,6 +38,27 @@ test.describe("add a profile by hand", () => {
     await page.fill("#wiw-f-sources", "https://example.org/fictional-source");
     await page.getByRole("button", { name: "Save profile" }).click();
   }
+
+  test("Person and Organisation switch in place, with no second page (REQ-004, REQ-005)", async ({ page, baseURL }) => {
+    await loginAs(page, baseURL as string, "editor");
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(adminUrl("admin.php?page=wiw-profile-add"));
+      await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(0);
+      await expect(page.locator("#wiw-kind-organisation")).toBeChecked();
+      await expect(page.locator("#wiw-f-f_website")).toBeVisible();
+      await expect(page.locator("#wiw-f-f_current_title")).toBeHidden();
+      await expect(page.locator("#wiw-f-f_mandate")).toHaveCount(0);
+      const url = page.url();
+      await page.check("#wiw-kind-person");
+      expect(page.url()).toBe(url);
+      await expect(page.locator("#wiw-f-f_current_title")).toBeVisible();
+      await expect(page.locator("#wiw-f-f_website")).toBeHidden();
+      await expect(page.locator("#wiw-f-label-person")).toBeEnabled();
+      await expect(page.locator("#wiw-f-label-organisation")).toBeDisabled();
+      await expectNoA11yViolations(page);
+    }
+  });
 
   test("an editor adds a profile; it is not public and a second copy is flagged", async ({ page, baseURL }) => {
     const name = `E2E Addp Composer ${stamp}`;

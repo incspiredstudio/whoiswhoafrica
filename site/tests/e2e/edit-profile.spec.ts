@@ -61,8 +61,7 @@ test.describe("edit a profile's sections and photo", () => {
 
   async function addProfile(page: Page): Promise<void> {
     await page.goto(adminUrl("admin.php?page=wiw-profile-add"));
-    await page.selectOption("#wiw-add-type", "individual");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.check("#wiw-kind-person");
     await page.fill("#wiw-f-name", name);
     const country = page.locator("#wiw-f-country");
     await country.selectOption((await country.locator("option").nth(1).getAttribute("value")) as string);

@@ -19,14 +19,15 @@ namespace WhoIsWho\Core\Directory\Admin;
 use WhoIsWho\Core\Compliance\Support\ItemStatus;
 use WhoIsWho\Core\Compliance\Support\ItemType;
 use WhoIsWho\Core\Compliance\Support\SupportItems;
-use WhoIsWho\Core\Directory\Edit\EditRefused;
+use WhoIsWho\Core\Directory\Add\AddProfileFields;
 use WhoIsWho\Core\Directory\Edit\ClassificationInput;
+use WhoIsWho\Core\Directory\Edit\EditRefused;
 use WhoIsWho\Core\Directory\Edit\ProfileEditor;
 use WhoIsWho\Core\Directory\Edit\ProfileImageEditor;
 use WhoIsWho\Core\Directory\Fields\FieldAllowlist;
 use WhoIsWho\Core\Directory\State\StateRepository;
-use WhoIsWho\Core\Directory\Translate\OriginalName;
 use WhoIsWho\Core\Directory\Taxonomies;
+use WhoIsWho\Core\Directory\Translate\OriginalName;
 use WhoIsWho\Core\Import\Images\ImagePolicy;
 use WhoIsWho\Core\Platform\Admin\ActionGuard;
 use WhoIsWho\Core\Platform\Admin\Request;
@@ -135,7 +136,7 @@ final class ProfileEditScreen {
 		$out = array();
 		foreach ( ( new FieldAllowlist() )->for_type( $type ) as $key => $rule ) {
 			$name = 'f_' . $key;
-			if ( ! $request->has( $name ) || in_array( $key, self::CLASSIFIED_FIELDS, true ) ) {
+			if ( ! $request->has( $name ) || in_array( $key, self::CLASSIFIED_FIELDS, true ) || in_array( $key, AddProfileFields::OFF_STAFF_FORMS, true ) ) {
 				continue;
 			}
 			switch ( $rule['type'] ) {
@@ -173,7 +174,8 @@ final class ProfileEditScreen {
 		}
 		$classification = ( new ClassificationPicker() )->from_request( $request );
 		try {
-			$result = ( new ProfileEditor() )->edit( $id, self::changes_from( $request, $type ), $request->string( 'reason' ), get_current_user_id(), $request->int( 'resolves' ), $terms, $classification );
+			$label  = $request->string( 'entity_type' );
+			$result = ( new ProfileEditor() )->edit( $id, self::changes_from( $request, $type ), $request->string( 'reason' ), get_current_user_id(), $request->int( 'resolves' ), $terms, $classification, '' === $label || $label === $type ? null : $label );
 			self::back( $id, $result['applied'] ? 'saved' : 'pending' );
 		} catch ( EditRefused $e ) {
 			self::back( $id, 'refused', $e->getMessage() );
@@ -257,7 +259,7 @@ final class ProfileEditScreen {
 		);
 		$out   .= Form::section(
 			__( 'Profile details', 'whoiswho' ),
-			$fields[0],
+			$this->label_choice( $type ) . $fields[0],
 			array(
 				'id'          => 'wiw-details',
 				'description' => __( 'Fields marked * are required.', 'whoiswho' ),
@@ -382,6 +384,26 @@ final class ProfileEditScreen {
 	}
 
 	/**
+	 * The Label of the profile within its kind (Person: None or Entrepreneur; Organisation: Business or Institution), saved with
+	 * the rest of the form, with a version and an audit row (REQ-005). The kind itself does not change here.
+	 *
+	 * @param string $type Entity type.
+	 */
+	private function label_choice( string $type ): string {
+		$kind = AddProfileFields::kind_of( $type );
+		if ( null === $kind ) {
+			return '';
+		}
+		$select = '<select id="wiw-f-entity_type" name="entity_type" class="wiw-input wiw-select">';
+		foreach ( array_keys( AddProfileFields::KINDS[ $kind ] ) as $stored ) {
+			$select .= '<option value="' . esc_attr( $stored ) . '"' . selected( $type, $stored, false ) . '>' . esc_html( AddProfileScreen::label_text( $stored ) ) . '</option>';
+		}
+		$select .= '</select>';
+		$what    = 'person' === $kind ? __( 'Person', 'whoiswho' ) : __( 'Organisation', 'whoiswho' );
+		return Form::row( 'wiw-f-entity_type', __( 'Label', 'whoiswho' ), $select, array( 'help' => sprintf( /* translators: %s: Person or Organisation. */ __( 'Type: %s. The label can change; the type cannot.', 'whoiswho' ), $what ) ) );
+	}
+
+	/**
 	 * The allowlisted fields: the details, and the four narrative sections apart.
 	 *
 	 * @param int    $id   Profile.
@@ -395,7 +417,7 @@ final class ProfileEditScreen {
 		$sections  = '';
 		foreach ( $allowlist->for_type( $type ) as $key => $rule ) {
 			$key = (string) $key;
-			if ( in_array( $key, self::CLASSIFIED_FIELDS, true ) ) {
+			if ( in_array( $key, self::CLASSIFIED_FIELDS, true ) || in_array( $key, AddProfileFields::OFF_STAFF_FORMS, true ) ) {
 				continue;
 			}
 			$name  = 'f_' . $key;
