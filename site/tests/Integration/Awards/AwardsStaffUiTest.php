@@ -286,16 +286,27 @@ final class AwardsStaffUiTest extends WpTestCase {
 		$this->assertStringNotContainsString( 'op=archive', $html );
 	}
 
-	public function test_REQ_275_categories_screen_shows_one_table_per_group_with_row_actions(): void {
+	public function test_REQ_275_categories_screen_shows_one_list_with_group_tabs_and_row_actions(): void {
 		$id = $this->category( 'Ui Screen Cat' );
 		$this->as_role( 'wiw_editor' );
-		$html = ( new CategoriesScreen( CategoryService::for_site() ) )->html();
-		$this->assertSame( count( \WhoIsWho\Core\Awards\AwardGroups::for_site()->all() ), substr_count( $html, 'class="wiw-list-form"' ) );
+		$other = CategoryService::for_site()->add( 'leadership-public-impact', 'Ui Other Group Cat' );
+		$html  = ( new CategoriesScreen( CategoryService::for_site() ) )->html();
+		$this->assertSame( 1, substr_count( $html, 'class="wiw-list-form"' ), 'one list for every group' );
 		$this->assertStringContainsString( 'name="ids[]" value="' . $id . '"', $html );
+		$this->assertStringContainsString( 'name="ids[]" value="' . $other . '"', $html );
+		$this->assertStringContainsString( '>Award group<', $html, 'the list says each category\'s group' );
 		$this->assertStringContainsString( '>Rename<', $html );
 		$this->assertStringContainsString( 'op=archive', $html );
 		$this->assertStringContainsString( 'wiw_confirm=remove', $html );
-		$this->assertStringContainsString( 'name="op" value="add"', $html, 'each group keeps its Add category form' );
+		$this->assertSame( 1, substr_count( $html, 'name="op" value="add"' ), 'one Add category form, with a group choice' );
+		$this->assertStringContainsString( 'id="wiw-f-group"', $html );
+		$this->assertStringContainsString( 'class="subsubsub wiw-group-tabs"', $html );
+		$this->assertStringContainsString( 'aria-current="page">All', $html );
+
+		$tab = ( new CategoriesScreen( CategoryService::for_site() ) )->html( '', new Request( array( 'group' => 'technology-innovation' ) ) );
+		$this->assertStringContainsString( 'Ui Screen Cat', $tab );
+		$this->assertStringNotContainsString( 'Ui Other Group Cat', $tab, 'a group tab lists only that group' );
+		$this->assertMatchesRegularExpression( '#<option value="technology-innovation"[^>]*selected#', $tab, 'Add category starts on the open tab\'s group' );
 
 		$rename = ( new CategoriesScreen( CategoryService::for_site() ) )->html( '', new Request( array( 'rename' => (string) $id ) ) );
 		$this->assertStringContainsString( 'name="op" value="rename"', $rename );

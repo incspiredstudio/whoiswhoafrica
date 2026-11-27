@@ -64,7 +64,7 @@ None for the directory itself. There is no SEO plugin; the guard plugin writes a
 - A profile's contact details are private by default; nothing public beyond the enquiry form unless staff switch it on at the owner's request (REQ-060).
 - Stub profiles show no photograph unless owner-supplied or licensed (REQ-162).
 - Changing a slug creates a redirect from the old URL.
-- Places are Country > State > City. A city belongs to its country whether or not it is filed under a state, so a country's lists include every city in it. The breadcrumb stays Country > Sector > Industry > Name; the profile's place line reads "City, State, Country" when there is a state. Staff choose Country, then an optional State, then City; a city implies its state (REQ-009).
+- Places are Country > State > City. A city belongs to its country whether or not it is filed under a state, so a country's lists include every city in it. The breadcrumb stays Country > Sector > Industry > Name; the profile's place line reads "City, State, Country" when there is a state. Staff choose Country, then an optional State, then City; each field shows once the one above it is chosen, and "Not in a state" reaches a city filed directly under its country. A city implies its state (REQ-009). Staff add industries, organisation types and places on Directory > Industries, Organisation types and Countries, states & cities; the profile forms link to them.
 - Add profile and Edit profile give every field a plain-English help line, say which fields are required, and show an error summary at the top, with links to the fields, when a save comes back invalid. Add profile says by its Save button that the profile goes to the Review queue and someone else must approve it (REQ-209, REQ-275).
 
 ## Acceptance criteria

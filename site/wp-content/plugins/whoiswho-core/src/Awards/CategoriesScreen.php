@@ -1,14 +1,10 @@
 <?php
 /**
- * The Award categories admin screen (REQ-200, REQ-266): categories under the award groups, and nothing else. No eligibility or
- * criteria field lives here; that text is page copy. Needs wiw_manage_awards; every post is nonce-checked by ActionGuard. Each
- * group is a shared staff list table (CategoriesTable, REQ-275) with row quick actions and bulk Archive, Restore and Remove.
- *
- * An Administrator (wiw_manage_award_groups) also gets the "Award groups" card at the top: add, rename, move up or down, archive
- * and restore a group. Those controls post to their own guarded action, are validated by AwardGroupValidator and call AwardGroups,
- * which checks the capability again and writes the audit row. A group with current categories cannot be archived. Editors manage
- * the categories inside the groups and see no group controls. Groups come from AwardGroups (the five seeded ones until the
- * database update has run).
+ * The Award categories admin screen (REQ-200, REQ-266): every category in one list, with a tab per award group (All first) and a
+ * Group column, and one "Add a category" form with a Group choice. No eligibility or criteria field lives here; that text is page
+ * copy. Needs wiw_manage_awards; every post is nonce-checked by ActionGuard. The list is the shared staff list table
+ * (CategoriesTable, REQ-275) with row quick actions and bulk Archive, Restore and Remove. The award groups themselves are managed
+ * on their own Award groups screen (AwardGroupsScreen, Administrator only), linked from the title.
  *
  * @package WhoIsWho
  */
@@ -17,25 +13,21 @@ declare(strict_types=1);
 
 namespace WhoIsWho\Core\Awards;
 
-use WhoIsWho\Core\Awards\Admin\AwardGroupValidator;
 use WhoIsWho\Core\Platform\Admin\ActionGuard;
 use WhoIsWho\Core\Platform\Admin\Request;
 use WhoIsWho\Core\Platform\Admin\ScreenRegistry;
 use WhoIsWho\Core\Platform\Admin\Ui\Form;
 use WhoIsWho\Core\Platform\Admin\Ui\ListTable;
-use WhoIsWho\Core\Platform\Forms\FormInput;
 
 /**
  * Categories screen.
  */
 final class CategoriesScreen {
 
-	public const SCREEN       = 'wiw-award-categories';
-	public const ACTION       = 'wiw_award_category';
-	public const CAP          = 'wiw_manage_awards';
-	public const OPS          = array( 'add', 'rename', 'up', 'down', 'archive', 'restore', 'remove' );
-	public const GROUP_ACTION = 'wiw_award_group';
-	public const GROUP_CAP    = AwardGroups::CAP;
+	public const SCREEN = 'wiw-award-categories';
+	public const ACTION = 'wiw_award_category';
+	public const CAP    = 'wiw_manage_awards';
+	public const OPS    = array( 'add', 'rename', 'up', 'down', 'archive', 'restore', 'remove' );
 
 	/**
 	 * Service.
@@ -43,13 +35,6 @@ final class CategoriesScreen {
 	 * @var CategoryService
 	 */
 	private CategoryService $categories;
-
-	/**
-	 * The per-row group control forms, printed after the groups table.
-	 *
-	 * @var array<int, string>
-	 */
-	private array $group_forms = array();
 
 	/**
 	 * Constructor.
@@ -81,22 +66,20 @@ final class CategoriesScreen {
 					false,
 					'awards'
 				);
+				AwardGroupsScreen::register( $registry );
 				$registry->hook();
 				ActionGuard::register(
 					self::ACTION,
 					self::CAP,
 					static function ( Request $request ): void {
-						$notice = ( new self( CategoryService::for_site() ) )->handle( $request );
-						wp_safe_redirect( add_query_arg( 'wiw_notice', rawurlencode( $notice ), admin_url( 'admin.php?page=' . self::SCREEN ) ) );
-						exit;
-					}
-				);
-				ActionGuard::register(
-					self::GROUP_ACTION,
-					self::GROUP_CAP,
-					static function ( Request $request ): void {
-						$notice = ( new self( CategoryService::for_site() ) )->handle_group( $request );
-						wp_safe_redirect( add_query_arg( 'wiw_notice', rawurlencode( $notice ), admin_url( 'admin.php?page=' . self::SCREEN ) ) . '#wiw-award-groups' );
+						$screen = new self( CategoryService::for_site() );
+						$group  = $screen->group_of( $request );
+						$notice = $screen->handle( $request );
+						$args   = array( 'wiw_notice' => rawurlencode( $notice ) );
+						if ( '' !== $group ) {
+							$args['group'] = $group;
+						}
+						wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php?page=' . self::SCREEN ) ) );
 						exit;
 					}
 				);
@@ -142,50 +125,16 @@ final class CategoriesScreen {
 	}
 
 	/**
-	 * Run one award group operation (wiw_manage_award_groups and the nonce already checked by ActionGuard; AwardGroups checks the
-	 * capability again and audits).
+	 * The group a category operation belongs to, so the screen comes back on that group's tab.
 	 *
 	 * @param Request $request Request.
-	 * @return string Message for the person.
 	 */
-	public function handle_group( Request $request ): string {
-		$result = ( new AwardGroupValidator() )->validate(
-			new FormInput(
-				array(
-					'op'    => $request->string( 'op' ),
-					'group' => $request->string( 'group' ),
-					'title' => $request->string( 'title' ),
-				)
-			)
-		);
-		if ( ! $result->is_valid() ) {
-			return isset( $result->errors()['title'] ) ? 'Give the award group a name of up to 120 characters.' : 'Nothing was changed.';
+	public function group_of( Request $request ): string {
+		if ( 'add' === $request->string( 'op' ) ) {
+			return sanitize_key( $request->string( 'group' ) );
 		}
-		$groups = $this->categories->groups();
-		$slug   = $result->value( 'group' );
-		try {
-			switch ( $result->value( 'op' ) ) {
-				case 'add':
-					$groups->add( $result->value( 'title' ) );
-					return 'Award group added.';
-				case 'rename':
-					$groups->rename( $slug, $result->value( 'title' ) );
-					return 'Award group renamed.';
-				case 'up':
-				case 'down':
-					$groups->move( $slug, 'up' === $result->value( 'op' ) ? -1 : 1 );
-					return 'Order saved.';
-				case 'archive':
-				case 'restore':
-					$groups->archive( $slug, 'archive' === $result->value( 'op' ) );
-					return 'archive' === $result->value( 'op' ) ? 'Award group archived.' : 'Award group restored.';
-			}
-		} catch ( \DomainException $refusal ) {
-			return $refusal->getMessage();
-		} catch ( \RuntimeException $failure ) {
-			return $failure->getMessage();
-		}//end try
-		return 'Nothing was changed.';
+		$row = $this->categories->find( $request->int( 'category_id' ) );
+		return null === $row ? '' : (string) $row['group_key'];
 	}
 
 	/**
@@ -217,11 +166,10 @@ final class CategoriesScreen {
 	 *
 	 * @param string               $op     Operation.
 	 * @param array<string, mixed> $fields Hidden fields.
-	 * @param string               $action Guarded action; the category action by default.
 	 */
-	private function hidden( string $op, array $fields, string $action = self::ACTION ): string {
-		$out  = '<input type="hidden" name="action" value="' . esc_attr( $action ) . '" />';
-		$out .= '<input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( $action ) ) . '" />';
+	private function hidden( string $op, array $fields ): string {
+		$out  = '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '" />';
+		$out .= '<input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( self::ACTION ) ) . '" />';
 		$out .= '<input type="hidden" name="op" value="' . esc_attr( $op ) . '" />';
 		foreach ( $fields as $name => $value ) {
 			$out .= '<input type="hidden" name="' . esc_attr( (string) $name ) . '" value="' . esc_attr( (string) $value ) . '" />';
@@ -230,12 +178,12 @@ final class CategoriesScreen {
 	}
 
 	/**
-	 * The screen markup: the Award groups card for a user who may manage groups, then one card per award group, each with its
-	 * categories table and an Add category form (none for an archived group), and the rename card when a Rename row action asked
-	 * for it. A confirmation step of a table shows on its own.
+	 * The screen markup: the title (with "Manage award groups" for a user who may), the notice, the rename card when a Rename row
+	 * action asked for it, the "Add a category" card, the group tabs and the one categories list. A confirmation step of the list
+	 * shows on its own.
 	 *
 	 * @param string       $notice  Message to show after an action.
-	 * @param Request|null $request Request: rename, and the tables' notice and confirmation step.
+	 * @param Request|null $request Request: the group tab, rename, and the list's notice and confirmation step.
 	 * @throws \DomainException When the user may not manage awards.
 	 */
 	public function html( string $notice = '', ?Request $request = null ): string {
@@ -243,125 +191,103 @@ final class CategoriesScreen {
 			throw new \DomainException( 'You are not allowed to manage award categories.' );
 		}
 		$request = $request ?? new Request( array() );
-		$out     = '<div class="wrap wiw-staff"><h1>' . esc_html__( 'Award categories', 'whoiswho' ) . '</h1>';
+		$out     = '<div class="wrap wiw-staff wiw-award-categories-screen"><h1 class="wp-heading-inline">' . esc_html__( 'Award categories', 'whoiswho' ) . '</h1>';
+		if ( current_user_can( AwardGroupsScreen::CAP ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- listed in config/capabilities.php.
+			$out .= ' <a class="page-title-action" href="' . esc_url( AwardGroupsScreen::url() ) . '">' . esc_html__( 'Manage award groups', 'whoiswho' ) . '</a>';
+		}
+		$out .= '<hr class="wp-header-end" />';
 		if ( '' !== $notice ) {
 			$out .= '<div class="notice notice-info"><p>' . esc_html( $notice ) . '</p></div>';
 		}
 		if ( '' !== $request->string( ListTable::STEP_ACTION ) ) {
 			return $out . ( new CategoriesTable( '', $this->categories ) )->html( $request ) . '</div>';
 		}
-		$out .= '<p class="wiw-lead">' . esc_html__( 'Categories sit under the award groups. A category with nominations cannot be removed; archive it instead. Eligibility and judging criteria are page copy, edited in the page editor.', 'whoiswho' ) . '</p>';
-		if ( current_user_can( self::GROUP_CAP ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- listed in config/capabilities.php.
-			$out .= $this->groups_html();
+		$grouped = $this->categories->grouped( true, true );
+		$tab     = sanitize_key( $request->string( 'group' ) );
+		if ( ! isset( $grouped[ $tab ] ) ) {
+			$tab = '';
 		}
+		$out .= '<p class="wiw-lead">' . esc_html__( 'Each category sits in one award group. A category with nominations cannot be removed; archive it instead. Eligibility and judging criteria are page copy, edited in the page editor.', 'whoiswho' ) . '</p>';
 		$out .= $this->rename_html( $request->int( 'rename' ) );
+		$out .= $this->add_html( $grouped, $tab );
+		$out .= $this->tabs_html( $grouped, $tab );
 		$list = new Request( array_filter( array( ListTable::NOTICE_VAR => $request->string( ListTable::NOTICE_VAR ) ) ) );
-		foreach ( $this->categories->grouped( true, true ) as $key => $group ) {
-			$body = ( new CategoriesTable( (string) $key, $this->categories ) )->html( $list );
-			if ( ! $group['archived'] ) {
-				$add   = Form::open( $this->hidden( 'add', array( 'group' => $key ) ), array( 'class' => 'wiw-inline-fields wiw-add-category' ) );
-				$add  .= Form::text(
-					'title',
-					__( 'New category', 'whoiswho' ),
-					'',
-					array(
-						'id'        => 'wiw-f-title-' . sanitize_key( (string) $key ),
-						'maxlength' => CategoryService::MAX_TITLE,
-					)
-				);
-				$add  .= '<div class="wiw-inline-fields__action"><button type="submit" class="button">' . esc_html__( 'Add category', 'whoiswho' ) . '</button></div></form>';
-				$body .= Form::section(
-					__( 'Add a category', 'whoiswho' ),
-					$add,
-					array(
-						'level' => 3,
-						'class' => 'wiw-card--inset',
-					)
-				);
-			}//end if
-			/* translators: %s: award group name. */
-			$title = $group['archived'] ? sprintf( __( '%s (archived group)', 'whoiswho' ), (string) $group['label'] ) : (string) $group['label'];
-			$out  .= Form::section( $title, $body, array( 'id' => 'wiw-group-' . sanitize_key( (string) $key ) ) );
-			// The list notice is shown once, above the first group.
-			$list = new Request( array() );
-		}//end foreach
-		return $out . '</div>';
+		return $out . ( new CategoriesTable( $tab, $this->categories, true ) )->html( $list ) . '</div>';
 	}
 
 	/**
-	 * The Award groups card: one row per group with its name (renamed in place), its current categories, its state, Move up and
-	 * Move down, and Archive or Restore; then an Add group form. Each row's controls post through small forms printed after the
-	 * table (the HTML form attribute links them), so no form sits inside another.
+	 * The "Add a category" card: the category name and its award group (active groups only; the current tab's group first
+	 * chosen).
+	 *
+	 * @param array<string, array{label: string, archived: bool, categories: array<int, array<string, mixed>>}> $grouped Groups.
+	 * @param string                                                                                            $tab     Current tab.
 	 */
-	private function groups_html(): string {
-		$groups            = $this->categories->groups();
-		$this->group_forms = array();
-		$all               = $groups->all();
-		$count             = count( $all );
-		$rows              = '';
-		foreach ( $all as $i => $group ) {
-			$slug                = $group['slug'];
-			$dom                 = 'wiw-group-' . sanitize_key( $slug );
-			$current             = $groups->current_categories( $slug );
-			$rename              = $dom . '-rename';
-			$this->group_forms[] = '<form id="' . esc_attr( $rename ) . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="wiw-control-form">' . $this->hidden( 'rename', array( 'group' => $slug ), self::GROUP_ACTION ) . '</form>';
-			$this->group_forms[] = '<form id="' . esc_attr( $dom . '-op' ) . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="wiw-control-form"><input type="hidden" name="action" value="' . esc_attr( self::GROUP_ACTION ) . '" /><input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( self::GROUP_ACTION ) ) . '" /><input type="hidden" name="group" value="' . esc_attr( $slug ) . '" /></form>';
-			/* translators: %s: award group name. */
-			$name_label = sprintf( __( 'Name of %s', 'whoiswho' ), $group['title'] );
-			$name       = '<span class="wiw-inline-choice"><input type="text" name="title" form="' . esc_attr( $rename ) . '" class="wiw-input" value="' . esc_attr( $group['title'] ) . '" maxlength="' . esc_attr( (string) AwardGroups::MAX_TITLE ) . '" aria-label="' . esc_attr( $name_label ) . '" required="required" /> <button type="submit" form="' . esc_attr( $rename ) . '" class="button button-small">' . esc_html__( 'Rename', 'whoiswho' ) . '</button></span>';
-			$ops        = '';
-			/* translators: %s: award group name. */
-			$up = sprintf( __( 'Move %s up', 'whoiswho' ), $group['title'] );
-			/* translators: %s: award group name. */
-			$down = sprintf( __( 'Move %s down', 'whoiswho' ), $group['title'] );
-			if ( $i > 0 ) {
-				$ops .= '<button type="submit" form="' . esc_attr( $dom . '-op' ) . '" name="op" value="up" class="button button-small" aria-label="' . esc_attr( $up ) . '">' . esc_html__( 'Up', 'whoiswho' ) . '</button> ';
+	private function add_html( array $grouped, string $tab ): string {
+		$options = array();
+		foreach ( $grouped as $key => $group ) {
+			if ( ! $group['archived'] ) {
+				$options[ (string) $key ] = (string) $group['label'];
 			}
-			if ( $i < $count - 1 ) {
-				$ops .= '<button type="submit" form="' . esc_attr( $dom . '-op' ) . '" name="op" value="down" class="button button-small" aria-label="' . esc_attr( $down ) . '">' . esc_html__( 'Down', 'whoiswho' ) . '</button> ';
-			}
-			if ( $group['archived'] ) {
-				/* translators: %s: award group name. */
-				$ops .= '<button type="submit" form="' . esc_attr( $dom . '-op' ) . '" name="op" value="restore" class="button button-small" aria-label="' . esc_attr( sprintf( __( 'Restore %s', 'whoiswho' ), $group['title'] ) ) . '">' . esc_html__( 'Restore', 'whoiswho' ) . '</button>';
-			} elseif ( $current > 0 ) {
-				$ops .= '<span class="wiw-awards-note">' . esc_html__( 'Archive its categories first to archive it', 'whoiswho' ) . '</span>';
-			} else {
-				/* translators: %s: award group name. */
-				$ops .= '<button type="submit" form="' . esc_attr( $dom . '-op' ) . '" name="op" value="archive" class="button button-small" aria-label="' . esc_attr( sprintf( __( 'Archive %s', 'whoiswho' ), $group['title'] ) ) . '">' . esc_html__( 'Archive', 'whoiswho' ) . '</button>';
-			}
-			$state = $group['archived'] ? ListTable::pill( __( 'Archived', 'whoiswho' ), 'neutral' ) : ListTable::pill( __( 'Active', 'whoiswho' ), 'success' );
-			$rows .= '<tr data-group="' . esc_attr( $slug ) . '"><td>' . $name . '</td><td>' . esc_html( (string) $current ) . '</td><td>' . $state . '</td><td><span class="wiw-inline-choice">' . $ops . '</span></td></tr>';
-		}//end foreach
-		$table  = '<div class="wiw-awards-scroll"><table class="widefat striped wiw-groups-table"><caption class="screen-reader-text">' . esc_html__( 'Award groups in their order', 'whoiswho' ) . '</caption><thead><tr>';
-		$table .= '<th scope="col">' . esc_html__( 'Group', 'whoiswho' ) . '</th><th scope="col">' . esc_html__( 'Current categories', 'whoiswho' ) . '</th><th scope="col">' . esc_html__( 'State', 'whoiswho' ) . '</th><th scope="col">' . esc_html__( 'Actions', 'whoiswho' ) . '</th>';
-		$table .= '</tr></thead><tbody>' . $rows . '</tbody></table></div><div class="wiw-control-forms">' . implode( '', $this->group_forms ) . '</div>';
-		$notice = $groups->stored() ? '' : '<p class="wiw-awards-note">' . esc_html__( 'These are the five starting groups. They can be changed once the database update has run (Setup > Update the database).', 'whoiswho' ) . '</p>';
-		$add    = Form::open( $this->hidden( 'add', array(), self::GROUP_ACTION ), array( 'class' => 'wiw-inline-fields wiw-add-group' ) );
-		$add   .= Form::text(
+		}
+		if ( array() === $options ) {
+			return '';
+		}
+		$add  = Form::open( $this->hidden( 'add', array() ), array( 'class' => 'wiw-inline-fields wiw-add-category' ) );
+		$add .= Form::text(
 			'title',
-			__( 'New award group', 'whoiswho' ),
+			__( 'Category name', 'whoiswho' ),
 			'',
 			array(
-				'id'        => 'wiw-f-group-title',
-				'maxlength' => AwardGroups::MAX_TITLE,
+				'id'        => 'wiw-f-title',
+				'maxlength' => CategoryService::MAX_TITLE,
+				'required'  => true,
 			)
 		);
-		$add   .= '<div class="wiw-inline-fields__action"><button type="submit" class="button">' . esc_html__( 'Add group', 'whoiswho' ) . '</button></div></form>';
-		return Form::section(
-			__( 'Award groups', 'whoiswho' ),
-			$notice . $table . Form::section(
-				__( 'Add an award group', 'whoiswho' ),
-				$add,
-				array(
-					'level' => 3,
-					'class' => 'wiw-card--inset',
-				)
-			),
+		$add .= Form::select(
+			'group',
+			__( 'Award group', 'whoiswho' ),
+			$options,
+			isset( $options[ $tab ] ) ? $tab : '',
 			array(
-				'id'          => 'wiw-award-groups',
-				'description' => __( 'Public pages show the active groups in this order. A group with current categories cannot be archived. Renaming keeps the group\'s address and categories.', 'whoiswho' ),
+				'id'          => 'wiw-f-group',
+				'placeholder' => __( 'Choose a group', 'whoiswho' ),
+				'required'    => true,
 			)
 		);
+		$add .= '<div class="wiw-inline-fields__action"><button type="submit" class="button button-primary">' . esc_html__( 'Add category', 'whoiswho' ) . '</button></div></form>';
+		return Form::section( __( 'Add a category', 'whoiswho' ), $add, array( 'id' => 'wiw-add-category' ) );
+	}
+
+	/**
+	 * The group tabs: All, then each group with its number of categories (archived groups marked).
+	 *
+	 * @param array<string, array{label: string, archived: bool, categories: array<int, array<string, mixed>>}> $grouped Groups.
+	 * @param string                                                                                            $tab     Current tab.
+	 */
+	private function tabs_html( array $grouped, string $tab ): string {
+		$total = 0;
+		$items = array();
+		foreach ( $grouped as $key => $group ) {
+			$count  = count( $group['categories'] );
+			$total += $count;
+			/* translators: %s: award group name. */
+			$label   = $group['archived'] ? sprintf( __( '%s (archived)', 'whoiswho' ), (string) $group['label'] ) : (string) $group['label'];
+			$items[] = $this->tab( add_query_arg( 'group', (string) $key, CategoriesTable::screen_url() ), $label, $count, $tab === $key );
+		}
+		array_unshift( $items, $this->tab( CategoriesTable::screen_url(), __( 'All', 'whoiswho' ), $total, '' === $tab ) );
+		return '<nav aria-label="' . esc_attr__( 'Award groups', 'whoiswho' ) . '"><ul class="subsubsub wiw-group-tabs">' . implode( ' | ', $items ) . '</ul></nav><br class="clear" />';
+	}
+
+	/**
+	 * One tab.
+	 *
+	 * @param string $url     Address.
+	 * @param string $label   Words.
+	 * @param int    $count   Categories.
+	 * @param bool   $current Whether it is the open tab.
+	 */
+	private function tab( string $url, string $label, int $count, bool $current ): string {
+		return '<li><a href="' . esc_url( $url ) . '"' . ( $current ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( $label ) . ' <span class="count">(' . esc_html( (string) $count ) . ')</span></a></li>';
 	}
 
 	/**

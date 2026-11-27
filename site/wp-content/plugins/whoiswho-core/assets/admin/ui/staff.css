@@ -689,3 +689,15 @@ h3.wiw-card__title { font-size: 15px; }
 @media (prefers-reduced-motion: reduce) {
 	.wiw-staff .wiw-awards-switch__thumb { transition: none; }
 }
+
+/* 0.3.6 review: the place cascade hides rows, the Nominations page switch, the group tabs and the lists line. */
+.wiw-staff .wiw-field[hidden] { display: none; }
+.wiw-staff .wiw-switch-form { margin: 0 0 8px; }
+
+.wiw-staff .wiw-nominations-switch,
+.wiw-staff .wiw-awards-switch--static { font-size: 14px; font-weight: 600; }
+.wiw-staff .wiw-awards-switch--static { cursor: default; }
+.wiw-staff .wiw-switch-card .wiw-switch-state { color: var(--wiw-muted); margin: 0; }
+.wiw-staff .wiw-group-tabs { float: none; margin: 8px 0 12px; }
+.wiw-staff .wiw-group-tabs .current { font-weight: 600; }
+.wiw-staff .wiw-manage-lists a { white-space: nowrap; }

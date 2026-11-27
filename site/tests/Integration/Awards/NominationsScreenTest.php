@@ -127,11 +127,13 @@ final class NominationsScreenTest extends WpTestCase {
 		$this->as_role( 'administrator' );
 		$html = $this->screen()->html();
 		$this->assertStringContainsString( 'value="wiw_toggle_nominations"', $html );
-		$this->assertStringContainsString( 'Turn Nominations on', $html );
+		$this->assertStringContainsString( 'role="switch" aria-checked="false"', $html );
+		$this->assertStringContainsString( 'page=wiw-nomination-add', $html, 'Add to nominations is a button to its own screen' );
+		$this->assertStringNotContainsString( 'id="wiw-add-nominee"', $html, 'the add form is not on the list screen' );
 
 		$this->as_role( 'wiw_editor' );
 		$html = $this->screen()->html();
-		$this->assertStringContainsString( 'Nominations are off', $html );
+		$this->assertStringContainsString( 'Off: the public Nominate page is closed.', $html );
 		$this->assertStringContainsString( 'Only an Administrator can change this', $html );
 		$this->assertStringNotContainsString( 'value="wiw_toggle_nominations"', $html );
 	}
@@ -141,6 +143,9 @@ final class NominationsScreenTest extends WpTestCase {
 		NominationsSwitch::register_admin();
 		$screens = ScreenRegistry::shared()->screens();
 		$this->assertArrayHasKey( NominationsSwitch::SCREEN, $screens );
+		$this->assertArrayHasKey( \WhoIsWho\Core\Awards\Admin\AddProfileForm::SCREEN, $screens, 'Add to nominations is its own screen under Awards' );
+		$this->assertSame( 'awards', $screens[ \WhoIsWho\Core\Awards\Admin\AddProfileForm::SCREEN ]['group'] );
+		$this->assertSame( NominationsScreen::CAP, $screens[ \WhoIsWho\Core\Awards\Admin\AddProfileForm::SCREEN ]['capability'] );
 		foreach ( $screens as $slug => $screen ) {
 			$haystack = strtolower( $slug . ' ' . $screen['title'] );
 			$this->assertStringNotContainsString( 'feature', $haystack );

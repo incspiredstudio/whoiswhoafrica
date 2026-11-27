@@ -538,6 +538,7 @@ final class ProfileEditScreen {
 		if ( ! in_array( $type, ClassificationInput::ORG_ENTITY_TYPES, true ) ) {
 			$body .= $this->professions( $id );
 		}
+		$body .= ClassificationPicker::manage_links();
 		return Form::section(
 			__( 'Classification', 'whoiswho' ),
 			$body,

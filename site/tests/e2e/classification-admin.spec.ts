@@ -87,8 +87,9 @@ test.describe("classification admin", () => {
       await expect(chip).toHaveCount(1);
       await expect(chip).toBeChecked();
       await expect(page.locator("#wiw-f-industries_add")).toHaveValue("0");
-      // Cities follow the country.
+      // Cities follow the country and its state ("Not in a state" for a city filed directly under the country).
       await page.selectOption("#wiw-f-country", String(tree.nigeria));
+      await page.selectOption("#wiw-f-state", `-${tree.nigeria}`);
       await expect(
         page.locator(
           `#wiw-f-city optgroup[data-wiw-country="${tree.nigeria}"]`,
@@ -132,31 +133,37 @@ test.describe("classification admin", () => {
       await openOrganisationForm(page);
       const state = page.locator("#wiw-f-state");
       const city = page.locator("#wiw-f-city");
-      await expect(page.getByLabel("State or region (optional)")).toBeVisible();
-      // Choosing a country narrows the states to it.
+      // State and City wait for the level above them.
+      await expect(state).toBeHidden();
+      await expect(city).toBeHidden();
+      // Choosing a country shows its states, and still no city.
       await page.selectOption("#wiw-f-country", String(tree.nigeria));
+      await expect(page.getByLabel("State or region (optional)")).toBeVisible();
       await expect(
         state.locator(`optgroup[data-wiw-country="${tree.nigeria}"]`),
       ).not.toHaveAttribute("hidden", /.*/);
-      // With no state, the country's cities are offered: one under the state and one directly under the country.
-      await expect(
-        city.locator(`option[value="${tree.city}"]`),
-      ).not.toHaveAttribute("hidden", /.*/);
-      await expect(
-        city.locator(`option[value="${tree.state_city}"]`),
-      ).not.toHaveAttribute("hidden", /.*/);
-      // Choosing the state narrows the cities to it.
+      await expect(city).toBeHidden();
+      // Choosing the state shows the City field with only that state's cities.
       await state.selectOption(String(tree.state));
+      await expect(city).toBeVisible();
       await expect(
         city.locator(`option[value="${tree.state_city}"]`),
       ).not.toHaveAttribute("hidden", /.*/);
       await expect(
         city.locator(`option[value="${tree.city}"]`),
       ).toHaveAttribute("hidden", /.*/);
-      // Choosing a city fills in its state.
-      await state.selectOption("0");
       await city.selectOption(String(tree.state_city));
       await expect(state).toHaveValue(String(tree.state));
+      // "Not in a state" offers the cities filed directly under the country.
+      await state.selectOption(`-${tree.nigeria}`);
+      await expect(city).toHaveValue("0");
+      await expect(
+        city.locator(`option[value="${tree.city}"]`),
+      ).not.toHaveAttribute("hidden", /.*/);
+      await expect(
+        city.locator(`option[value="${tree.state_city}"]`),
+      ).toHaveAttribute("hidden", /.*/);
+      await city.selectOption(String(tree.city));
       // Another country clears both.
       const other = await page
         .locator(
@@ -167,6 +174,8 @@ test.describe("classification admin", () => {
       await page.selectOption("#wiw-f-country", other as string);
       await expect(state).toHaveValue("0");
       await expect(city).toHaveValue("0");
+      await page.selectOption("#wiw-f-country", String(tree.nigeria));
+      await state.selectOption(String(tree.state));
       const overflow = await page.evaluate(() =>
         ["#wiw-f-state", "#wiw-f-city"].filter((sel) => {
           const box = document.querySelector(sel)?.getBoundingClientRect();
@@ -188,6 +197,7 @@ test.describe("classification admin", () => {
     await page.fill("#wiw-f-name", name);
     await page.selectOption("#wiw-f-org_type", String(tree.company));
     await page.selectOption("#wiw-f-country", String(tree.nigeria));
+    await page.selectOption("#wiw-f-state", `-${tree.nigeria}`);
     await page.selectOption("#wiw-f-city", String(tree.city));
     await page.selectOption("#wiw-f-primary_industry", String(tree.oil));
     await page.selectOption("#wiw-f-industries_add", String(tree.power));

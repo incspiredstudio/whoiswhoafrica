@@ -3,8 +3,9 @@
  * The classification controls of Edit profile and Add profile (REQ-009, REQ-125, REQ-209): an Industry picker (the main industry
  * as a select grouped by sector with a filter box, plus the profile's other industries as removable chips and a select to add
  * one), an Organisation type dropdown (organisations and institutions only), and the place cascade Country > State (optional) >
- * City (REQ-009 as amended 2026-11-27): choosing a country narrows the states and cities to it, choosing a state narrows the
- * cities to that state, and choosing a city fills in its state. Without JavaScript every list is offered in full (states and
+ * City (REQ-009 as amended 2026-11-27): the State row shows once a country with states is chosen, and the City row once a state
+ * is chosen (or at once for a country with no states); choosing a state narrows the cities to that state, and choosing a city
+ * fills in its state. Without JavaScript every list is offered in full (states and
  * cities grouped by country, each city labelled with its state), and the server works out the state from the city.
  * classification.js adds the filter box behaviour, the chips and the narrowing. Markup only: values are read back by
  * from_request() and checked by ClassificationInput.
@@ -90,7 +91,8 @@ final class ClassificationPicker {
 			'industries'       => array_values( array_filter( $request->ints( $this->names['industries'] ), static fn ( int $id ): bool => $id > 0 ) ),
 			'org_type'         => $request->int( $this->names['org_type'] ),
 			'country'          => $request->int( $this->names['country'] ),
-			'state'            => $request->int( $this->names['state'] ),
+			// "Not in a state" is sent as the negative country id: no state.
+			'state'            => max( 0, $request->int( $this->names['state'] ) ),
 			'city'             => $request->int( $this->names['city'] ),
 		);
 	}
@@ -210,27 +212,47 @@ final class ClassificationPicker {
 	}
 
 	/**
-	 * States grouped by country; the script shows only the chosen country's group.
+	 * States grouped by country; the script shows only the chosen country's group, and shows the State row only once a country
+	 * with states is chosen. A country that also has cities in no state gets a last "Not in a state" choice (value: the negative
+	 * country id, read as no state), which offers those cities.
 	 *
 	 * @param array{countries: array<int, string>, states: array<int, array<int, string>>, cities: array<int, array<int, string>>, city_state: array<int, int>} $places Places.
 	 * @param int                                                                                                                                               $state  Current state.
 	 */
 	private function states( array $places, int $state ): string {
 		$name = $this->names['state'];
-		$out  = '<select id="wiw-f-' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" data-wiw-state-for="wiw-f-' . esc_attr( $this->names['country'] ) . '" aria-describedby="wiw-f-' . esc_attr( $name ) . '-hint"><option value="0">' . esc_html__( 'No state', 'whoiswho' ) . '</option>';
+		$out  = '<select id="wiw-f-' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" data-wiw-state-for="wiw-f-' . esc_attr( $this->names['country'] ) . '" aria-describedby="wiw-f-' . esc_attr( $name ) . '-hint"><option value="0">' . esc_html__( 'Choose a state', 'whoiswho' ) . '</option>';
 		foreach ( $places['states'] as $country_id => $states ) {
 			$label = $places['countries'][ $country_id ] ?? '';
-			if ( '' === $label ) {
+			if ( '' === $label || array() === $states ) {
 				continue;
 			}
 			$out .= '<optgroup label="' . esc_attr( $label ) . '" data-wiw-country="' . esc_attr( (string) $country_id ) . '">';
 			foreach ( $states as $id => $state_name ) {
 				$out .= '<option value="' . esc_attr( (string) $id ) . '"' . selected( $state, $id, false ) . '>' . esc_html( $state_name ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- selected() returns a fixed attribute.
 			}
+			if ( $this->has_stateless_cities( $places, (int) $country_id ) ) {
+				$out .= '<option value="' . esc_attr( (string) ( 0 - (int) $country_id ) ) . '" data-wiw-no-state="1">' . esc_html__( 'Not in a state', 'whoiswho' ) . '</option>';
+			}
 			$out .= '</optgroup>';
 		}
 		$out .= '</select>';
-		return $out . '<p class="description" id="wiw-f-' . esc_attr( $name ) . '-hint">' . esc_html__( 'Optional. The state, region or province in the chosen country. Choosing one narrows the cities; choosing a city fills it in.', 'whoiswho' ) . '</p>';
+		return $out . '<p class="description" id="wiw-f-' . esc_attr( $name ) . '-hint">' . esc_html__( 'The state, region or province in the chosen country. The cities of that state are offered next. Choose "Not in a state" for a city that sits in none.', 'whoiswho' ) . '</p>';
+	}
+
+	/**
+	 * Whether a country has cities filed directly under it, in no state.
+	 *
+	 * @param array{countries: array<int, string>, states: array<int, array<int, string>>, cities: array<int, array<int, string>>, city_state: array<int, int>} $places     Places.
+	 * @param int                                                                                                                                               $country_id Country.
+	 */
+	private function has_stateless_cities( array $places, int $country_id ): bool {
+		foreach ( array_keys( $places['cities'][ $country_id ] ?? array() ) as $city_id ) {
+			if ( 0 === (int) ( $places['city_state'][ $city_id ] ?? 0 ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -242,7 +264,7 @@ final class ClassificationPicker {
 	 */
 	private function cities( array $places, int $city ): string {
 		$name = $this->names['city'];
-		$out  = '<select id="wiw-f-' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" data-wiw-city-for="wiw-f-' . esc_attr( $this->names['country'] ) . '" data-wiw-city-state="wiw-f-' . esc_attr( $this->names['state'] ) . '" aria-describedby="wiw-f-' . esc_attr( $name ) . '-hint"><option value="0">' . esc_html__( 'No city', 'whoiswho' ) . '</option>';
+		$out  = '<select id="wiw-f-' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" data-wiw-city-for="wiw-f-' . esc_attr( $this->names['country'] ) . '" data-wiw-city-state="wiw-f-' . esc_attr( $this->names['state'] ) . '" aria-describedby="wiw-f-' . esc_attr( $name ) . '-hint"><option value="0">' . esc_html__( 'Choose a city', 'whoiswho' ) . '</option>';
 		foreach ( $places['cities'] as $country_id => $cities ) {
 			$label = $places['countries'][ $country_id ] ?? '';
 			if ( '' === $label ) {
@@ -258,7 +280,7 @@ final class ClassificationPicker {
 			$out .= '</optgroup>';
 		}
 		$out .= '</select>';
-		return $out . '<p class="description" id="wiw-f-' . esc_attr( $name ) . '-hint">' . esc_html__( 'Only cities in the chosen country, and in the chosen state if there is one, are offered. Add a city on Directory > Countries, states & cities, with its state or country as Parent.', 'whoiswho' ) . '</p>';
+		return $out . '<p class="description" id="wiw-f-' . esc_attr( $name ) . '-hint">' . esc_html__( 'Only the cities of the chosen state (or country) are offered. Add a city on Directory > Countries, states & cities, with its state or country as Parent.', 'whoiswho' ) . '</p>';
 	}
 
 	/**
@@ -276,6 +298,21 @@ final class ClassificationPicker {
 			$out .= '<option value="' . esc_attr( (string) $id ) . '"' . selected( $value, $id, false ) . '>' . esc_html( $label ) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- selected() returns a fixed attribute.
 		}
 		return $out . '</select>';
+	}
+
+	/**
+	 * The "Missing an option?" line under the classification fields: links to the Industries, Countries, states & cities and
+	 * Organisation types lists for a user who may manage them (manage_terms), or who to ask otherwise.
+	 */
+	public static function manage_links(): string {
+		if ( ! current_user_can( TermMenus::CAPABILITY ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- listed in config/capabilities.php.
+			return '<p class="description wiw-manage-lists">' . esc_html__( 'Missing an industry, organisation type or place? Ask an Editor or the Administrator to add it to the lists.', 'whoiswho' ) . '</p>';
+		}
+		$links = array();
+		foreach ( TermMenus::labels() as $taxonomy => $label ) {
+			$links[] = '<a href="' . esc_url( admin_url( TermMenus::url( $taxonomy ) ) ) . '" target="_blank" rel="noopener">' . esc_html( $label ) . '<span class="screen-reader-text"> ' . esc_html__( '(opens in a new tab)', 'whoiswho' ) . '</span></a>';
+		}
+		return '<p class="description wiw-manage-lists">' . esc_html__( 'Missing an option? Add it to its list, then reload this page:', 'whoiswho' ) . ' ' . implode( ' · ', $links ) . '</p>';
 	}
 
 	/**

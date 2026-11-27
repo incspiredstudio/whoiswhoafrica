@@ -31,6 +31,7 @@ use WhoIsWho\Core\Directory\State\StateRepository;
 use WhoIsWho\Core\Directory\Taxonomies;
 use WhoIsWho\Core\Directory\Url\OldTermSlugRedirect;
 use WhoIsWho\Core\Import\Mapping\TermMapper;
+use WhoIsWho\Core\Platform\Admin\Request;
 use WhoIsWho\Core\Platform\Capabilities\CapabilityCatalogue;
 use WhoIsWho\Core\Platform\Capabilities\RoleSync;
 use WhoIsWho\Core\Platform\Migrations\MigrationInterface;
@@ -428,6 +429,26 @@ final class PlaceStatesTest extends TestCase {
 
 		$edit = implode( '', array_column( ( new ClassificationPicker() )->rows( ClassificationInput::blank(), 'organisation' ), 'html' ) );
 		$this->assertStringContainsString( 'name="cls_state"', $edit, 'Edit profile has the same cascade' );
+	}
+
+	public function test_REQ_009_a_country_with_cities_in_no_state_offers_not_in_a_state(): void {
+		$html = implode( '', array_column( ( new ClassificationPicker( ClassificationPicker::ADD_NAMES ) )->rows( ClassificationInput::blank(), 'organisation', true ), 'html' ) );
+		$this->assertStringContainsString( '<option value="0">Choose a state</option>', $html, 'the State select starts empty' );
+		$this->assertStringContainsString( '<option value="-' . $this->country . '" data-wiw-no-state="1">Not in a state</option>', $html, 'the loose city stays reachable' );
+		$this->assertStringContainsString( 'Choose &quot;Not in a state&quot; for a city that sits in none.', $html );
+
+		$picked = ( new ClassificationPicker( ClassificationPicker::ADD_NAMES ) )->from_request(
+			new Request(
+				array(
+					'country' => (string) $this->country,
+					'state'   => '-' . $this->country,
+					'city'    => (string) $this->loose,
+				)
+			)
+		);
+		$this->assertIsArray( $picked );
+		$this->assertSame( 0, $picked['state'], '"Not in a state" is read as no state' );
+		$this->assertSame( $this->loose, $picked['city'] );
 	}
 
 	public function test_REQ_009_structured_data_gives_an_organisation_its_region_and_a_person_no_address(): void {

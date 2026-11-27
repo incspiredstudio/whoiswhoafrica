@@ -367,6 +367,12 @@ final class NominationsByGroupTest extends WpTestCase {
 		$this->assertStringContainsString( 'name="note"', $html );
 		$this->assertStringContainsString( 'name="contact_email"', $html );
 
+		$screen = ( new AddProfileForm( NominationService::for_site() ) )->screen_html( '', 'Choose a category.' );
+		$this->assertStringContainsString( '<h1 class="wp-heading-inline">Add to nominations</h1>', $screen );
+		$this->assertStringContainsString( 'Back to Nominations', $screen );
+		$this->assertStringContainsString( 'Choose a category.', $screen );
+		$this->assertStringContainsString( 'name="page" value="' . AddProfileForm::SCREEN . '"', $screen, 'the search without scripts stays on this screen' );
+
 		// Coming back from Create profile with the new name: the one match is picked at once, with its card and the warning.
 		$back = ( new AddProfileForm( NominationService::for_site() ) )->html( 'Unique Pickone Yq' );
 		$this->assertStringContainsString( 'name="profile_id" value="' . $profile . '"', $back );

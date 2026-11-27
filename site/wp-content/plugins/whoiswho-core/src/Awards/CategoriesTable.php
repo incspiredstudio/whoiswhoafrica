@@ -1,7 +1,8 @@
 <?php
 /**
- * One award group's categories as a shared staff list table (REQ-200, REQ-266, REQ-275). The Award categories screen prints one
- * table per group, in the group's order. Row actions repeat the screen's single operations: Rename (opens the rename card), Move
+ * The award categories as a shared staff list table (REQ-200, REQ-266, REQ-275). The Award categories screen prints one list:
+ * every group's categories (in group order, then each group's own order, with a Group column) or, on a group's tab, that group's
+ * only. Move up and Move down work within the category's group. Row actions repeat the screen's single operations: Rename (opens the rename card), Move
  * up, Move down, Archive or Restore, and Remove (the confirmation step for that one row). Bulk actions repeat Archive, Restore
  * and Remove through the same CategoryService calls, so the capability is checked and the audit row written per category; a
  * category with nominations is skipped with the service's own reason. Rename and the order need one value per category and stay
@@ -40,13 +41,22 @@ final class CategoriesTable extends ListTable {
 	private CategoryService $categories;
 
 	/**
+	 * Whether an empty group lists every group's categories (the screen) rather than none (the bulk handler).
+	 *
+	 * @var bool
+	 */
+	private bool $all;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string               $group      Group key; empty for the table that only processes bulk actions.
+	 * @param string               $group      Group key, or empty for every group (with $all) or for the bulk handler.
 	 * @param CategoryService|null $categories Service; this site's by default.
+	 * @param bool                 $all        With an empty group, list every group's categories.
 	 */
-	public function __construct( string $group = '', ?CategoryService $categories = null ) {
+	public function __construct( string $group = '', ?CategoryService $categories = null, bool $all = false ) {
 		$this->group      = $group;
+		$this->all        = $all && '' === $group;
 		$this->categories = $categories ?? CategoryService::for_site();
 		parent::__construct( 'category', 'award-categories' . ( '' === $group ? '' : '-' . sanitize_key( $group ) ) );
 	}
@@ -76,8 +86,8 @@ final class CategoriesTable extends ListTable {
 	 * {@inheritDoc}
 	 */
 	protected function columns(): array {
-		return array(
-			'title'  => __( 'Category', 'whoiswho' ),
+		$group = $this->all ? array( 'group' => __( 'Award group', 'whoiswho' ) ) : array();
+		return array( 'title' => __( 'Category', 'whoiswho' ) ) + $group + array(
 			'state'  => __( 'State', 'whoiswho' ),
 			'order'  => __( 'Order', 'whoiswho' ),
 			'in_use' => __( 'Nominations', 'whoiswho' ),
@@ -105,16 +115,22 @@ final class CategoriesTable extends ListTable {
 	 * @param int $per_page Rows per page.
 	 */
 	protected function fetch( int $page, int $per_page ): array {
-		$rows  = '' === $this->group ? array() : $this->categories->in_group( $this->group, true );
-		$count = count( $rows );
-		foreach ( $rows as $i => &$row ) {
-			$row['position'] = $i + 1;
-			$row['of']       = $count;
+		$rows = array();
+		foreach ( $this->categories->grouped( true, true ) as $key => $group ) {
+			if ( ( '' === $this->group && ! $this->all ) || ( '' !== $this->group && $key !== $this->group ) ) {
+				continue;
+			}
+			$count = count( $group['categories'] );
+			foreach ( array_values( $group['categories'] ) as $i => $row ) {
+				$row['position']    = $i + 1;
+				$row['of']          = $count;
+				$row['group_label'] = (string) $group['label'] . ( $group['archived'] ? ' ' . __( '(archived)', 'whoiswho' ) : '' );
+				$rows[]             = $row;
+			}
 		}
-		unset( $row );
 		return array(
 			'items' => array_slice( $rows, ( $page - 1 ) * $per_page, $per_page ),
-			'total' => $count,
+			'total' => count( $rows ),
 		);
 	}
 
@@ -150,7 +166,7 @@ final class CategoriesTable extends ListTable {
 	 * {@inheritDoc}
 	 */
 	protected function empty_message(): string {
-		return __( 'No categories in this group yet.', 'whoiswho' );
+		return '' === $this->group ? __( 'No categories yet. Add one above.', 'whoiswho' ) : __( 'No categories in this group yet. Add one above.', 'whoiswho' );
 	}
 
 	/**
@@ -163,11 +179,13 @@ final class CategoriesTable extends ListTable {
 		switch ( $column ) {
 			case 'title':
 				return '<strong class="row-title">' . esc_html( (string) $item['title'] ) . '</strong>';
+			case 'group':
+				return '<a href="' . esc_url( add_query_arg( 'group', (string) $item['group_key'], self::screen_url() ) ) . '">' . esc_html( (string) $item['group_label'] ) . '</a>';
 			case 'state':
 				return (int) $item['archived'] ? self::pill( __( 'Archived', 'whoiswho' ), 'neutral' ) : self::pill( __( 'Current', 'whoiswho' ), 'success' );
 			case 'order':
 				/* translators: 1: position, 2: number of categories in the group. */
-				return esc_html( sprintf( __( '%1$d of %2$d', 'whoiswho' ), (int) $item['position'], (int) $item['of'] ) );
+				return esc_html( sprintf( __( '%1$d of %2$d in its group', 'whoiswho' ), (int) $item['position'], (int) $item['of'] ) );
 			case 'in_use':
 				$count = $this->categories->nomination_count( (int) $item['id'] );
 				if ( 0 === $count ) {

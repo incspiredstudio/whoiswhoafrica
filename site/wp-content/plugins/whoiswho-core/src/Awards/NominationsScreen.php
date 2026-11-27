@@ -1,8 +1,8 @@
 <?php
 /**
  * The Nominations screen (REQ-267, REQ-194, REQ-031, REQ-202): the one screen that runs the awards. At the top, the
- * "Nominations page: Open / Closed" toggle (read-only for an Editor, from NominationsSwitch); then "Add profile to nominations"
- * (AddProfileForm: a type-ahead profile search); then the filters: stage, status, award group, a category select grouped by award
+ * "Nominations page" switch (read-only for an Editor, from NominationsSwitch) and an "Add to nominations" button that opens its
+ * own screen (AddProfileForm: a type-ahead profile search); then the filters: stage, status, award group, a category select grouped by award
  * group with the number of nominations in each category under the current filter, and source, with a small summary of those
  * counts; then the list (NominationsTable, REQ-275) with a Nominated / Winner control and a Live switch per row, Remove behind a
  * confirmation step, the emails and the bulk actions. Every control posts to one guarded action (also answered over admin AJAX,
@@ -112,7 +112,7 @@ final class NominationsScreen {
 	 * @param string $hook Hook suffix.
 	 */
 	public static function enqueue( $hook ): void {
-		if ( ! str_ends_with( (string) $hook, '_page_' . NominationsSwitch::SCREEN ) ) {
+		if ( ! str_ends_with( (string) $hook, '_page_' . NominationsSwitch::SCREEN ) && ! str_ends_with( (string) $hook, '_page_' . AddProfileForm::SCREEN ) ) {
 			return;
 		}
 		wp_enqueue_script( self::SCRIPT, plugins_url( 'assets/admin/awards/nominations.js', WIW_CORE_FILE ), array(), WIW_CORE_VERSION, true );
@@ -433,11 +433,10 @@ final class NominationsScreen {
 	 * @param string                $notice    Message to show after an action.
 	 * @param int                   $confirm   Nomination awaiting a removal confirmation.
 	 * @param bool|null             $on        Toggle state to show; the stored state when null.
-	 * @param string                $profile_q Search text for the Add profile form (the Create profile shortcut comes back with it).
 	 * @param int                   $highlight Nomination to highlight (just added or changed).
 	 * @throws \DomainException When the user may not manage awards.
 	 */
-	public function html( array $filters = array(), int $page = 1, string $notice = '', int $confirm = 0, ?bool $on = null, string $profile_q = '', int $highlight = 0 ): string {
+	public function html( array $filters = array(), int $page = 1, string $notice = '', int $confirm = 0, ?bool $on = null, int $highlight = 0 ): string {
 		if ( ! current_user_can( self::CAP ) ) {
 			throw new \DomainException( 'You are not allowed to manage nominations.' );
 		}
@@ -446,6 +445,7 @@ final class NominationsScreen {
 		if ( current_user_can( NominationExport::CAP ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- listed in config/capabilities.php.
 			$out .= ' <a class="page-title-action" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=' . NominationExport::ACTION ), 'wiw_action_' . NominationExport::ACTION ) ) . '">' . esc_html__( 'Export nominations (CSV)', 'whoiswho' ) . '</a>';
 		}
+		$out .= ' <a class="page-title-action wiw-add-nomination" href="' . esc_url( AddProfileForm::url() ) . '">' . esc_html__( 'Add to nominations', 'whoiswho' ) . '</a>';
 		$out .= '<hr class="wp-header-end" />';
 		if ( '' !== $notice ) {
 			$out .= '<div class="notice notice-info"><p>' . esc_html( $notice ) . '</p></div>';
@@ -463,7 +463,6 @@ final class NominationsScreen {
 		}
 		$list   = new NominationList();
 		$counts = $list->counts_by_category( $filters );
-		$out   .= ( new AddProfileForm( $this->service ) )->html( $profile_q );
 		$out   .= $this->filter_form( $filters, $counts );
 		$out   .= $this->summary_html( $filters, $counts, $list->run( $filters, 1 )['total'] );
 		$out   .= $table->html( new Request( $values ) );
@@ -487,6 +486,6 @@ final class NominationsScreen {
 				$this->list_args[ $key ] = $request->string( $key );
 			}
 		}
-		echo $this->html( $filters, max( 1, $request->int( 'paged' ) ), $request->string( 'wiw_notice' ), $request->int( 'confirm' ), null, $request->string( 'profile_q' ), $request->int( 'highlight' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped while the markup is built.
+		echo $this->html( $filters, max( 1, $request->int( 'paged' ) ), $request->string( 'wiw_notice' ), $request->int( 'confirm' ), null, $request->int( 'highlight' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped while the markup is built.
 	}
 }

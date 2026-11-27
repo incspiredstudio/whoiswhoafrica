@@ -441,7 +441,7 @@ final class AddProfileTest extends TestCase {
 		$result = $this->submit( $values );
 		$this->assertSame( 'created', $result['status'] );
 		$url = AddProfileScreen::after_create_url( $result, 'nominations', (string) $values['name'] );
-		$this->assertStringContainsString( 'page=wiw-nominations', $url );
+		$this->assertStringContainsString( 'page=wiw-nomination-add', $url );
 		$this->assertStringContainsString( 'profile_q=', $url );
 	}
 

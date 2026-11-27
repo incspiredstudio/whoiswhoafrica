@@ -7,9 +7,10 @@
  *   data-wiw-chips="<name>", then resets itself. The hint with data-wiw-chips-hint="<name>" follows: data-hint-none while no chip
  *   is ticked, data-hint-some once one is.
  * - The place cascade, Country > State > City (REQ-009 as amended 2026-11-27): a select with data-wiw-state-for="<country select
- *   id>" offers only the states of the chosen country; a select with data-wiw-city-for="<country select id>" offers only the
- *   cities of the chosen country and, when its data-wiw-city-state select has a state chosen, only that state's cities.
- *   Choosing a city fills in its state. Without the script every state and city is offered (grouped by country, each city
+ *   id>" offers only the states of the chosen country, and its row shows only once a country with states is chosen; a select
+ *   with data-wiw-city-for="<country select id>" offers only the cities of the chosen state (its data-wiw-city-state select),
+ *   and its row shows only once a state is chosen, or at once for a country with no states. "Not in a state" (an option with
+ *   data-wiw-no-state) offers the country's cities that sit in no state. Choosing a city fills in its state. Without the script every state and city is offered (grouped by country, each city
  *   labelled with its state); with it the labels drop the state, as the State select already says it.
  *
  * Without JavaScript the selects still work: the add select is sent with the form and the server keeps every industry chosen,
@@ -101,6 +102,18 @@
 		resetIfHidden( select );
 	}
 
+	function rowOf( element ) {
+		return element.closest( '.wiw-field' ) || element.closest( 'tr' ) || element.parentNode;
+	}
+
+	function hasStates( stateSelect, country ) {
+		return !! stateSelect && null !== stateSelect.querySelector( 'optgroup[data-wiw-country="' + country + '"] option:not([data-wiw-no-state])' );
+	}
+
+	function noStateOption( stateSelect, country ) {
+		return stateSelect ? stateSelect.querySelector( 'optgroup[data-wiw-country="' + country + '"] option[data-wiw-no-state]' ) : null;
+	}
+
 	function narrowCities( select ) {
 		var country = document.getElementById( select.getAttribute( 'data-wiw-city-for' ) );
 		var state = document.getElementById( select.getAttribute( 'data-wiw-city-state' ) || '' );
@@ -108,9 +121,11 @@
 			return;
 		}
 		narrowGroups( select, country.value );
-		var chosenState = state && state.value ? state.value : '0';
+		var chosen = state && state.value ? state.value : '0';
+		var none = '0' !== chosen && state.options[ state.selectedIndex ] && state.options[ state.selectedIndex ].hasAttribute( 'data-wiw-no-state' );
 		Array.prototype.forEach.call( select.querySelectorAll( 'option[data-wiw-state]' ), function ( option ) {
-			var off = '0' !== chosenState && option.getAttribute( 'data-wiw-state' ) !== chosenState;
+			var own = option.getAttribute( 'data-wiw-state' );
+			var off = none ? '0' !== own : '0' !== chosen && own !== chosen;
 			option.hidden = off;
 			option.disabled = off;
 			if ( option.getAttribute( 'data-wiw-name' ) ) {
@@ -120,17 +135,35 @@
 		resetIfHidden( select );
 	}
 
+	function showRows( select ) {
+		var country = document.getElementById( select.getAttribute( 'data-wiw-city-for' ) );
+		var state = document.getElementById( select.getAttribute( 'data-wiw-city-state' ) || '' );
+		if ( ! country ) {
+			return;
+		}
+		var chosen = '' !== country.value && '0' !== country.value;
+		var states = chosen && hasStates( state, country.value );
+		if ( state ) {
+			rowOf( state ).hidden = ! states;
+		}
+		rowOf( select ).hidden = ! chosen || ( states && '0' === state.value && '0' === select.value );
+	}
+
 	function cityPicked( select ) {
+		var country = document.getElementById( select.getAttribute( 'data-wiw-city-for' ) );
 		var state = document.getElementById( select.getAttribute( 'data-wiw-city-state' ) || '' );
 		var option = select.options[ select.selectedIndex ];
 		if ( ! state || ! option || '0' === option.value ) {
 			return;
 		}
 		var own = option.getAttribute( 'data-wiw-state' ) || '0';
-		if ( state.value !== own ) {
-			state.value = own;
+		var none = country ? noStateOption( state, country.value ) : null;
+		var target = '0' === own && none ? none.value : own;
+		if ( state.value !== target ) {
+			state.value = target;
 			narrowCities( select );
 		}
+		showRows( select );
 	}
 
 	document.querySelectorAll( '[data-wiw-filter-for]' ).forEach( function ( input ) {
@@ -169,16 +202,20 @@
 		if ( country ) {
 			country.addEventListener( 'change', function () {
 				narrowCities( select );
+				showRows( select );
 			} );
 		}
 		if ( state ) {
 			state.addEventListener( 'change', function () {
 				narrowCities( select );
+				showRows( select );
 			} );
 		}
 		select.addEventListener( 'change', function () {
 			cityPicked( select );
 		} );
+		cityPicked( select );
 		narrowCities( select );
+		showRows( select );
 	} );
 }() );

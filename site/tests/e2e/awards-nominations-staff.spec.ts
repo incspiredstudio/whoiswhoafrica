@@ -3,7 +3,7 @@ import { expectNoA11yViolations } from "./helpers/a11y";
 import { assertNoHorizontalScroll } from "./helpers/page";
 import { adminUrl, loginAs, removeStaff, runHelper, seedStaff, staffReady, STAFF_SKIP_REASON } from "./helpers/staff-users";
 
-// Awards > Nominations for staff (REQ-267, REQ-031, REQ-202, REQ-266): "Add profile to nominations" is a type-ahead combobox
+// Awards > Nominations for staff (REQ-267, REQ-031, REQ-202, REQ-266): "Add to nominations" (its own screen) is a type-ahead combobox
 // (arrow keys, Enter, Escape, a live count, no page reload) that shows the picked profile as a card with Change and warns when the
 // profile is already nominated in the chosen category; the filters have an award group that narrows the grouped category select,
 // with counts; the list has the staff-only "Nominated by" column. Runs at 360 and 1280 px and passes axe. Fictional names only;
@@ -34,10 +34,11 @@ test.describe("Awards > Nominations staff tools", () => {
   });
 
   const nominationsUrl = (extra = "") => adminUrl(`admin.php?page=wiw-nominations${extra}`);
+  const addUrl = () => adminUrl("admin.php?page=wiw-nomination-add");
 
   test("type-ahead: keyboard picks a profile without a reload, shows its card, and warns about a duplicate", async ({ page, baseURL }) => {
     await loginAs(page, baseURL as string, "editor");
-    await page.goto(nominationsUrl());
+    await page.goto(addUrl());
     const box = page.getByRole("combobox", { name: "Find a profile" });
     const list = page.getByRole("listbox", { name: "Matching profiles" });
     const status = page.locator("[data-wiw-picker-status]");
@@ -87,7 +88,7 @@ test.describe("Awards > Nominations staff tools", () => {
     await expect(page.locator(".notice-info")).toContainText("Already nominated in this category.");
 
     // Change clears the pick and puts the focus back in the search box.
-    await page.goto(nominationsUrl());
+    await page.goto(addUrl());
     await box.fill(seed.names[1]);
     await expect(list.getByRole("option")).toHaveCount(1);
     await list.getByRole("option").first().click();
@@ -100,7 +101,7 @@ test.describe("Awards > Nominations staff tools", () => {
 
   test("type-ahead: Escape closes the list; no match offers Create profile", async ({ page, baseURL }) => {
     await loginAs(page, baseURL as string, "editor");
-    await page.goto(nominationsUrl());
+    await page.goto(addUrl());
     const box = page.getByRole("combobox", { name: "Find a profile" });
     const list = page.getByRole("listbox", { name: "Matching profiles" });
     await box.fill(seed.names[0]);
@@ -121,6 +122,10 @@ test.describe("Awards > Nominations staff tools", () => {
   test("filters: the award group narrows the grouped category select, counts show, and Nominated by is listed", async ({ page, baseURL }) => {
     await loginAs(page, baseURL as string, "editor");
     await page.goto(nominationsUrl());
+    // Add to nominations is a button to its own screen, and the page switch is a switch.
+    await expect(page.getByRole("link", { name: "Add to nominations" })).toHaveAttribute("href", /page=wiw-nomination-add/);
+    await expect(page.locator("#wiw-add-nominee")).toHaveCount(0);
+    await expect(page.getByRole("switch", { name: "Nominations page" })).toBeVisible();
     const group = page.locator("#wiw-filter-group");
     const category = page.locator("#wiw-filter-category");
     await group.selectOption("technology-innovation");

@@ -1,6 +1,7 @@
 <?php
 /**
- * The "Add profile to nominations" form on the Nominations screen (REQ-267, REQ-268). Staff find an existing profile with a
+ * The "Add to nominations" screen under Awards (REQ-267, REQ-268), opened from the Nominations screen's "Add to nominations"
+ * button. Staff find an existing profile with a
  * type-ahead search (an accessible combobox: arrow keys, Enter, Escape, and a live region that says how many profiles match;
  * nominations.js asks ProfileSearch over admin AJAX, so nothing reloads), then pick a current category from a select grouped by
  * award group, and may add a short note and a staff-only Contact email. The picked profile shows as a small card (thumbnail,
@@ -13,8 +14,8 @@
  *
  * The one action is guarded by the wiw_manage_awards capability and a nonce, runs the one validator, and calls
  * NominationService::add_profile, which checks the capability again, refuses a second nomination of the same profile in the same
- * category, links the profile and starts the nomination Nominated and Not live, recording the staff member who added it. The
- * screen comes back with the new row highlighted. The Contact email is stored on the nomination and never shown again here: not
+ * category, links the profile and starts the nomination Nominated and Not live, recording the staff member who added it. After
+ * saving, the Nominations list opens with the new row highlighted; a refusal comes back to this screen with its reason. The Contact email is stored on the nomination and never shown again here: not
  * in the list, not in the result message. A staff member with wiw_add_profile also gets a "Create profile" shortcut to the Add
  * profile screen for a nominee who is not in the directory yet.
  *
@@ -31,6 +32,7 @@ use WhoIsWho\Core\Awards\NominationService;
 use WhoIsWho\Core\Directory\Admin\AddProfileScreen;
 use WhoIsWho\Core\Platform\Admin\ActionGuard;
 use WhoIsWho\Core\Platform\Admin\Request;
+use WhoIsWho\Core\Platform\Admin\ScreenRegistry;
 use WhoIsWho\Core\Platform\Admin\Ui\Form;
 use WhoIsWho\Core\Platform\Forms\FormInput;
 
@@ -41,6 +43,7 @@ final class AddProfileForm {
 
 	public const ACTION = 'wiw_nomination_add_profile';
 	public const CAP    = 'wiw_manage_awards';
+	public const SCREEN = 'wiw-nomination-add';
 
 	/**
 	 * The search box's own GET form (it lives outside the add form; the box is tied to it by the form attribute).
@@ -96,19 +99,70 @@ final class AddProfileForm {
 						$form   = new self( NominationService::for_site() );
 						$notice = $form->handle( $request );
 						$args   = array(
-							'page'       => NominationsSwitch::SCREEN,
+							'page'       => $form->created() > 0 ? NominationsSwitch::SCREEN : self::SCREEN,
 							'wiw_notice' => rawurlencode( $notice ),
 						);
 						if ( $form->created() > 0 ) {
 							$args['highlight'] = $form->created();
 						}
-						wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) . ( $form->created() > 0 ? '#wiw-nomination-' . $form->created() : '#wiw-add-nominee' ) );
+						wp_safe_redirect( add_query_arg( $args, admin_url( 'admin.php' ) ) . ( $form->created() > 0 ? '#wiw-nomination-' . $form->created() : '' ) );
 						exit;
 					}
 				);
 			},
 			1
 		);
+	}
+
+	/**
+	 * Register the screen under Awards (called by NominationsSwitch right after the Nominations screen, so it follows it in the
+	 * menu).
+	 *
+	 * @param ScreenRegistry $registry Registry.
+	 */
+	public static function register_screen( ScreenRegistry $registry ): void {
+		$registry->register(
+			self::SCREEN,
+			__( 'Add to nominations', 'whoiswho' ),
+			self::CAP,
+			static function (): void {
+				if ( ! current_user_can( self::CAP ) ) {
+					wp_die( esc_html__( 'You are not allowed to see this page.', 'whoiswho' ), '', array( 'response' => 403 ) );
+				}
+				$request = Request::from_globals();
+				echo ( new self( NominationService::for_site() ) )->screen_html( $request->string( 'profile_q' ), $request->string( 'wiw_notice' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped while the markup is built.
+			},
+			false,
+			'awards'
+		);
+	}
+
+	/**
+	 * The address of the screen.
+	 *
+	 * @param string $query Search text to fill in.
+	 */
+	public static function url( string $query = '' ): string {
+		$args = array( 'page' => self::SCREEN );
+		if ( '' !== $query ) {
+			$args['profile_q'] = rawurlencode( $query );
+		}
+		return add_query_arg( $args, admin_url( 'admin.php' ) );
+	}
+
+	/**
+	 * The whole screen: the title, a link back to the list, the notice and the form.
+	 *
+	 * @param string $query  Search text.
+	 * @param string $notice Message to show after an action.
+	 */
+	public function screen_html( string $query = '', string $notice = '' ): string {
+		$out  = '<div class="wrap wiw-staff wiw-awards-nominations wiw-awards-add-screen"><h1 class="wp-heading-inline">' . esc_html__( 'Add to nominations', 'whoiswho' ) . '</h1>';
+		$out .= ' <a class="page-title-action" href="' . esc_url( add_query_arg( 'page', NominationsSwitch::SCREEN, admin_url( 'admin.php' ) ) ) . '">' . esc_html__( 'Back to Nominations', 'whoiswho' ) . '</a><hr class="wp-header-end" />';
+		if ( '' !== $notice ) {
+			$out .= '<div class="notice notice-info"><p>' . esc_html( $notice ) . '</p></div>';
+		}
+		return $out . $this->html( $query ) . '</div>';
 	}
 
 	/**
@@ -159,7 +213,7 @@ final class AddProfileForm {
 		$picked = 1 === count( $found ) ? ProfilePicker::card( $found[0] ) : null;
 
 		// The search box's own GET form: empty here, the box below is tied to it.
-		$out = '<form id="' . esc_attr( self::SEARCH_FORM ) . '" method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '" class="wiw-control-form"><input type="hidden" name="page" value="' . esc_attr( NominationsSwitch::SCREEN ) . '" /></form>';
+		$out = '<form id="' . esc_attr( self::SEARCH_FORM ) . '" method="get" action="' . esc_url( admin_url( 'admin.php' ) ) . '" class="wiw-control-form"><input type="hidden" name="page" value="' . esc_attr( self::SCREEN ) . '" /></form>';
 
 		$hidden = '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '" /><input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( self::ACTION ) ) . '" />';
 		$out   .= Form::open(
@@ -269,7 +323,7 @@ final class AddProfileForm {
 		$thumb   = null === $card ? '' : $card['thumb'];
 		$unrev   = null !== $card && ProfilePicker::not_reviewed_label() === $card['state'];
 		$initial = '' === $name ? '' : mb_strtoupper( mb_substr( $name, 0, 1 ) );
-		$change  = add_query_arg( 'page', NominationsSwitch::SCREEN, admin_url( 'admin.php' ) ) . '#wiw-add-nominee';
+		$change  = self::url();
 		$out     = '<div class="wiw-awards-picked" data-wiw-picked="1"' . ( null === $card ? ' hidden="hidden"' : '' ) . '>';
 		$out    .= '<span class="wiw-awards-picked__thumb" aria-hidden="true">' . ( '' !== $thumb ? '<img src="' . esc_url( $thumb ) . '" alt="" width="48" height="48" data-wiw-picked-img="1" />' : '<span data-wiw-picked-initial="1">' . esc_html( $initial ) . '</span>' ) . '</span>';
 		$out    .= '<span class="wiw-awards-picked__body"><strong data-wiw-picked-name="1">' . esc_html( $name ) . '</strong>';
@@ -312,11 +366,11 @@ final class AddProfileForm {
 	 */
 	private function card( string $body ): string {
 		return Form::section(
-			__( 'Add profile to nominations', 'whoiswho' ),
+			__( 'Profile and category', 'whoiswho' ),
 			$body,
 			array(
 				'id'          => 'wiw-add-nominee',
-				'description' => __( 'Find an existing profile by name, then choose its category.', 'whoiswho' ),
+				'description' => __( 'Find an existing profile by name, then choose its category. It starts Nominated and Not live.', 'whoiswho' ),
 			)
 		);
 	}

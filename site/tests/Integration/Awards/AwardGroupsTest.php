@@ -14,6 +14,7 @@ namespace WhoIsWho\Tests\Integration\Awards;
 use WhoIsWho\Core\Awards\Admin\AwardGroupValidator;
 use WhoIsWho\Core\Awards\AwardGroups;
 use WhoIsWho\Core\Awards\AwardsTables;
+use WhoIsWho\Core\Awards\AwardGroupsScreen;
 use WhoIsWho\Core\Awards\CategoriesScreen;
 use WhoIsWho\Core\Awards\CategoryService;
 use WhoIsWho\Core\Awards\WinnersQuery;
@@ -88,6 +89,13 @@ final class AwardGroupsTest extends WpTestCase {
 		wp_set_current_user( $user );
 		$audit = $this->logger( $user );
 		return new CategoriesScreen( new CategoryService( $audit, new AwardGroups( $audit ) ) );
+	}
+
+	private function groups_screen_as( string $role ): AwardGroupsScreen {
+		$user = self::factory()->user->create( array( 'role' => $role ) );
+		wp_set_current_user( $user );
+		$audit = $this->logger( $user );
+		return new AwardGroupsScreen( new CategoryService( $audit, new AwardGroups( $audit ) ) );
 	}
 
 	/**
@@ -227,21 +235,29 @@ final class AwardGroupsTest extends WpTestCase {
 		$this->assertSame( AwardsTables::GROUPS, AwardGroups::for_site()->active() );
 		$this->assertSame( array(), $this->audit() );
 
-		$this->assertSame( ActionGuard::REFUSED_CAPABILITY, ActionGuard::check( CategoriesScreen::GROUP_ACTION, CategoriesScreen::GROUP_CAP, new Request( array( '_wpnonce' => ActionGuard::nonce_for( CategoriesScreen::GROUP_ACTION ) ) ) ) );
+		$this->assertSame( ActionGuard::REFUSED_CAPABILITY, ActionGuard::check( AwardGroupsScreen::ACTION, AwardGroupsScreen::CAP, new Request( array( '_wpnonce' => ActionGuard::nonce_for( AwardGroupsScreen::ACTION ) ) ) ) );
 		$id = ( new CategoryService( $this->logger( get_current_user_id() ), $groups ) )->add( 'technology-innovation', 'Data Leader' );
 		$this->assertGreaterThan( 0, $id, 'an Editor still adds categories inside a group' );
 	}
 
-	public function test_REQ_266_award_groups_card_is_shown_to_the_administrator_only(): void {
+	public function test_REQ_266_award_groups_have_their_own_screen_for_the_administrator_only(): void {
 		$html = $this->screen_as( 'wiw_editor' )->html();
-		$this->assertStringNotContainsString( 'id="wiw-award-groups"', $html );
-		$this->assertStringNotContainsString( CategoriesScreen::GROUP_ACTION, $html );
-		$this->assertStringContainsString( 'Technology and Innovation', $html, 'the categories are still shown under their groups' );
+		$this->assertStringNotContainsString( 'id="wiw-award-groups"', $html, 'the categories screen holds no group controls' );
+		$this->assertStringNotContainsString( AwardGroupsScreen::ACTION . '"', $html );
+		$this->assertStringNotContainsString( 'Manage award groups', $html, 'an Editor gets no link to the groups screen' );
+		$this->assertStringContainsString( 'Technology and Innovation', $html, 'the group tabs still name every group' );
+		try {
+			$this->groups_screen_as( 'wiw_editor' )->html();
+			$this->fail( 'An Editor opened the Award groups screen.' );
+		} catch ( \DomainException $refusal ) {
+			$this->assertStringContainsString( 'not allowed', $refusal->getMessage() );
+		}
 
 		$this->category( 'technology-innovation', 'Digital Pioneer' );
-		$html = $this->screen_as( 'administrator' )->html();
+		$this->assertStringContainsString( 'Manage award groups', $this->screen_as( 'administrator' )->html() );
+		$html = $this->groups_screen_as( 'administrator' )->html();
 		$this->assertStringContainsString( 'id="wiw-award-groups"', $html );
-		$this->assertStringContainsString( 'value="' . CategoriesScreen::GROUP_ACTION . '"', $html );
+		$this->assertStringContainsString( 'value="' . AwardGroupsScreen::ACTION . '"', $html );
 		$this->assertStringContainsString( 'Add group', $html );
 		$this->assertStringContainsString( 'Archive its categories first', $html, 'a group with current categories offers no Archive button' );
 		$this->assertStringContainsString( 'aria-label="Archive Professional Excellence"', $html );
@@ -249,10 +265,10 @@ final class AwardGroupsTest extends WpTestCase {
 	}
 
 	public function test_REQ_266_screen_handler_validates_and_runs_each_group_operation(): void {
-		$screen = $this->screen_as( 'administrator' );
+		$screen = $this->groups_screen_as( 'administrator' );
 		$this->assertSame(
 			'Award group added.',
-			$screen->handle_group(
+			$screen->handle(
 				new Request(
 					array(
 						'op'    => 'add',
@@ -263,7 +279,7 @@ final class AwardGroupsTest extends WpTestCase {
 		);
 		$this->assertSame(
 			'Award group renamed.',
-			$screen->handle_group(
+			$screen->handle(
 				new Request(
 					array(
 						'op'    => 'rename',
@@ -275,7 +291,7 @@ final class AwardGroupsTest extends WpTestCase {
 		);
 		$this->assertSame(
 			'Order saved.',
-			$screen->handle_group(
+			$screen->handle(
 				new Request(
 					array(
 						'op'    => 'up',
@@ -286,7 +302,7 @@ final class AwardGroupsTest extends WpTestCase {
 		);
 		$this->assertSame(
 			'Award group archived.',
-			$screen->handle_group(
+			$screen->handle(
 				new Request(
 					array(
 						'op'    => 'archive',
@@ -297,7 +313,7 @@ final class AwardGroupsTest extends WpTestCase {
 		);
 		$this->assertSame(
 			'Award group restored.',
-			$screen->handle_group(
+			$screen->handle(
 				new Request(
 					array(
 						'op'    => 'restore',
@@ -308,7 +324,7 @@ final class AwardGroupsTest extends WpTestCase {
 		);
 		$this->assertStringContainsString(
 			'name',
-			$screen->handle_group(
+			$screen->handle(
 				new Request(
 					array(
 						'op'    => 'add',
@@ -319,7 +335,7 @@ final class AwardGroupsTest extends WpTestCase {
 		);
 		$this->assertStringContainsString(
 			'name',
-			$screen->handle_group(
+			$screen->handle(
 				new Request(
 					array(
 						'op'    => 'add',
@@ -330,7 +346,7 @@ final class AwardGroupsTest extends WpTestCase {
 		);
 		$this->assertSame(
 			'Nothing was changed.',
-			$screen->handle_group(
+			$screen->handle(
 				new Request(
 					array(
 						'op'    => 'drop',
@@ -341,7 +357,7 @@ final class AwardGroupsTest extends WpTestCase {
 		);
 		$this->assertSame(
 			'Nothing was changed.',
-			$screen->handle_group(
+			$screen->handle(
 				new Request(
 					array(
 						'op'    => 'archive',

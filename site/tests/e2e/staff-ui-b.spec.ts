@@ -125,10 +125,11 @@ test.describe("staff UI group B", () => {
     await expect(again.getByRole("group", { name: `Stage for ${seed.names[0]}`, includeHidden: true }).getByRole("button", { name: "Winner", includeHidden: true })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("Award categories: the Award groups card is for the Administrator only; each category's count opens its nominations", async ({ page, baseURL }) => {
+  test("Award groups have their own screen for the Administrator only; each category's count opens its nominations", async ({ page, baseURL }) => {
     await loginAs(page, baseURL as string, "editor");
     await page.goto(adminUrl("admin.php?page=wiw-award-categories"));
     await expect(page.locator("#wiw-award-groups")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Manage award groups" })).toHaveCount(0);
     const row = page.locator("tr", { hasText: `E2E UiB Category w${width}` });
     const count = row.locator(".column-in_use a");
     await expect(count).toHaveText("2");
@@ -139,24 +140,30 @@ test.describe("staff UI group B", () => {
     await page.context().clearCookies();
     await loginAs(page, baseURL as string, "admin");
     await page.goto(adminUrl("admin.php?page=wiw-award-categories"));
+    await page.getByRole("link", { name: "Manage award groups" }).click();
+    await expect(page).toHaveURL(/page=wiw-award-groups/);
     const groups = page.locator("#wiw-award-groups");
-    await expect(groups.getByRole("heading", { name: "Award groups" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Award groups", level: 1 })).toBeVisible();
     await expect(groups.getByRole("textbox", { name: "Name of Technology and Innovation" })).toBeVisible();
-    await expect(groups.getByRole("button", { name: "Add group" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add group" })).toBeVisible();
     // Technology and Innovation holds the seeded current category, so it offers no Archive button.
     await expect(groups.getByRole("button", { name: "Archive Technology and Innovation" })).toHaveCount(0);
     await expectScreenAccessible(page);
     await shot(page, "award-groups");
   });
 
-  test("Award categories: one table per group with bulk actions and row actions; axe passes", async ({ page, baseURL }) => {
+  test("Award categories: one list with group tabs, bulk actions and row actions; axe passes", async ({ page, baseURL }) => {
     await loginAs(page, baseURL as string, "editor");
     await page.goto(adminUrl("admin.php?page=wiw-award-categories"));
-    await expect(page.locator("form.wiw-list-form")).toHaveCount(5);
+    await expect(page.locator("form.wiw-list-form")).toHaveCount(1);
+    await expect(page.locator("#wiw-f-group")).toBeVisible();
     const row = page.locator("tr", { hasText: `E2E UiB Category w${width}` });
     await expect(row.locator(".row-actions").getByRole("link", { name: "Rename" })).toHaveAttribute("href", /rename=/);
     await expect(row.locator(".row-actions").getByRole("link", { name: "Archive" })).toHaveAttribute("href", /op=archive/);
-    await expect(page.locator("#wiw-bulk-award-categories-technology-innovation-top option[value=remove]")).toHaveText("Remove");
+    await expect(page.locator("#wiw-bulk-award-categories-top option[value=remove]")).toHaveText("Remove");
+    await page.locator(".wiw-group-tabs").getByRole("link", { name: /Technology and Innovation/ }).click();
+    await expect(page).toHaveURL(/group=technology-innovation/);
+    await expect(page.locator("tr", { hasText: `E2E UiB Category w${width}` })).toHaveCount(1);
     await expectScreenAccessible(page);
     await shot(page, "award-categories");
   });

@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace WhoIsWho\Core\Directory\Admin;
 
-use WhoIsWho\Core\Awards\NominationsSwitch;
+use WhoIsWho\Core\Awards\Admin\AddProfileForm;
 use WhoIsWho\Core\Directory\Add\AddProfileFields;
 use WhoIsWho\Core\Directory\Add\AddProfileService;
 use WhoIsWho\Core\Directory\Add\AddProfileValidator;
@@ -195,7 +195,7 @@ final class AddProfileScreen {
 		if ( self::RETURN_NOMINATIONS === $back ) {
 			return add_query_arg(
 				array(
-					'page'       => NominationsSwitch::SCREEN,
+					'page'       => AddProfileForm::SCREEN,
 					'profile_q'  => rawurlencode( $name ),
 					'wiw_notice' => rawurlencode( 'The profile was created and is in the review queue (not public). Choose it below to add it to the nominations.' ),
 				),
@@ -501,7 +501,7 @@ final class AddProfileScreen {
 		}
 		$main    .= $this->row( 'wikidata_qid', __( 'Wikidata id (optional, for example Q42)', 'whoiswho' ), '<input type="text" id="wiw-f-wikidata_qid" name="wikidata_qid" maxlength="20" value="' . esc_attr( $value( 'wikidata_qid' ) ) . '" />', $errors );
 		$out     .= Form::section( __( 'Profile details', 'whoiswho' ), $main, array( 'id' => 'wiw-add-details' ) );
-		$out     .= Form::section( __( 'Classification', 'whoiswho' ), $classes, array( 'id' => 'wiw-add-classification' ) );
+		$out     .= Form::section( __( 'Classification', 'whoiswho' ), $classes . ClassificationPicker::manage_links(), array( 'id' => 'wiw-add-classification' ) );
 		$sections = '';
 		foreach ( $form->for_type( $type ) as $key => $rule ) {
 			if ( in_array( $key, AddProfileFields::SECTIONS, true ) ) {

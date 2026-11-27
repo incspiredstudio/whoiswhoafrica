@@ -35,8 +35,8 @@ The awards recognise people and organisations, chosen by independent judges, off
 ### Plugin
 
 - `Awards` module: editions, award groups (a table read through the `AwardGroups` repository; the five starting groups are seeded by migration 2026112720 and used as a fallback until it has run), categories (edited on the Award categories screen), nominations with a stage (Nominated or Winner) and a status (Live or Not live), and the staff member who added a staff nomination.
-- A type-ahead profile search for "Add profile to nominations" over admin AJAX, guarded by `wiw_manage_awards` and a nonce, returning at most ten profiles with only id, name, type, review state, country and picture.
-- Nominations flag (the only feature flag), a toggle on the Nominations screen, audited with who, when and an optional reason.
+- A type-ahead profile search for "Add to nominations" over admin AJAX, guarded by `wiw_manage_awards` and a nonce, returning at most ten profiles with only id, name, type, review state, country and picture.
+- Nominations flag (the only feature flag), a one-click switch on the Nominations screen, audited with who and when.
 - Signed-link service for nominator verification.
 - Duplicate-nomination warning, rate limits, free-text scan for contact and sensitive data.
 - Live and Winner together are what shows a winner. There is no separate announcement step and no flag for it.
@@ -45,7 +45,7 @@ The awards recognise people and organisations, chosen by independent judges, off
 ### Pages and screens
 
 - Public: `/awards`, `/awards/category/:i`, `/awards/nominees`, `/awards/nominee/:ref`, `/awards/winners`, `/awards/rules`, `/nominate`, `/nominate/verify`, `/nominate/done`.
-- Staff: Nominations (with the open or closed toggle, add profile, filters by stage, status, award group, category and source with counts, the staff-only Nominated by column, one-click stage and Live controls, remove), Nomination detail, Award categories (with the Administrator's Award groups card). There is no separate Feature flag screen or Shortlist and winners page (D-065).
+- Staff: Nominations (with the Nominations page switch, filters by stage, status, award group, category and source with counts, the staff-only Nominated by column, one-click stage and Live controls, remove), Add to nominations (its own screen), Nomination detail, Award categories (one list with group tabs) and Award groups (Administrator only). There is no separate Feature flag screen or Shortlist and winners page (D-065).
 
 ### Third-party plugins
 
@@ -59,7 +59,7 @@ None. Bot challenge on the form.
 ## Business rules
 
 - One switch controls whether nominations are open. On: the Nominate page and menus show the form. Off: they show "Nominations are closed" with links to the nominees or winners once published, and no sign-up form (REQ-194, 259). Later stages run outside the site for now; only published results appear.
-- Only an Administrator can turn the switch on or off. Each change is audited with who, when and an optional reason; no approval reference is needed (REQ-194).
+- Only an Administrator can turn the switch on or off, with one click and no reason asked. Each change is audited with who and when; no approval reference is needed (REQ-194).
 - Anyone may nominate. The nominator's email is verified by a single-use link. There is no public voting (REQ-196).
 - Nominator details are never public. A nomination is Not live, and so private, until staff set it Live (REQ-064, 198).
 - The public says "nominees" and "winners". Live nominees appear on the Nominees page and Live winners on the Winners page (REQ-198, 33).
@@ -78,9 +78,9 @@ None. Bot challenge on the form.
 
 - [ ] With the switch off, `/nominate` shows "Nominations are closed", no form and no sign-up; the guidance section is still shown.
 - [ ] With the switch on, `/nominate` shows the six-step form: details, verify email, nominee, category and evidence, conflict declaration, review and submit.
-- [ ] An Administrator can toggle Nominations page Open or Closed from the Nominations screen and the change is audited with who, when and an optional reason; an Editor sees the state read-only and a non-Administrator cannot change it.
+- [ ] An Administrator can switch the Nominations page on or off with one click from the Nominations screen and the change is audited with who and when; an Editor sees the state read-only and a non-Administrator cannot change it.
 - [ ] There is no Feature flag screen and no Shortlist and winners page; both functions are on the Nominations screen.
-- [ ] "Add profile to nominations" offers only existing profiles and creates a nomination linked to the chosen profile and category.
+- [ ] "Add to nominations" offers only existing profiles and creates a nomination linked to the chosen profile and category.
 - [ ] The profile search is a type-ahead with no page reload, usable with the keyboard alone, and returns at most ten profiles with whitelisted fields; it needs `wiw_manage_awards` and a nonce.
 - [ ] An Administrator can add, rename, reorder, archive and restore award groups; an Editor cannot. Public pages show the active groups in their order, and a site that has not run the database update still shows the five starting groups.
 - [ ] The Nominations list filters by award group and category with counts per category, and shows Nominated by to staff with `wiw_manage_awards` only.
@@ -91,7 +91,7 @@ None. Bot challenge on the form.
 - [ ] Too many nominations from one device show "Too many nominations from this device".
 - [ ] A nomination and its nominator are not visible on any public page while the nomination is Not live.
 - [ ] A new nomination, from the form or added by staff, starts Nominated and Not live.
-- [ ] "Add profile to nominations" has an optional Contact email. It is shown only to staff, and never on a public page, in an export or in a log.
+- [ ] "Add to nominations" has an optional Contact email. It is shown only to staff, and never on a public page, in an export or in a log.
 - [ ] "Send nomination email" is offered only when a Contact email exists. Sending records who sent it and when, and the audit entry holds no email address.
 - [ ] The winner email goes to the same Contact email and is recorded the same way.
 - [ ] The Contact email is in the PII catalogue and is removed by retention and by an erasure request.

@@ -68,6 +68,7 @@ final class NominationsSwitch {
 			false,
 			'awards'
 		);
+		Admin\AddProfileForm::register_screen( $registry );
 		$registry->hook();
 		ActionGuard::register(
 			self::ACTION,
@@ -102,7 +103,7 @@ final class NominationsSwitch {
 	 * @param Request $request Request.
 	 */
 	public function handle( Request $request ): void {
-		$this->apply( '1' === $request->string( 'state' ), $request->string( 'reason' ) );
+		$this->apply( '1' === $request->string( 'state' ) );
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SCREEN ) );
 		exit;
 	}
@@ -117,29 +118,31 @@ final class NominationsSwitch {
 	}
 
 	/**
-	 * The state line and, for an Administrator, the toggle form (the screen puts the list below it).
+	 * The Nominations page card: a switch, on while the public Nominate page takes nominations. For an Administrator it is a
+	 * button with role="switch" that posts the other state at once (no reason is asked; the settings service still audits the
+	 * change); anyone else sees it read-only.
 	 *
 	 * @param bool|null $on State to show; the stored state when null.
 	 */
 	public function body_html( ?bool $on = null ): string {
 		$on    = $on ?? $this->is_on();
-		$state = $on ? __( 'Nominations are on.', 'whoiswho' ) : __( 'Nominations are off.', 'whoiswho' );
-		$out   = '<p class="wiw-switch-state">' . ListTable::pill( $on ? __( 'Open', 'whoiswho' ) : __( 'Closed', 'whoiswho' ), $on ? 'success' : 'neutral' ) . ' ' . esc_html( $state ) . '</p>';
+		$state = $on ? __( 'On: the public Nominate page takes nominations.', 'whoiswho' ) : __( 'Off: the public Nominate page is closed.', 'whoiswho' );
 		$args  = array(
-			'id'          => 'wiw-nominations-switch',
-			'class'       => 'wiw-switch-card',
-			'description' => __( 'Whether the public Nominate page takes nominations. This is the only feature flag.', 'whoiswho' ),
+			'id'    => 'wiw-nominations-switch',
+			'class' => 'wiw-switch-card',
 		);
+		$track = '<span class="wiw-awards-switch__track" aria-hidden="true"><span class="wiw-awards-switch__thumb"></span></span>';
+		$text  = '<span class="wiw-awards-switch__text">' . esc_html__( 'Nominations page', 'whoiswho' ) . '</span>';
+		$line  = '<p class="wiw-switch-state" id="wiw-nominations-state">' . esc_html( $state ) . '</p>';
 		if ( ! current_user_can( self::TOGGLE_CAP ) ) {
-			return Form::section( __( 'Nominations page', 'whoiswho' ), $out . '<p class="wiw-help">' . esc_html__( 'Only an Administrator can change this.', 'whoiswho' ) . '</p>', $args );
+			$switch = '<span class="wiw-awards-switch wiw-awards-switch--static" role="switch" aria-checked="' . ( $on ? 'true' : 'false' ) . '" aria-readonly="true" aria-describedby="wiw-nominations-state">' . $track . $text . '</span>';
+			return Form::section( __( 'Nominations page', 'whoiswho' ), $switch . $line . '<p class="wiw-help">' . esc_html__( 'Only an Administrator can change this.', 'whoiswho' ) . '</p>', $args );
 		}
 		$hidden = '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '" />'
-			. '<input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( self::ACTION ) ) . '" />'
-			. '<input type="hidden" name="state" value="' . ( $on ? '0' : '1' ) . '" />';
-		$out   .= Form::open( $hidden );
-		$out   .= Form::text( 'reason', __( 'Reason (optional)', 'whoiswho' ), '', array( 'maxlength' => 300 ) );
-		$out   .= Form::actions( '<button type="submit" class="button button-primary">' . esc_html( $on ? __( 'Turn Nominations off', 'whoiswho' ) : __( 'Turn Nominations on', 'whoiswho' ) ) . '</button>' );
-		return Form::section( __( 'Nominations page', 'whoiswho' ), $out . '</form>', $args );
+			. '<input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( self::ACTION ) ) . '" />';
+		$switch = '<button type="submit" name="state" value="' . ( $on ? '0' : '1' ) . '" class="wiw-awards-switch wiw-nominations-switch" role="switch" aria-checked="' . ( $on ? 'true' : 'false' ) . '" aria-describedby="wiw-nominations-state">' . $track . $text . '</button>';
+		$out    = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="wiw-switch-form">' . $hidden . $switch . '</form>';
+		return Form::section( __( 'Nominations page', 'whoiswho' ), $out . $line, $args );
 	}
 
 	/**
