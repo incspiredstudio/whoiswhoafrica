@@ -16,8 +16,10 @@ The awards recognise people and organisations, chosen by independent judges, off
 - As a visitor, I can read the rules and see the categories, nominees and winners.
 - As a nominator, I can nominate someone for free with no account, once my email is verified.
 - As an Administrator, I can open or close nominations from a toggle on the Nominations screen.
-- As an Editor or Administrator, I can add, rename, reorder and remove award categories.
-- As an Editor or Administrator, I can add a profile to nominations, set it Nominated or Winner, and switch it Live or Not live.
+- As an Administrator, I can add, rename, reorder, archive and restore award groups.
+- As an Editor or Administrator, I can add, rename, reorder and remove award categories inside the groups.
+- As an Editor or Administrator, I can find a profile by typing part of its name, add it to nominations, set it Nominated or Winner, and switch it Live or Not live, each in one click.
+- As an Editor or Administrator, I can see who nominated, by award group or by category, with counts per category.
 - As an Editor, I can remove a nomination, and prepare the winner email for a winner.
 
 ## The pieces
@@ -32,7 +34,8 @@ The awards recognise people and organisations, chosen by independent judges, off
 
 ### Plugin
 
-- `Awards` module: editions, categories (edited on the Award categories screen), nominations with a stage (Nominated or Winner) and a status (Live or Not live).
+- `Awards` module: editions, award groups (a table read through the `AwardGroups` repository; the five starting groups are seeded by migration 2026112720 and used as a fallback until it has run), categories (edited on the Award categories screen), nominations with a stage (Nominated or Winner) and a status (Live or Not live), and the staff member who added a staff nomination.
+- A type-ahead profile search for "Add profile to nominations" over admin AJAX, guarded by `wiw_manage_awards` and a nonce, returning at most ten profiles with only id, name, type, review state, country and picture.
 - Nominations flag (the only feature flag), a toggle on the Nominations screen, audited with who, when and an optional reason.
 - Signed-link service for nominator verification.
 - Duplicate-nomination warning, rate limits, free-text scan for contact and sensitive data.
@@ -42,7 +45,7 @@ The awards recognise people and organisations, chosen by independent judges, off
 ### Pages and screens
 
 - Public: `/awards`, `/awards/category/:i`, `/awards/nominees`, `/awards/nominee/:ref`, `/awards/winners`, `/awards/rules`, `/nominate`, `/nominate/verify`, `/nominate/done`.
-- Staff: Nominations (with the open or closed toggle, add profile, stage and status controls, remove), Nomination detail, Award categories. There is no separate Feature flag screen or Shortlist and winners page (D-065).
+- Staff: Nominations (with the open or closed toggle, add profile, filters by stage, status, award group, category and source with counts, the staff-only Nominated by column, one-click stage and Live controls, remove), Nomination detail, Award categories (with the Administrator's Award groups card). There is no separate Feature flag screen or Shortlist and winners page (D-065).
 
 ### Third-party plugins
 
@@ -50,7 +53,7 @@ None. Bot challenge on the form.
 
 ### Data
 
-- Awards tables (editions, categories, nominations with stage and status). Not live nominations are private. Never joined to commercial tables.
+- Awards tables (editions, award groups, categories, nominations with stage and status). Not live nominations are private. Never joined to commercial tables.
 - Winners and nominees pages read from the reviewed profile and its sourced facts.
 
 ## Business rules
@@ -63,7 +66,9 @@ None. Bot challenge on the form.
 - The site does not email nominees or ask them to accept. A nominee who objects uses "Request removal" like anyone else; a valid removal hides the nomination and adds the name to the suppression list (REQ-147, 207).
 - Judging and scoring happen offline, outside the site (D-064). The site stores no judge, conflict or score data.
 - Every nomination starts Nominated and Not live. Staff switch the stage between Nominated and Winner, and the status between Live and Not live. Each change stores the staff member who made it in the audit log (REQ-202). Nothing depends on a score.
-- Staff add a profile to nominations by picking an existing profile and a category. There is no free-text name (REQ-267).
+- Staff add a profile to nominations by picking an existing profile and a category. There is no free-text name. The same profile cannot be nominated twice in one category; a profile that is not reviewed can be nominated but not set Live (REQ-267).
+- Who nominated (the nominator's name and email, or the staff member who added it) is shown only to staff with `wiw_manage_awards`, on the Nominations list. It is never public and never in a log or audit entry (REQ-267, REQ-064).
+- Award groups are data. Only an Administrator (`wiw_manage_award_groups`) adds, renames, reorders, archives or restores them, and each change is audited. A group with current categories cannot be archived. Public pages show the active groups in their sort order (REQ-266).
 - A category that has nominations cannot be removed (REQ-266). Eligibility and judging-criteria text are page copy edited in the page editor (REQ-260).
 - No Awards screen or export shows payment, subscription, sponsorship or customer data (REQ-183, 199).
 - A pending-review profile cannot appear on a nominee page (REQ-226).
@@ -76,6 +81,9 @@ None. Bot challenge on the form.
 - [ ] An Administrator can toggle Nominations page Open or Closed from the Nominations screen and the change is audited with who, when and an optional reason; an Editor sees the state read-only and a non-Administrator cannot change it.
 - [ ] There is no Feature flag screen and no Shortlist and winners page; both functions are on the Nominations screen.
 - [ ] "Add profile to nominations" offers only existing profiles and creates a nomination linked to the chosen profile and category.
+- [ ] The profile search is a type-ahead with no page reload, usable with the keyboard alone, and returns at most ten profiles with whitelisted fields; it needs `wiw_manage_awards` and a nonce.
+- [ ] An Administrator can add, rename, reorder, archive and restore award groups; an Editor cannot. Public pages show the active groups in their order, and a site that has not run the database update still shows the five starting groups.
+- [ ] The Nominations list filters by award group and category with counts per category, and shows Nominated by to staff with `wiw_manage_awards` only.
 - [ ] A category with nominations cannot be removed; one without can, and both are audited.
 - [ ] A nomination cannot be submitted until the nominator's email link is opened; the link works once.
 - [ ] A nomination naming an already nominated or suppressed person shows a duplicate warning but can continue.
