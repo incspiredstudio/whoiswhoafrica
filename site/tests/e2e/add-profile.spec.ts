@@ -92,6 +92,9 @@ test.describe("add a profile by hand", () => {
     await fill(page, null);
     await expect(page).toHaveURL(/page=wiw-nominations/);
     await expect(page.locator("body")).toContainText("Choose it below to add it to the nominations");
-    await expect(page.locator('select[name="profile_id"]')).toContainText(name);
+    // The one match is picked at once: its card shows, with the not-reviewed warning, and the form carries its id.
+    await expect(page.locator("[data-wiw-picked-name]")).toHaveText(name);
+    await expect(page.locator("[data-wiw-unreviewed]")).toBeVisible();
+    await expect(page.locator('input[name="profile_id"]')).not.toHaveValue("");
   });
 });

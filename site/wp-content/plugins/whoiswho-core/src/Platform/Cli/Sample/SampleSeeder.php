@@ -787,7 +787,7 @@ final class SampleSeeder {
 				}
 				$profile  = $this->linked_profile_id( (string) $row['profile'] );
 				$category = (int) ( $ids[ (string) $row['category'] ] ?? 0 );
-				if ( $profile < 1 || $category < 1 ) {
+				if ( $profile < 1 || $category < 1 || $service->is_nominated( $profile, $category ) ) {
 					continue;
 				}
 				$id = $service->add_profile( $profile, $category, (string) $row['citation'] );

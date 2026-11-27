@@ -71,18 +71,22 @@ test.describe("staff UI group B", () => {
     await expect(page.locator(".wiw-list-notice")).toContainText("2 stages saved");
     for (const name of seed.names) {
       const row = page.locator("tr", { hasText: name });
-      // Below 782 px WordPress folds the other columns away until the row is opened, so the chooser may be hidden.
-      await expect(row.getByRole("combobox", { name: `Stage for ${name}`, includeHidden: true })).toHaveValue("winner");
+      // Below 782 px WordPress folds the other columns away until the row is opened, so the control may be hidden.
+      const stage = row.getByRole("group", { name: `Stage for ${name}`, includeHidden: true });
+      await expect(stage.getByRole("button", { name: "Winner", includeHidden: true })).toHaveAttribute("aria-pressed", "true");
     }
   });
 
-  test("Nominations: row actions show on hover and on keyboard focus; the inline chooser still saves", async ({ page, baseURL }) => {
+  test("Nominations: row actions show on hover and on keyboard focus; the stage control and Live switch save in one click", async ({ page, baseURL }) => {
     await loginAs(page, baseURL as string, "editor");
     await page.goto(nominationsUrl());
     const row = page.locator("tr", { hasText: seed.names[0] });
     const actions = row.locator(".row-actions");
     await expect(actions.getByRole("link", { name: "Details" })).toHaveAttribute("href", /page=wiw-nomination&/);
     await expect(actions.getByRole("link", { name: "Remove" })).toHaveAttribute("href", /wiw_confirm=remove/);
+    // The hidden Change stage and Change status links are gone: the controls are in the row.
+    await expect(actions.getByRole("link", { name: "Change stage" })).toHaveCount(0);
+    await expect(actions.getByRole("link", { name: "Change status" })).toHaveCount(0);
     if (width > 782) {
       await page.mouse.move(0, 0);
       await expect(actions).toHaveCSS("opacity", "0");
@@ -97,11 +101,52 @@ test.describe("staff UI group B", () => {
     }
     await expectScreenAccessible(page);
 
-    // The inline stage chooser posts through its own form, outside the bulk form. On a phone, open the row first.
+    // The Nominated / Winner control saves with one click, without a reload, and says so in the row. On a phone, open the row first.
     if (width <= 782) await row.getByRole("button", { name: "Show more details" }).click();
-    await row.getByRole("combobox", { name: `Stage for ${seed.names[0]}` }).selectOption("winner");
-    await row.locator(".column-stage").getByRole("button", { name: "Save" }).click();
-    await expect(page.locator(".notice-info")).toContainText("Stage saved");
+    const stage = row.getByRole("group", { name: `Stage for ${seed.names[0]}` });
+    await stage.getByRole("button", { name: "Winner" }).click();
+    await expect(stage.getByRole("button", { name: "Winner" })).toHaveAttribute("aria-pressed", "true");
+    await expect(stage.getByRole("button", { name: "Nominated" })).toHaveAttribute("aria-pressed", "false");
+    await expect(row.locator(".wiw-awards-row-msg")).toHaveText("Stage saved.");
+
+    // The Live switch: the seeded profiles are reviewed, so it turns on; another click turns it off again.
+    const live = row.getByRole("switch", { name: `Live for ${seed.names[0]}` });
+    await expect(live).toHaveAttribute("aria-checked", "false");
+    await live.click();
+    await expect(live).toHaveAttribute("aria-checked", "true");
+    await expect(row.locator(".wiw-awards-row-msg")).toHaveText("Status saved.");
+    await live.click();
+    await expect(live).toHaveAttribute("aria-checked", "false");
+    await expectScreenAccessible(page);
+
+    // The same controls still save after a reload: the server kept the stage.
+    await page.reload();
+    const again = page.locator("tr", { hasText: seed.names[0] });
+    await expect(again.getByRole("group", { name: `Stage for ${seed.names[0]}`, includeHidden: true }).getByRole("button", { name: "Winner", includeHidden: true })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("Award categories: the Award groups card is for the Administrator only; each category's count opens its nominations", async ({ page, baseURL }) => {
+    await loginAs(page, baseURL as string, "editor");
+    await page.goto(adminUrl("admin.php?page=wiw-award-categories"));
+    await expect(page.locator("#wiw-award-groups")).toHaveCount(0);
+    const row = page.locator("tr", { hasText: `E2E UiB Category w${width}` });
+    const count = row.locator(".column-in_use a");
+    await expect(count).toHaveText("2");
+    await count.click();
+    await expect(page).toHaveURL(new RegExp(`page=wiw-nominations.*category=${seed.category}`));
+    for (const name of seed.names) await expect(page.locator("tr", { hasText: name })).toHaveCount(1);
+
+    await page.context().clearCookies();
+    await loginAs(page, baseURL as string, "admin");
+    await page.goto(adminUrl("admin.php?page=wiw-award-categories"));
+    const groups = page.locator("#wiw-award-groups");
+    await expect(groups.getByRole("heading", { name: "Award groups" })).toBeVisible();
+    await expect(groups.getByRole("textbox", { name: "Name of Technology and Innovation" })).toBeVisible();
+    await expect(groups.getByRole("button", { name: "Add group" })).toBeVisible();
+    // Technology and Innovation holds the seeded current category, so it offers no Archive button.
+    await expect(groups.getByRole("button", { name: "Archive Technology and Innovation" })).toHaveCount(0);
+    await expectScreenAccessible(page);
+    await shot(page, "award-groups");
   });
 
   test("Award categories: one table per group with bulk actions and row actions; axe passes", async ({ page, baseURL }) => {

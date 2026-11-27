@@ -180,7 +180,7 @@ final class NominationsScreenTest extends WpTestCase {
 		$html = $screen->html();
 		$this->assertStringContainsString( 'Screen Org Yqz', $html );
 		$this->assertStringContainsString( 'name="nomination_id" value="' . $id . '"', $html );
-		$this->assertStringNotContainsString( 'Nora', $html, 'the nominator is not on the list' );
+		$this->assertStringContainsString( 'Nora Nominator', $html, 'staff who manage awards see who nominated (REQ-267)' );
 		$this->assertStringNotContainsString( 'press.contact', $html );
 
 		$out = $screen->handle(

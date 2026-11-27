@@ -1,14 +1,19 @@
 <?php
 /**
  * The Nominations list as a shared staff list table (REQ-202, REQ-267, REQ-268, REQ-275). Rows are the filtered nominations,
- * newest first, 50 a page as before. Each row keeps its inline Stage and Status choosers and its email buttons; they post to the
- * screen's one guarded action through small forms printed after the table (the HTML form attribute links each control to its
- * form, so no form sits inside another). Row actions: Details, Change stage, Change status and Remove, the last three opening the
- * confirmation step for that one row. Bulk actions repeat the same single actions through the same NominationService and
- * NominationEmails calls, so the capability is checked and the audit row written per nomination: Set stage and Set status (one
- * shared value chosen in the confirmation step), Remove (destructive, confirmed), Send nomination email and Send winner email (a
- * row without a Contact email, or not a Winner, is skipped with the service's own reason). No nominator and no Contact email are
- * shown.
+ * newest first, 50 a page. Each row has clear inline controls that save with one click: a Nominated / Winner segmented control
+ * and a Live switch. They post to the screen's one guarded action through small forms printed after the table (the HTML form
+ * attribute links each control to its form, so no form sits inside another); with scripts on, nominations.js sends the same post
+ * without a reload and shows the result, or the refusal (for example a profile that is not reviewed cannot go Live), in the row.
+ * The email buttons work the same way. Row actions: Details and Remove (the confirmation step for that one row). Bulk actions
+ * repeat the same single actions through the same NominationService and NominationEmails calls, so the capability is checked and
+ * the audit row written per nomination: Set stage and Set status (one shared value chosen in the confirmation step), Remove
+ * (destructive, confirmed), Send nomination email and Send winner email (a row without a Contact email, or not a Winner, is
+ * skipped with the service's own reason).
+ *
+ * The "Nominated by" column (staff only, shown to a user with wiw_manage_awards): for a public-form nomination the nominator's
+ * name and email, marked verified once the nominator confirmed it; for a staff-added one, the staff member's display name. It is
+ * never public, never in a log or audit row. The Contact email is never shown. A row just added or changed can be highlighted.
  *
  * @package WhoIsWho
  */
@@ -58,6 +63,20 @@ final class NominationsTable extends ListTable {
 	private array $control_forms = array();
 
 	/**
+	 * The nomination to highlight (just added or changed), or 0.
+	 *
+	 * @var int
+	 */
+	private int $highlight = 0;
+
+	/**
+	 * The message to show in the highlighted row.
+	 *
+	 * @var string
+	 */
+	private string $highlight_message = '';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, string>  $filters Filters (cleaned again here).
@@ -69,6 +88,17 @@ final class NominationsTable extends ListTable {
 		$this->service = $service ?? NominationService::for_site();
 		$this->emails  = $emails ?? NominationEmails::for_site();
 		parent::__construct( 'nomination', 'nominations' );
+	}
+
+	/**
+	 * Highlight one row, with a message in it (the result of the last action).
+	 *
+	 * @param int    $id      Nomination.
+	 * @param string $message Message.
+	 */
+	public function highlight( int $id, string $message = '' ): void {
+		$this->highlight         = max( 0, $id );
+		$this->highlight_message = $message;
 	}
 
 	/**
@@ -96,13 +126,21 @@ final class NominationsTable extends ListTable {
 	 * {@inheritDoc}
 	 */
 	protected function columns(): array {
-		return array(
+		$columns = array(
 			'nominee'  => __( 'Nominee', 'whoiswho' ),
 			'category' => __( 'Category', 'whoiswho' ),
 			'source'   => __( 'Source', 'whoiswho' ),
-			'stage'    => __( 'Stage', 'whoiswho' ),
-			'status'   => __( 'Status', 'whoiswho' ),
-			'emails'   => __( 'Emails', 'whoiswho' ),
+		);
+		if ( current_user_can( NominationsScreen::CAP ) ) {
+			$columns['nominated_by'] = __( 'Nominated by', 'whoiswho' );
+		}
+		return array_merge(
+			$columns,
+			array(
+				'stage'  => __( 'Stage', 'whoiswho' ),
+				'status' => __( 'Live', 'whoiswho' ),
+				'emails' => __( 'Emails', 'whoiswho' ),
+			)
 		);
 	}
 
@@ -194,6 +232,19 @@ final class NominationsTable extends ListTable {
 	}
 
 	/**
+	 * One row, with an id (so a redirect can land on it) and the highlight class when it was just added or changed.
+	 *
+	 * @param array<string, mixed> $item Item.
+	 */
+	public function single_row( $item ): void {
+		$id    = (int) $item['id'];
+		$class = $id === $this->highlight ? ' class="wiw-awards-row--new"' : '';
+		echo '<tr id="' . esc_attr( 'wiw-nomination-' . $id ) . '" data-nomination="' . esc_attr( (string) $id ) . '"' . $class . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $class is a fixed string.
+		$this->single_row_columns( $item );
+		echo '</tr>';
+	}
+
+	/**
 	 * {@inheritDoc}
 	 *
 	 * @param array<string, mixed> $item   Item.
@@ -203,15 +254,19 @@ final class NominationsTable extends ListTable {
 		$id = (int) $item['id'];
 		switch ( $column ) {
 			case 'nominee':
-				return '<a class="row-title" href="' . esc_url( NominationDetailScreen::url( $id ) ) . '">' . esc_html( self::nominee_text( (string) ( $item['nominee'] ?? '' ) ) ) . '</a>';
+				$message = $id === $this->highlight ? $this->highlight_message : '';
+				return '<a class="row-title" href="' . esc_url( NominationDetailScreen::url( $id ) ) . '">' . esc_html( self::nominee_text( (string) ( $item['nominee'] ?? '' ) ) ) . '</a>'
+					. '<span class="wiw-awards-row-msg" id="' . esc_attr( 'wiw-nomination-msg-' . $id ) . '" role="status">' . esc_html( $message ) . '</span>';
 			case 'category':
 				return esc_html( (string) $item['category'] );
 			case 'source':
 				return esc_html( NominationsScreen::label( (string) $item['source'] ) );
+			case 'nominated_by':
+				return self::nominated_by( $item );
 			case 'stage':
-				return $this->chooser( 'stage', $id, (string) $item['stage'], AwardsTables::STAGES, $this->item_name( $item ) );
+				return $this->stage_control( $id, (string) $item['stage'], $this->item_name( $item ) );
 			case 'status':
-				return $this->chooser( 'status', $id, (string) $item['status'], AwardsTables::STATUSES, $this->item_name( $item ) );
+				return $this->status_switch( $id, (string) $item['status'], $this->item_name( $item ) );
 			case 'emails':
 				return $this->email_buttons( $item );
 		}
@@ -219,26 +274,66 @@ final class NominationsTable extends ListTable {
 	}
 
 	/**
-	 * An inline Stage or Status chooser: a select and a Save button tied to their own small form by the form attribute.
+	 * Who nominated: the nominator's name and email for a public-form nomination, the staff member for a staff-added one. Staff
+	 * only; printed here and nowhere else.
 	 *
-	 * @param string   $op      stage or status.
-	 * @param int      $id      Nomination.
-	 * @param string   $current Current value.
-	 * @param string[] $values  Allowed values.
-	 * @param string   $name    The row's nominee, for the control's accessible name.
+	 * @param array<string, mixed> $item Item.
 	 */
-	private function chooser( string $op, int $id, string $current, array $values, string $name ): string {
-		$form  = 'wiw-nomination-' . $op . '-' . $id;
-		$label = 'stage' === $op ? __( 'Stage', 'whoiswho' ) : __( 'Status', 'whoiswho' );
-		/* translators: 1: Stage or Status, 2: nominee. */
-		$aria = sprintf( __( '%1$s for %2$s', 'whoiswho' ), $label, $name );
-		$out  = '<span class="wiw-inline-choice"><select name="value" form="' . esc_attr( $form ) . '" aria-label="' . esc_attr( $aria ) . '">';
-		foreach ( $values as $value ) {
-			$out .= '<option value="' . esc_attr( $value ) . '"' . selected( $current, $value, false ) . '>' . esc_html( NominationsScreen::label( $value ) ) . '</option>';
+	public static function nominated_by( array $item ): string {
+		if ( ! current_user_can( NominationsScreen::CAP ) ) {
+			return '';
 		}
-		$out .= '</select> <button type="submit" form="' . esc_attr( $form ) . '" class="button button-small">' . esc_html__( 'Save', 'whoiswho' ) . '</button></span>';
+		if ( 'staff' === (string) $item['source'] ) {
+			$user = (int) ( $item['added_by'] ?? 0 ) > 0 ? get_userdata( (int) $item['added_by'] ) : false;
+			$name = $user instanceof \WP_User ? (string) $user->display_name : '';
+			return '<span class="wiw-awards-by">' . esc_html( '' === $name ? __( 'Staff', 'whoiswho' ) : $name ) . '</span>';
+		}
+		$name  = trim( (string) ( $item['nominator_name'] ?? '' ) );
+		$email = trim( (string) ( $item['nominator_email'] ?? '' ) );
+		$out   = '<span class="wiw-awards-by">' . esc_html( '' === $name ? __( '(no name given)', 'whoiswho' ) : $name ) . '</span>';
+		if ( '' !== $email ) {
+			$verified = '' !== (string) ( $item['nominator_verified_at'] ?? '' );
+			$out     .= '<span class="wiw-awards-by__email">' . esc_html( $email ) . ' ' . ( $verified ? ListTable::pill( __( 'Verified', 'whoiswho' ), 'success' ) : ListTable::pill( __( 'Not verified', 'whoiswho' ), 'warning' ) ) . '</span>';
+		}
+		return $out;
+	}
 
-		$this->control_forms[] = $this->control_form( $form, $op, $id );
+	/**
+	 * The Nominated / Winner segmented control: two buttons in a group, the current one pressed; one click saves the other.
+	 *
+	 * @param int    $id      Nomination.
+	 * @param string $current Current stage.
+	 * @param string $name    The row's nominee, for the group's accessible name.
+	 */
+	private function stage_control( int $id, string $current, string $name ): string {
+		$form = 'wiw-nomination-stage-' . $id;
+		/* translators: %s: nominee. */
+		$out = '<div class="wiw-awards-segmented" role="group" aria-label="' . esc_attr( sprintf( __( 'Stage for %s', 'whoiswho' ), $name ) ) . '" data-wiw-control="stage">';
+		foreach ( AwardsTables::STAGES as $value ) {
+			$pressed = $value === $current ? 'true' : 'false';
+			$out    .= '<button type="submit" form="' . esc_attr( $form ) . '" name="value" value="' . esc_attr( $value ) . '" class="wiw-awards-segmented__option" aria-pressed="' . esc_attr( $pressed ) . '">' . esc_html( NominationsScreen::label( $value ) ) . '</button>';
+		}
+		$this->control_forms[] = $this->control_form( $form, 'stage', $id );
+		return $out . '</div>';
+	}
+
+	/**
+	 * The Live switch: a button with role="switch" that is on while the nomination is Live; one click asks for the other status.
+	 * The service still refuses Live for a profile that is not reviewed, and the refusal shows in the row.
+	 *
+	 * @param int    $id      Nomination.
+	 * @param string $current Current status.
+	 * @param string $name    The row's nominee, for the switch's accessible name.
+	 */
+	private function status_switch( int $id, string $current, string $name ): string {
+		$form = 'wiw-nomination-status-' . $id;
+		$live = 'live' === $current;
+		$out  = '<button type="submit" form="' . esc_attr( $form ) . '" name="value" value="' . esc_attr( $live ? 'not_live' : 'live' ) . '" class="wiw-awards-switch" role="switch" aria-checked="' . ( $live ? 'true' : 'false' ) . '" data-wiw-control="status">';
+		$out .= '<span class="wiw-awards-switch__track" aria-hidden="true"><span class="wiw-awards-switch__thumb"></span></span>';
+		/* translators: %s: nominee. */
+		$out .= '<span class="wiw-awards-switch__text">' . esc_html__( 'Live', 'whoiswho' ) . '</span><span class="screen-reader-text"> ' . esc_html( sprintf( __( 'for %s', 'whoiswho' ), $name ) ) . '</span></button>';
+
+		$this->control_forms[] = $this->control_form( $form, 'status', $id );
 		return $out;
 	}
 
@@ -265,17 +360,20 @@ final class NominationsTable extends ListTable {
 	}
 
 	/**
-	 * One control form: the guarded action, its nonce, the operation and the nomination.
+	 * One control form: the guarded action, its nonce, the operation, the nomination and the filters to come back to.
 	 *
 	 * @param string $dom Form id.
 	 * @param string $op  Operation, or empty when the buttons carry it.
 	 * @param int    $id  Nomination.
 	 */
 	private function control_form( string $dom, string $op, int $id ): string {
-		$out  = '<form id="' . esc_attr( $dom ) . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="wiw-control-form">';
+		$out  = '<form id="' . esc_attr( $dom ) . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="wiw-control-form" data-wiw-nomination="' . esc_attr( (string) $id ) . '">';
 		$out .= '<input type="hidden" name="action" value="' . esc_attr( NominationsScreen::ACTION ) . '" />';
 		$out .= '<input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( NominationsScreen::ACTION ) ) . '" />';
 		$out .= '' !== $op ? '<input type="hidden" name="op" value="' . esc_attr( $op ) . '" />' : '';
+		foreach ( $this->filters as $name => $value ) {
+			$out .= '<input type="hidden" name="' . esc_attr( 'back_' . $name ) . '" value="' . esc_attr( $value ) . '" />';
+		}
 		return $out . '<input type="hidden" name="nomination_id" value="' . esc_attr( (string) $id ) . '" /></form>';
 	}
 
@@ -314,16 +412,6 @@ final class NominationsTable extends ListTable {
 				'label'      => __( 'Details', 'whoiswho' ),
 				'url'        => NominationDetailScreen::url( $id ),
 				'capability' => NominationDetailScreen::CAP,
-			),
-			'wiw-stage'  => array(
-				'label'      => __( 'Change stage', 'whoiswho' ),
-				'url'        => $this->step_url( 'stage', array( $id ) ),
-				'capability' => NominationsScreen::CAP,
-			),
-			'wiw-status' => array(
-				'label'      => __( 'Change status', 'whoiswho' ),
-				'url'        => $this->step_url( 'status', array( $id ) ),
-				'capability' => NominationsScreen::CAP,
 			),
 			'wiw-remove' => array(
 				'label'       => __( 'Remove', 'whoiswho' ),
