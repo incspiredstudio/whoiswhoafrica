@@ -436,3 +436,52 @@ h3.wiw-card__title { font-size: 15px; }
 	margin-right: 24px;
 	min-height: 44px;
 }
+
+/* ---------------------------------------------------------------- Places and profile forms (REQ-009, REQ-209, REQ-275). */
+
+/*
+ * Add profile and Edit profile: the required-fields note, the error summary at the top of a form that came back invalid, the
+ * "what happens next" line beside Add profile's Save button, Edit profile's highlighted "Save your changes" card and the hint in
+ * its sticky bar, and the heading over the panels that save on their own. Admin colours and the kit's neutrals only.
+ */
+.wiw-staff .wiw-required-note { color: var(--wiw-muted); font-size: 13px; margin: 0 0 16px; }
+
+.wiw-staff .wiw-error-summary {
+	background: var(--wiw-surface);
+	border: 2px solid var(--wiw-danger);
+	border-radius: var(--wiw-radius);
+	margin: 0 0 var(--wiw-gap);
+	max-width: 760px;
+	padding: 16px 20px;
+}
+
+.wiw-staff .wiw-error-summary:focus { box-shadow: var(--wiw-ring); outline: 2px solid transparent; }
+.wiw-staff .wiw-error-summary__title { color: var(--wiw-text); font-size: 16px; font-weight: 600; margin: 0 0 4px; padding: 0; }
+.wiw-staff .wiw-error-summary__lead { color: var(--wiw-muted); font-size: 13px; margin: 0 0 8px; }
+.wiw-staff .wiw-error-summary__list { list-style: none; margin: 0; padding: 0; }
+.wiw-staff .wiw-error-summary__list li { margin: 0 0 4px; }
+
+.wiw-staff .wiw-error-summary__list a {
+	color: var(--wiw-danger);
+	display: inline-block;
+	font-weight: 600;
+	min-height: 24px;
+	text-decoration: underline;
+}
+
+.wiw-staff .wiw-next-step,
+.wiw-staff .wiw-save-hint { color: var(--wiw-muted); flex: 1 1 240px; font-size: 13px; margin: 0; }
+
+.wiw-staff .wiw-card--save { border-color: var(--wiw-accent); border-width: 2px; }
+.wiw-staff .wiw-card--save .wiw-card__title { color: var(--wiw-accent-dark); }
+.wiw-staff .wiw-actions .wiw-save-button { min-height: 40px; padding: 4px 20px; }
+
+.wiw-staff .wiw-panels-head { font-size: 18px; font-weight: 600; margin: 32px 0 4px; padding: 0; }
+.wiw-staff .wiw-panels-lead { color: var(--wiw-muted); font-size: 13px; margin: 0 0 16px; }
+
+@media (width <= 600px) {
+	.wiw-staff .wiw-error-summary { padding: 12px 16px; }
+
+	.wiw-staff .wiw-next-step,
+	.wiw-staff .wiw-save-hint { flex-basis: 100%; }
+}

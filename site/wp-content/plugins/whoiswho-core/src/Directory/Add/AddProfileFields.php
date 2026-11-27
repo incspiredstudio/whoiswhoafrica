@@ -121,6 +121,16 @@ final class AddProfileFields {
 	}
 
 	/**
+	 * A field's help line, from config/profile-fields.php through the allowlist; empty when it has none.
+	 *
+	 * @param string $type Entity type.
+	 * @param string $key  Field key.
+	 */
+	public function help( string $type, string $key ): string {
+		return $this->allowlist->help( $type, $key );
+	}
+
+	/**
 	 * The form fields of a type: key => rule (type, required, max, long). Sections come last, in page order.
 	 *
 	 * @param string $type Entity type.

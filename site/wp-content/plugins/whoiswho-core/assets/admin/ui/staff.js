@@ -7,6 +7,8 @@
  *  - Row action links with data-wiw-confirm ask first.
  *  - Searchable select: a filter box above select[data-wiw-search].
  *  - Unsaved changes: a form with data-wiw-unsaved warns before leaving with unsaved edits; submitting it clears the warning.
+ *  - Error summary: a form that came back invalid shows a summary (data-wiw-error-summary); the focus moves to it on load, and
+ *    each of its links moves the focus to its field (an anchor alone only scrolls).
  */
 ( function () {
 	'use strict';
@@ -118,6 +120,20 @@
 			dirty.delete( form );
 		} );
 	} );
+	var summary = document.querySelector( '[data-wiw-error-summary]' );
+	if ( summary ) {
+		summary.focus();
+		summary.addEventListener( 'click', function ( event ) {
+			var link = event.target instanceof Element ? event.target.closest( 'a[data-wiw-error-for]' ) : null;
+			var field = link ? document.getElementById( link.getAttribute( 'data-wiw-error-for' ) ) : null;
+			if ( field ) {
+				event.preventDefault();
+				field.scrollIntoView( { block: 'center' } );
+				field.focus();
+			}
+		} );
+	}
+
 	window.addEventListener( 'beforeunload', function ( event ) {
 		if ( dirty.size > 0 ) {
 			event.preventDefault();

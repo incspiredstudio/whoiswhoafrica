@@ -200,10 +200,42 @@ final class Form {
 	 * @param array<string, mixed> $args    help, error, required.
 	 */
 	public static function row( string $id, string $label, string $control, array $args = array() ): string {
+		if ( isset( $args['help'] ) && '' !== (string) $args['help'] ) {
+			$control = self::describe( $control, $id, $id . '-help' );
+		}
 		if ( isset( $args['error'] ) && '' !== (string) $args['error'] ) {
 			$control = self::mark_invalid( $control, $id, $id . '-error' );
 		}
 		return self::wrap( $id, $label, $control, $args );
+	}
+
+	/**
+	 * The error summary at the top of a form that came back invalid (REQ-275): a heading and one link per field with an error,
+	 * pointing at the field's control. staff.js moves the focus to it when the page loads, and a link moves the focus to its
+	 * field. Empty when there is no error.
+	 *
+	 * @param array<string, string> $errors Control id => the error in words, prefixed with the field's label by the caller.
+	 * @param string                $title  Heading; "There is a problem" by default.
+	 */
+	public static function error_summary( array $errors, string $title = '' ): string {
+		if ( array() === $errors ) {
+			return '';
+		}
+		$title = '' === $title ? __( 'There is a problem', 'whoiswho' ) : $title;
+		$out   = '<div class="wiw-error-summary" id="wiw-error-summary" role="alert" tabindex="-1" aria-labelledby="wiw-error-summary-title" data-wiw-error-summary="1">';
+		$out  .= '<h2 class="wiw-error-summary__title" id="wiw-error-summary-title">' . esc_html( $title ) . '</h2>';
+		$out  .= '<p class="wiw-error-summary__lead">' . esc_html__( 'Fix the fields below, then save again.', 'whoiswho' ) . '</p><ul class="wiw-error-summary__list">';
+		foreach ( $errors as $id => $text ) {
+			$out .= '<li><a href="#' . esc_attr( (string) $id ) . '" data-wiw-error-for="' . esc_attr( (string) $id ) . '">' . esc_html( $text ) . '</a></li>';
+		}
+		return $out . '</ul></div>';
+	}
+
+	/**
+	 * The note that says which fields are required, as one plain line.
+	 */
+	public static function required_note(): string {
+		return '<p class="wiw-required-note">' . esc_html__( 'Fields marked * are required. Everything else is optional.', 'whoiswho' ) . '</p>';
 	}
 
 	/**
@@ -404,6 +436,33 @@ final class Form {
 	 */
 	private static function classes( string $base, array $args ): string {
 		return trim( $base . ' ' . (string) ( $args['class'] ?? '' ) );
+	}
+
+	/**
+	 * Add an id to the described-by of the element with the given id in ready-made control markup, unless it is there already.
+	 *
+	 * @param string $html    Control markup.
+	 * @param string $id      Control id.
+	 * @param string $desc_id Id to add.
+	 */
+	private static function describe( string $html, string $id, string $desc_id ): string {
+		$needle = 'id="' . esc_attr( $id ) . '"';
+		$pos    = strpos( $html, $needle );
+		$end    = false === $pos ? false : strpos( $html, '>', $pos );
+		if ( false === $pos || false === $end ) {
+			return $html;
+		}
+		$tag = substr( $html, $pos, $end - $pos );
+		if ( 1 === preg_match( '/aria-describedby="([^"]*)"/', $tag, $m ) ) {
+			if ( in_array( $desc_id, explode( ' ', $m[1] ), true ) ) {
+				return $html;
+			}
+			$new = str_replace( $m[0], 'aria-describedby="' . esc_attr( trim( $m[1] . ' ' . $desc_id ) ) . '"', $tag );
+		} else {
+			$close = '/' === substr( rtrim( $tag ), -1 );
+			$new   = ( $close ? rtrim( substr( rtrim( $tag ), 0, -1 ) ) : rtrim( $tag ) ) . ' aria-describedby="' . esc_attr( $desc_id ) . '"' . ( $close ? ' /' : '' );
+		}
+		return substr( $html, 0, $pos ) . $new . substr( $html, $end );
 	}
 
 	/**
