@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace WhoIsWho\Tests\Integration\Awards;
 
+use WhoIsWho\Core\Awards\AwardGroups;
 use WhoIsWho\Core\Awards\AwardsRoutes;
 use WhoIsWho\Core\Awards\AwardsTables;
 use WhoIsWho\Core\Awards\PublicNominee;
@@ -151,6 +152,46 @@ final class AwardsPagesTest extends WpTestCase {
 		$this->assertStringContainsString( 'href="#group-technology-innovation"', $out );
 		foreach ( array( 'Nora Nominator', 'nora.nominator', 'press.contact', 'Evidence text' ) as $secret ) {
 			$this->assertStringNotContainsString( $secret, $out );
+		}
+	}
+
+	public function test_REQ_266_public_pages_show_the_active_award_groups_in_their_order(): void {
+		global $wpdb;
+		$tech = $this->category( 'Digital Pioneer' );
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			AwardsTables::table( AwardsTables::CATEGORIES ),
+			array(
+				'group_key'  => 'leadership-public-impact',
+				'title'      => 'Public Servant',
+				'created_at' => '2026-11-27 10:00:00',
+			)
+		);
+		$lead = (int) $wpdb->insert_id;
+		$this->nomination( $this->profile( 'Ordered Tech Ltd', true ), $tech, 'live' );
+		$this->nomination( $this->profile( 'Ordered Lead Ltd', true ), $lead, 'live' );
+		$groups = AwardsTables::table( AwardsTables::GROUPS_TABLE );
+		try {
+			$wpdb->update(
+				$groups,
+				array(
+					'title'      => 'Tech and Ideas',
+					'sort_order' => 0,
+				),
+				array( 'slug' => 'technology-innovation' )
+			); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			AwardGroups::flush();
+			$out = $this->view( 'nominees' );
+			$this->assertStringContainsString( 'Tech and Ideas', $out, 'the name comes from the groups table' );
+			$this->assertLessThan( strpos( $out, 'id="group-leadership-public-impact"' ), strpos( $out, 'id="group-technology-innovation"' ), 'groups follow their sort order' );
+			$this->assertStringContainsString( 'Tech and Ideas', $this->view( 'category', (string) $tech ) );
+
+			$wpdb->update( $groups, array( 'archived' => 1 ), array( 'slug' => 'leadership-public-impact' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			AwardGroups::flush();
+			$out = $this->view( 'nominees' );
+			$this->assertStringNotContainsString( 'id="group-leadership-public-impact"', $out, 'an archived group is not shown' );
+			$this->assertStringContainsString( 'id="group-technology-innovation"', $out );
+		} finally {
+			AwardGroups::flush();
 		}
 	}
 

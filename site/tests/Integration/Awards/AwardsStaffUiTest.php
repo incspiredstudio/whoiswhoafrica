@@ -191,7 +191,7 @@ final class AwardsStaffUiTest extends WpTestCase {
 		$table = new NominationsTable();
 		$html  = $table->html( new Request( array() ) );
 		$this->assertStringContainsString( '<option value="remove" class="wiw-destructive" data-wiw-destructive="1">', $html );
-		$this->assertStringNotContainsString( 'Nora', $html, 'the nominator is never on the list' );
+		$this->assertStringNotContainsString( 'press.contact', $html, 'the Contact email is never on the list' );
 
 		$this->assertSame( ListTable::NEEDS_CONFIRM, $table->process_bulk( $this->bulk( NominationsTable::BULK, 'remove', array( $a, $b ) ) )['status'] );
 		$this->assertNotNull( NominationService::for_site()->find( $a ), 'nothing is removed before the confirmation' );
@@ -290,7 +290,7 @@ final class AwardsStaffUiTest extends WpTestCase {
 		$id = $this->category( 'Ui Screen Cat' );
 		$this->as_role( 'wiw_editor' );
 		$html = ( new CategoriesScreen( CategoryService::for_site() ) )->html();
-		$this->assertSame( count( AwardsTables::GROUPS ), substr_count( $html, 'class="wiw-list-form"' ) );
+		$this->assertSame( count( \WhoIsWho\Core\Awards\AwardGroups::for_site()->all() ), substr_count( $html, 'class="wiw-list-form"' ) );
 		$this->assertStringContainsString( 'name="ids[]" value="' . $id . '"', $html );
 		$this->assertStringContainsString( '>Rename<', $html );
 		$this->assertStringContainsString( 'op=archive', $html );

@@ -60,7 +60,14 @@ if ( ! function_exists( 'wiw_award_group_style' ) ) {
 			'professional-excellence'      => array( 'green', 'shield' ),
 			'industry-institutional-recog' => array( 'red', 'lion' ),
 		);
-		$row = $map[ $group_key ] ?? array( 'blue', 'cowrie' );
+		$row = $map[ $group_key ] ?? null;
+		if ( null === $row ) {
+			// A group an Administrator added (REQ-266): a steady tone and mark picked from its key, so it keeps its look.
+			$tones = array( 'blue', 'orange', 'purple', 'green', 'red' );
+			$marks = array( 'cowrie', 'lion', 'pyramid', 'shield' );
+			$hash  = abs( crc32( $group_key ) );
+			$row   = array( $tones[ $hash % count( $tones ) ], $marks[ intdiv( $hash, count( $tones ) ) % count( $marks ) ] );
+		}
 		return array(
 			'tone' => $row[0],
 			'mark' => $row[1],

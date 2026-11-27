@@ -11,7 +11,7 @@
 
 declare(strict_types=1);
 
-use WhoIsWho\Core\Awards\AwardsTables;
+use WhoIsWho\Core\Awards\AwardGroups;
 use WhoIsWho\Core\Awards\PublicNominee;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -39,14 +39,17 @@ foreach ( $wiw_all as $wiw_n ) {
 	}
 }
 // The first eight are shown; the group chips cover every group with a live nominee, in the awards' own group order, and each group
-// brings up to eight of its own nominees, rendered hidden so a chip can show them without a reload (REQ-198).
+// brings up to eight of its own nominees, rendered hidden so a chip can show them without a reload (REQ-198). The chips follow the
+// active award groups and their order from the Award categories screen; an archived group gets no chip (REQ-266).
 $wiw_order  = array_merge( $wiw_with, $wiw_none );
 $wiw_show   = array_slice( $wiw_order, 0, 8 );
 $wiw_extra  = array();
 $wiw_groups = array();
-$wiw_known  = array_keys( AwardsTables::GROUPS );
+$wiw_known  = array_keys( AwardGroups::for_site()->active() );
 foreach ( $wiw_order as $wiw_n ) {
-	$wiw_groups[ $wiw_n->group_key ] = $wiw_n->group;
+	if ( in_array( $wiw_n->group_key, $wiw_known, true ) ) {
+		$wiw_groups[ $wiw_n->group_key ] = $wiw_n->group;
+	}
 }
 uksort(
 	$wiw_groups,

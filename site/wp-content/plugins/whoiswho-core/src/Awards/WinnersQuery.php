@@ -43,7 +43,7 @@ final class WinnersQuery {
 		$sort  = $text( 'sort' );
 		return array(
 			'year'     => $year >= 1900 && $year <= 2200 ? $year : 0,
-			'group'    => isset( AwardsTables::GROUPS[ $group ] ) ? $group : '',
+			'group'    => '' !== $group && AwardGroups::for_site()->exists( $group ) ? $group : '',
 			'category' => max( 0, (int) $text( 'category' ) ),
 			'type'     => in_array( $type, self::TYPES, true ) ? $type : '',
 			'country'  => sanitize_title( $text( 'country' ) ),
@@ -99,7 +99,7 @@ final class WinnersQuery {
 			$all[] = array(
 				'winner'  => $winner,
 				'type'    => in_array( $winner->profile->entity_type, self::PERSON_TYPES, true ) ? 'person' : 'organisation',
-				'country' => $this->country_of( $winner->profile->id ),
+				'country' => self::country_of( $winner->profile->id ),
 			);
 		}
 		$matches = static fn ( array $row, bool $with_year ): bool => self::matches( $row, $params, $with_year );
@@ -125,6 +125,11 @@ final class WinnersQuery {
 				$countries[ $row['country']['slug'] ] = $row['country']['name'];
 			}
 		}
+		// The group filter offers the active award groups that have winners, in the groups' own order (REQ-266). A winner in an archived
+		// group is still listed, and an address naming that group still filters by it.
+		$order  = array_flip( array_keys( AwardGroups::for_site()->active() ) );
+		$groups = array_intersect_key( $groups, $order );
+		uksort( $groups, static fn ( $a, $b ): int => $order[ (string) $a ] <=> $order[ (string) $b ] );
 		asort( $categories );
 		asort( $countries );
 
@@ -199,7 +204,7 @@ final class WinnersQuery {
 	 * @param int $profile_id Profile.
 	 * @return array{slug: string, name: string}
 	 */
-	private function country_of( int $profile_id ): array {
+	public static function country_of( int $profile_id ): array {
 		$terms = wp_get_object_terms( $profile_id, Taxonomies::PLACE );
 		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
 			if ( ! $term instanceof \WP_Term ) {

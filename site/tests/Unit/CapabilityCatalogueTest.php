@@ -32,7 +32,7 @@ final class CapabilityCatalogueTest extends TestCase {
 		foreach ( array( 'edit_posts', 'edit_wiw_profiles', 'wiw_unpublish_profiles', 'wiw_curate_home', 'wiw_manage_events', 'wiw_manage_awards', 'wiw_support_inbox', 'wiw_handle_requests' ) as $cap ) {
 			$this->assertContains( $cap, $editor, "editor should have {$cap}" );
 		}
-		foreach ( array( 'wiw_bulk_unpublish', 'wiw_run_imports', 'wiw_manage_register', 'wiw_toggle_nominations', 'manage_options' ) as $cap ) {
+		foreach ( array( 'wiw_bulk_unpublish', 'wiw_run_imports', 'wiw_manage_register', 'wiw_toggle_nominations', 'wiw_manage_award_groups', 'manage_options' ) as $cap ) {
 			$this->assertNotContains( $cap, $editor, "editor should not have {$cap}" );
 		}
 
@@ -69,5 +69,14 @@ final class CapabilityCatalogueTest extends TestCase {
 		foreach ( ( new CapabilityCatalogue() )->plugin_capabilities() as $cap ) {
 			$this->assertStringStartsWith( 'wiw_', $cap );
 		}
+	}
+
+	public function test_REQ_266_award_groups_capability_is_administrator_only_and_fixed(): void {
+		$c = new CapabilityCatalogue();
+		$this->assertContains( 'wiw_manage_award_groups', $c->for_bundle( 'administrator' ) );
+		$this->assertNotContains( 'wiw_manage_award_groups', $c->for_bundle( 'editor' ), 'Editors manage categories inside groups, not the groups' );
+		$this->assertNotContains( 'wiw_manage_award_groups', $c->for_bundle( 'reviewer' ) );
+		$this->assertContains( 'wiw_manage_award_groups', $c->fixed() );
+		$this->assertContains( 'wiw_manage_awards', $c->for_bundle( 'editor' ) );
 	}
 }
