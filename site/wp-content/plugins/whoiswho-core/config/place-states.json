@@ -1,5 +1,7107 @@
 [
-	{ "country_iso": "NG", "city_slug": "ikeja", "city": "Ikeja", "state": "Lagos State", "state_iso": "NG-LA" },
-	{ "country_iso": "NG", "city_slug": "lagos", "city": "Lagos", "state": "Lagos State", "state_iso": "NG-LA" },
-	{ "country_iso": "KE", "city_slug": "mombasa", "city": "Mombasa", "state": "Mombasa County", "state_iso": "" }
+ {
+  "country_iso": "DZ",
+  "city_slug": "adrar",
+  "city": "Adrar",
+  "state": "Adrar Province",
+  "state_iso": "DZ-01"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "ain-benian",
+  "city": "Aïn Bénian",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "ain-romana",
+  "city": "Aïn Romana",
+  "state": "Blida Province",
+  "state_iso": "DZ-09"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "ain-temouchent",
+  "city": "Aïn Témouchent",
+  "state": "Aïn Témouchent Province",
+  "state_iso": "DZ-46"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "akbou",
+  "city": "Akbou",
+  "state": "Béjaïa Province",
+  "state_iso": "DZ-06"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "alger-centre",
+  "city": "Alger Centre",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "algiers",
+  "city": "Algiers",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "annaba",
+  "city": "Annaba",
+  "state": "Annaba Province",
+  "state_iso": "DZ-23"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "aougrout",
+  "city": "Aougrout",
+  "state": "Timimoun Province",
+  "state_iso": "DZ-49"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "aoulef",
+  "city": "Aoulef",
+  "state": "Adrar Province",
+  "state_iso": "DZ-01"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "baraki",
+  "city": "Baraki",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "batna",
+  "city": "Batna",
+  "state": "Batna Province",
+  "state_iso": "DZ-05"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "bechar",
+  "city": "Béchar",
+  "state": "Béchar Province",
+  "state_iso": "DZ-08"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "bejaia",
+  "city": "Béjaïa",
+  "state": "Béjaïa Province",
+  "state_iso": "DZ-06"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "ben-aknoun",
+  "city": "Ben Aknoun",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "beni-abbes",
+  "city": "Béni Abbès",
+  "state": "Beni Abbes Province",
+  "state_iso": "DZ-52"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "bethioua",
+  "city": "Bethioua",
+  "state": "Oran Province",
+  "state_iso": "DZ-31"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "bir-mourad-rais",
+  "city": "Bir Mourad Rais",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "biskra",
+  "city": "Biskra",
+  "state": "Biskra Province",
+  "state_iso": "DZ-07"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "blida",
+  "city": "Blida",
+  "state": "Blida Province",
+  "state_iso": "DZ-09"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "bordj-badji-mokhtar",
+  "city": "Bordj Badji Mokhtar",
+  "state": "Bordj Baji Mokhtar Province",
+  "state_iso": "DZ-50"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "bordj-bou-arreridj",
+  "city": "Bordj Bou Arréridj",
+  "state": "Bordj Bou Arréridj Province",
+  "state_iso": "DZ-34"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "bordj-el-kiffan",
+  "city": "Bordj El Kiffan",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "bou-ismail",
+  "city": "Bou Ismaïl",
+  "state": "Tipasa Province",
+  "state_iso": "DZ-42"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "bouati-mahmoud",
+  "city": "Bouati Mahmoud",
+  "state": "Guelma Province",
+  "state_iso": "DZ-24"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "boudouaou",
+  "city": "Boudouaou",
+  "state": "Boumerdès Province",
+  "state_iso": "DZ-35"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "bouira",
+  "city": "Bouïra",
+  "state": "Bouira Province",
+  "state_iso": "DZ-10"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "boumerdes",
+  "city": "Boumerdès",
+  "state": "Boumerdès Province",
+  "state_iso": "DZ-35"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "bouzareah",
+  "city": "Bouzareah",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "casbah",
+  "city": "Casbah",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "cheraga",
+  "city": "Cheraga",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "chlef",
+  "city": "Chlef",
+  "state": "Chlef Province",
+  "state_iso": "DZ-02"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "constantine",
+  "city": "Constantine",
+  "state": "Constantine Province",
+  "state_iso": "DZ-25"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "dar-aziza",
+  "city": "Dar Aziza",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "dar-el-beida",
+  "city": "Dar El Beïda",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "dely-ibrahim",
+  "city": "Dély Ibrahim",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "djelfa",
+  "city": "Djelfa",
+  "state": "Djelfa Province",
+  "state_iso": "DZ-17"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "djerma",
+  "city": "Djerma",
+  "state": "Batna Province",
+  "state_iso": "DZ-05"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "draria",
+  "city": "Draria",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "el-achour",
+  "city": "El Achour",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "el-biar",
+  "city": "El Biar",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "el-harrach",
+  "city": "El Harrach",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "el-kala",
+  "city": "El Kala",
+  "state": "El Tarf Province",
+  "state_iso": "DZ-36"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "el-marsa",
+  "city": "El Marsa",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "el-mouradia",
+  "city": "El Mouradia",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "el-oued",
+  "city": "El Oued",
+  "state": "El Oued Province",
+  "state_iso": "DZ-39"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "el-taref",
+  "city": "El Taref",
+  "state": "El Tarf Province",
+  "state_iso": "DZ-36"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "fouka",
+  "city": "Fouka",
+  "state": "Tipasa Province",
+  "state_iso": "DZ-42"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "gare-routiere-de-relizane",
+  "city": "Gare routière de Relizane",
+  "state": "Relizane Province",
+  "state_iso": "DZ-48"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "ghardaia",
+  "city": "Ghardaia",
+  "state": "Ghardaïa Province",
+  "state_iso": "DZ-47"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "guelma",
+  "city": "Guelma",
+  "state": "Guelma Province",
+  "state_iso": "DZ-24"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "hassi-messaoud",
+  "city": "Hassi Messaoud",
+  "state": "Ouargla Province",
+  "state_iso": "DZ-30"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "hussein-dey",
+  "city": "Hussein Dey",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "hydra",
+  "city": "Hydra",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "jijel",
+  "city": "Jijel",
+  "state": "Jijel Province",
+  "state_iso": "DZ-18"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "khenchela",
+  "city": "Khenchela",
+  "state": "Khenchela Province",
+  "state_iso": "DZ-40"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "kolea",
+  "city": "Koléa",
+  "state": "Tipasa Province",
+  "state_iso": "DZ-42"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "kouba",
+  "city": "Kouba",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "laghouat",
+  "city": "Laghouat",
+  "state": "Laghouat Province",
+  "state_iso": "DZ-03"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "les-eucalyptus",
+  "city": "Les Eucalyptus",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "msila",
+  "city": "M'Sila",
+  "state": "M'Sila Province",
+  "state_iso": "DZ-28"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "mansourah",
+  "city": "Mansourah",
+  "state": "Tlemcen Province",
+  "state_iso": "DZ-13"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "mascara",
+  "city": "Mascara",
+  "state": "Mascara Province",
+  "state_iso": "DZ-29"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "medea",
+  "city": "Médéa",
+  "state": "Médéa Province",
+  "state_iso": "DZ-26"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "meftah",
+  "city": "Meftah",
+  "state": "Blida Province",
+  "state_iso": "DZ-09"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "mila",
+  "city": "Mila",
+  "state": "Mila Province",
+  "state_iso": "DZ-43"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "mohammadia",
+  "city": "Mohammadia",
+  "state": "Mascara Province",
+  "state_iso": "DZ-29"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "mostaganem",
+  "city": "Mostaganem",
+  "state": "Mostaganem Province",
+  "state_iso": "DZ-27"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "oran",
+  "city": "Oran",
+  "state": "Oran Province",
+  "state_iso": "DZ-31"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "ouargla",
+  "city": "Ouargla",
+  "state": "Ouargla Province",
+  "state_iso": "DZ-30"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "oued-tlelat",
+  "city": "Oued Tlélat",
+  "state": "Oran Province",
+  "state_iso": "DZ-31"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "ouled-yaich",
+  "city": "Ouled Yaïch",
+  "state": "Blida Province",
+  "state_iso": "DZ-09"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "oum-el-bouaghi",
+  "city": "Oum El Bouaghi",
+  "state": "Oum El Bouaghi Province",
+  "state_iso": "DZ-04"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "ouzellaguen",
+  "city": "Ouzellaguen",
+  "state": "Béjaïa Province",
+  "state_iso": "DZ-06"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "reggane",
+  "city": "Reggane",
+  "state": "Adrar Province",
+  "state_iso": "DZ-01"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "reghaia",
+  "city": "Réghaïa",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "relizane",
+  "city": "Relizane",
+  "state": "Relizane Province",
+  "state_iso": "DZ-48"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "rouiba",
+  "city": "Rouiba",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "saida",
+  "city": "Saida",
+  "state": "Saïda Province",
+  "state_iso": "DZ-20"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "setif",
+  "city": "Sétif",
+  "state": "Sétif Province",
+  "state_iso": "DZ-19"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "sidi-bel-abbes",
+  "city": "Sidi Bel Abbès",
+  "state": "Sidi Bel Abbès Province",
+  "state_iso": "DZ-22"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "skikda",
+  "city": "Skikda",
+  "state": "Skikda Province",
+  "state_iso": "DZ-21"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "souk-ahras",
+  "city": "Souk Ahras",
+  "state": "Souk Ahras Province",
+  "state_iso": "DZ-41"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "staoueli",
+  "city": "Staouéli",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "tamanrasset",
+  "city": "Tamanrasset",
+  "state": "Tamanrasset Province",
+  "state_iso": "DZ-11"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "tebessa",
+  "city": "Tébessa",
+  "state": "Tébessa Province",
+  "state_iso": "DZ-12"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "telemly",
+  "city": "Télemly",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "thenia",
+  "city": "Thénia",
+  "state": "Boumerdès Province",
+  "state_iso": "DZ-35"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "tiaret",
+  "city": "Tiaret",
+  "state": "Tiaret Province",
+  "state_iso": "DZ-14"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "timimoun",
+  "city": "Timimoun",
+  "state": "Timimoun Province",
+  "state_iso": "DZ-49"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "tipaza",
+  "city": "Tipaza",
+  "state": "Tipasa Province",
+  "state_iso": "DZ-42"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "tissemsilt",
+  "city": "Tissemsilt",
+  "state": "Tissemsilt Province",
+  "state_iso": "DZ-38"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "tizi-ouzou",
+  "city": "Tizi-Ouzou",
+  "state": "Tizi Ouzou Province",
+  "state_iso": "DZ-15"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "tlemcen",
+  "city": "Tlemcen",
+  "state": "Tlemcen Province",
+  "state_iso": "DZ-13"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "villa-abd-el-tif",
+  "city": "Villa Abd-el-Tif",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "zaouiet-kounta",
+  "city": "Zaouiet Kounta",
+  "state": "Adrar Province",
+  "state_iso": "DZ-01"
+ },
+ {
+  "country_iso": "DZ",
+  "city_slug": "zeralda",
+  "city": "Zéralda",
+  "state": "Algiers Province",
+  "state_iso": "DZ-16"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "belas",
+  "city": "Belas",
+  "state": "Luanda Province",
+  "state_iso": "AO-LUA"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "benguela",
+  "city": "Benguela",
+  "state": "Benguela Province",
+  "state_iso": "AO-BGU"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "cabinda",
+  "city": "Cabinda",
+  "state": "Cabinda Province",
+  "state_iso": "AO-CAB"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "caxito",
+  "city": "Caxito",
+  "state": "Bengo Province",
+  "state_iso": "AO-BGO"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "cubal",
+  "city": "Cubal",
+  "state": "Benguela Province",
+  "state_iso": "AO-BGU"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "dundo",
+  "city": "Dundo",
+  "state": "Lunda Norte Province",
+  "state_iso": "AO-LNO"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "huambo",
+  "city": "Huambo",
+  "state": "Huambo Province",
+  "state_iso": "AO-HUA"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "kuito",
+  "city": "Kuito",
+  "state": "Bié Province",
+  "state_iso": "AO-BIE"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "lobito",
+  "city": "Lobito",
+  "state": "Benguela Province",
+  "state_iso": "AO-BGU"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "luanda",
+  "city": "Luanda",
+  "state": "Luanda Province",
+  "state_iso": "AO-LUA"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "lubango",
+  "city": "Lubango",
+  "state": "Huíla Province",
+  "state_iso": "AO-HUI"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "malanje",
+  "city": "Malanje",
+  "state": "Malanje Province",
+  "state_iso": "AO-MAL"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "menongue",
+  "city": "Menongue",
+  "state": "Cubango Province",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "mocamedes",
+  "city": "Moçâmedes",
+  "state": "Namibe Province",
+  "state_iso": "AO-NAM"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "ndalatando",
+  "city": "N'dalatando",
+  "state": "Cuanza Norte Province",
+  "state_iso": "AO-CNO"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "namibe",
+  "city": "Namibe",
+  "state": "Namibe Province",
+  "state_iso": "AO-NAM"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "quilamba-quiaxi",
+  "city": "Quilamba Quiaxi",
+  "state": "Luanda Province",
+  "state_iso": "AO-LUA"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "sumbe",
+  "city": "Sumbe",
+  "state": "Cuanza Sul Province",
+  "state_iso": "AO-CUS"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "talatona",
+  "city": "Talatona",
+  "state": "Luanda Province",
+  "state_iso": "AO-LUA"
+ },
+ {
+  "country_iso": "AO",
+  "city_slug": "uige",
+  "city": "Uíge",
+  "state": "Uíge Province",
+  "state_iso": "AO-UIG"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "abomey",
+  "city": "Abomey",
+  "state": "Zou Department",
+  "state_iso": "BJ-ZO"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "abomey-calavi",
+  "city": "Abomey-Calavi",
+  "state": "Atlantique Department",
+  "state_iso": "BJ-AQ"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "allada",
+  "city": "Allada",
+  "state": "Atlantique Department",
+  "state_iso": "BJ-AQ"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "cadjehoun",
+  "city": "Cadjèhoun",
+  "state": "Littoral Department",
+  "state_iso": "BJ-LI"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "cotonou",
+  "city": "Cotonou",
+  "state": "Littoral Department",
+  "state_iso": "BJ-LI"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "grand-popo",
+  "city": "Grand-Popo",
+  "state": "Mono Department",
+  "state_iso": "BJ-MO"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "kouhounou",
+  "city": "Kouhounou",
+  "state": "Littoral Department",
+  "state_iso": "BJ-LI"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "littoral",
+  "city": "Littoral",
+  "state": "Littoral Department",
+  "state_iso": "BJ-LI"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "ouidah",
+  "city": "Ouidah",
+  "state": "Atlantique Department",
+  "state_iso": "BJ-AQ"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "parakou",
+  "city": "Parakou",
+  "state": "Borgou Department",
+  "state_iso": "BJ-BO"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "porto-novo",
+  "city": "Porto-Novo",
+  "state": "Ouémé Department",
+  "state_iso": "BJ-OU"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "sakete",
+  "city": "Sakété",
+  "state": "Plateau Department",
+  "state_iso": "BJ-PL"
+ },
+ {
+  "country_iso": "BJ",
+  "city_slug": "st-michel",
+  "city": "St Michel",
+  "state": "Littoral Department",
+  "state_iso": "BJ-LI"
+ },
+ {
+  "country_iso": "BW",
+  "city_slug": "francistown",
+  "city": "Francistown",
+  "state": "Francistown",
+  "state_iso": "BW-FR"
+ },
+ {
+  "country_iso": "BW",
+  "city_slug": "gaborone",
+  "city": "Gaborone",
+  "state": "Gaborone",
+  "state_iso": "BW-GA"
+ },
+ {
+  "country_iso": "BW",
+  "city_slug": "lobatse",
+  "city": "Lobatse",
+  "state": "Lobatse",
+  "state_iso": "BW-LO"
+ },
+ {
+  "country_iso": "BW",
+  "city_slug": "maun",
+  "city": "Maun",
+  "state": "North-West District",
+  "state_iso": "BW-NW"
+ },
+ {
+  "country_iso": "BW",
+  "city_slug": "otse",
+  "city": "Otse",
+  "state": "South-East District",
+  "state_iso": "BW-SE"
+ },
+ {
+  "country_iso": "BW",
+  "city_slug": "palapye",
+  "city": "Palapye",
+  "state": "Central District",
+  "state_iso": "BW-CE"
+ },
+ {
+  "country_iso": "BW",
+  "city_slug": "tutume",
+  "city": "Tutume",
+  "state": "Central District",
+  "state_iso": "BW-CE"
+ },
+ {
+  "country_iso": "BF",
+  "city_slug": "1200-logements",
+  "city": "1200 Logements",
+  "state": "Kadiogo Region",
+  "state_iso": "BF-03"
+ },
+ {
+  "country_iso": "BF",
+  "city_slug": "banfora",
+  "city": "Banfora",
+  "state": "Tannounyan Region",
+  "state_iso": "BF-02"
+ },
+ {
+  "country_iso": "BF",
+  "city_slug": "bobo-dioulasso",
+  "city": "Bobo-Dioulasso",
+  "state": "Guiriko Region",
+  "state_iso": "BF-09"
+ },
+ {
+  "country_iso": "BF",
+  "city_slug": "koudougou",
+  "city": "Koudougou",
+  "state": "Nando Region",
+  "state_iso": "BF-06"
+ },
+ {
+  "country_iso": "BF",
+  "city_slug": "nouna",
+  "city": "Nouna",
+  "state": "Bankui Region",
+  "state_iso": "BF-01"
+ },
+ {
+  "country_iso": "BF",
+  "city_slug": "ouagadougou",
+  "city": "Ouagadougou",
+  "state": "Kadiogo Region",
+  "state_iso": "BF-03"
+ },
+ {
+  "country_iso": "BI",
+  "city_slug": "bujumbura",
+  "city": "Bujumbura",
+  "state": "Bujumbura Province",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "BI",
+  "city_slug": "ngozi",
+  "city": "Ngozi",
+  "state": "Butanyerera Province",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "CV",
+  "city_slug": "assomada",
+  "city": "Assomada",
+  "state": "Santa Catarina",
+  "state_iso": "CV-CA"
+ },
+ {
+  "country_iso": "CV",
+  "city_slug": "espargos",
+  "city": "Espargos",
+  "state": "Sal",
+  "state_iso": "CV-SL"
+ },
+ {
+  "country_iso": "CV",
+  "city_slug": "mindelo",
+  "city": "Mindelo",
+  "state": "São Vicente",
+  "state_iso": "CV-SV"
+ },
+ {
+  "country_iso": "CV",
+  "city_slug": "praia",
+  "city": "Praia",
+  "state": "Praia",
+  "state_iso": "CV-PR"
+ },
+ {
+  "country_iso": "CV",
+  "city_slug": "rabil",
+  "city": "Rabil",
+  "state": "Boa Vista",
+  "state_iso": "CV-BV"
+ },
+ {
+  "country_iso": "CV",
+  "city_slug": "ribeirao-chiqueiro",
+  "city": "Ribeirão Chiqueiro",
+  "state": "São Domingos",
+  "state_iso": "CV-SD"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "bafoussam",
+  "city": "Bafoussam",
+  "state": "West Region",
+  "state_iso": "CM-OU"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "bamenda",
+  "city": "Bamenda",
+  "state": "Northwest Region",
+  "state_iso": "CM-NW"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "bandjoun",
+  "city": "Bandjoun",
+  "state": "West Region",
+  "state_iso": "CM-OU"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "bangangte",
+  "city": "Bangangté",
+  "state": "West Region",
+  "state_iso": "CM-OU"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "bertoua",
+  "city": "Bertoua",
+  "state": "East Region",
+  "state_iso": "CM-ES"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "bota-land",
+  "city": "Bota Land",
+  "state": "Southwest Region",
+  "state_iso": "CM-SW"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "buea",
+  "city": "Buea",
+  "state": "Southwest Region",
+  "state_iso": "CM-SW"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "douala",
+  "city": "Douala",
+  "state": "Littoral Region",
+  "state_iso": "CM-LT"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "dschang",
+  "city": "Dschang",
+  "state": "West Region",
+  "state_iso": "CM-OU"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "ebolowa",
+  "city": "Ebolowa",
+  "state": "South Region",
+  "state_iso": "CM-SU"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "foumban",
+  "city": "Foumban",
+  "state": "West Region",
+  "state_iso": "CM-OU"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "garoua",
+  "city": "Garoua",
+  "state": "North Region",
+  "state_iso": "CM-NO"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "koumassi-douala-i",
+  "city": "Koumassi (Douala I)",
+  "state": "Littoral Region",
+  "state_iso": "CM-LT"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "logbessou",
+  "city": "Logbessou",
+  "state": "Littoral Region",
+  "state_iso": "CM-LT"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "maroua",
+  "city": "Maroua",
+  "state": "Far North Region",
+  "state_iso": "CM-EN"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "mbalmayo",
+  "city": "Mbalmayo",
+  "state": "Centre Region",
+  "state_iso": "CM-CE"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "mfoundi-yaounde",
+  "city": "Mfoundi - Yaounde",
+  "state": "Centre Region",
+  "state_iso": "CM-CE"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "mundemba",
+  "city": "Mundemba",
+  "state": "Southwest Region",
+  "state_iso": "CM-SW"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "ngaoundere",
+  "city": "Ngaoundéré",
+  "state": "Adamawa Region",
+  "state_iso": "CM-AD"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "ngoulemakong",
+  "city": "Ngoulemakong",
+  "state": "South Region",
+  "state_iso": "CM-SU"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "nkongsamba",
+  "city": "Nkongsamba",
+  "state": "Littoral Region",
+  "state_iso": "CM-LT"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "nlongkak",
+  "city": "Nlongkak",
+  "state": "Centre Region",
+  "state_iso": "CM-CE"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "soa",
+  "city": "Soa",
+  "state": "Centre Region",
+  "state_iso": "CM-CE"
+ },
+ {
+  "country_iso": "CM",
+  "city_slug": "yaounde",
+  "city": "Yaoundé",
+  "state": "Centre Region",
+  "state_iso": "CM-CE"
+ },
+ {
+  "country_iso": "CF",
+  "city_slug": "bangui",
+  "city": "Bangui",
+  "state": "Bangui",
+  "state_iso": "CF-BGF"
+ },
+ {
+  "country_iso": "TD",
+  "city_slug": "abeche",
+  "city": "Abéché",
+  "state": "Ouaddaï Region",
+  "state_iso": "TD-OD"
+ },
+ {
+  "country_iso": "TD",
+  "city_slug": "ati",
+  "city": "Ati",
+  "state": "Batha Region",
+  "state_iso": "TD-BA"
+ },
+ {
+  "country_iso": "TD",
+  "city_slug": "doba",
+  "city": "Doba",
+  "state": "Logone Oriental Region",
+  "state_iso": "TD-LR"
+ },
+ {
+  "country_iso": "TD",
+  "city_slug": "iriba",
+  "city": "Iriba",
+  "state": "Wadi Fira Region",
+  "state_iso": "TD-WF"
+ },
+ {
+  "country_iso": "TD",
+  "city_slug": "moundou",
+  "city": "Moundou",
+  "state": "Logone Occidental Region",
+  "state_iso": "TD-LO"
+ },
+ {
+  "country_iso": "TD",
+  "city_slug": "ndjamena",
+  "city": "N'Djamena",
+  "state": "N'Djamena",
+  "state_iso": "TD-ND"
+ },
+ {
+  "country_iso": "TD",
+  "city_slug": "sarh",
+  "city": "Sarh",
+  "state": "Moyen-Chari Region",
+  "state_iso": "TD-MC"
+ },
+ {
+  "country_iso": "KM",
+  "city_slug": "anjouan",
+  "city": "Anjouan",
+  "state": "Anjouan",
+  "state_iso": "KM-A"
+ },
+ {
+  "country_iso": "KM",
+  "city_slug": "moroni",
+  "city": "Moroni",
+  "state": "Grande Comore",
+  "state_iso": "KM-G"
+ },
+ {
+  "country_iso": "CG",
+  "city_slug": "brazzaville",
+  "city": "Brazzaville",
+  "state": "Brazzaville",
+  "state_iso": "CG-BZV"
+ },
+ {
+  "country_iso": "CG",
+  "city_slug": "nkayi",
+  "city": "Nkayi",
+  "state": "Bouenza Department",
+  "state_iso": "CG-11"
+ },
+ {
+  "country_iso": "CG",
+  "city_slug": "pointe-noire",
+  "city": "Pointe-Noire",
+  "state": "Pointe-Noire",
+  "state_iso": "CG-16"
+ },
+ {
+  "country_iso": "CG",
+  "city_slug": "poto-poto",
+  "city": "Poto-Poto",
+  "state": "Brazzaville",
+  "state_iso": "CG-BZV"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "abidjan",
+  "city": "Abidjan",
+  "state": "Abidjan Autonomous District",
+  "state_iso": "CI-AB"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "anoumabo",
+  "city": "Anoumabo",
+  "state": "Abidjan Autonomous District",
+  "state_iso": "CI-AB"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "bingerville",
+  "city": "Bingerville",
+  "state": "Abidjan Autonomous District",
+  "state_iso": "CI-AB"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "bouake",
+  "city": "Bouaké",
+  "state": "Vallée du Bandama District",
+  "state_iso": "CI-VB"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "cocody",
+  "city": "Cocody",
+  "state": "Abidjan Autonomous District",
+  "state_iso": "CI-AB"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "daloa",
+  "city": "Daloa",
+  "state": "Sassandra-Marahoué District",
+  "state_iso": "CI-SM"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "grand-bassam",
+  "city": "Grand-Bassam",
+  "state": "Comoé District",
+  "state_iso": "CI-CM"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "korhogo",
+  "city": "Korhogo",
+  "state": "Savanes District",
+  "state_iso": "CI-SV"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "port-bouet",
+  "city": "Port-Bouët",
+  "state": "Abidjan Autonomous District",
+  "state_iso": "CI-AB"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "san-pedro",
+  "city": "San-Pédro",
+  "state": "Bas-Sassandra District",
+  "state_iso": "CI-BS"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "tonkpi",
+  "city": "Tonkpi",
+  "state": "Montagnes District",
+  "state_iso": "CI-MG"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "treichville",
+  "city": "Treichville",
+  "state": "Abidjan Autonomous District",
+  "state_iso": "CI-AB"
+ },
+ {
+  "country_iso": "CI",
+  "city_slug": "yamoussoukro",
+  "city": "Yamoussoukro",
+  "state": "Yamoussoukro Autonomous District",
+  "state_iso": "CI-YM"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "bandundu",
+  "city": "Bandundu",
+  "state": "Kwilu",
+  "state_iso": "CD-KL"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "baraka",
+  "city": "Baraka",
+  "state": "South Kivu",
+  "state_iso": "CD-SK"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "boma",
+  "city": "Boma",
+  "state": "Kongo Central",
+  "state_iso": "CD-BC"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "bukavu",
+  "city": "Bukavu",
+  "state": "South Kivu",
+  "state_iso": "CD-SK"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "bunia",
+  "city": "Bunia",
+  "state": "Ituri",
+  "state_iso": "CD-IT"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "butembo",
+  "city": "Butembo",
+  "state": "North Kivu",
+  "state_iso": "CD-NK"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "gbadolite",
+  "city": "Gbadolite",
+  "state": "North Ubangi",
+  "state_iso": "CD-NU"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "goma",
+  "city": "Goma",
+  "state": "North Kivu",
+  "state_iso": "CD-NK"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "gombe",
+  "city": "Gombe",
+  "state": "Kinshasa",
+  "state_iso": "CD-KN"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "isiro",
+  "city": "Isiro",
+  "state": "Haut-Uele",
+  "state_iso": "CD-HU"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "kalemie",
+  "city": "Kalemie",
+  "state": "Tanganyika",
+  "state_iso": "CD-TA"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "kamina",
+  "city": "Kamina",
+  "state": "Haut-Lomami",
+  "state_iso": "CD-HL"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "kananga",
+  "city": "Kananga",
+  "state": "Kasaï-Central",
+  "state_iso": "CD-KC"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "kikwit",
+  "city": "Kikwit",
+  "state": "Kwilu",
+  "state_iso": "CD-KL"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "kindu",
+  "city": "Kindu",
+  "state": "Maniema",
+  "state_iso": "CD-MA"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "kinshasa",
+  "city": "Kinshasa",
+  "state": "Kinshasa",
+  "state_iso": "CD-KN"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "kisangani",
+  "city": "Kisangani",
+  "state": "Tshopo",
+  "state_iso": "CD-TO"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "kolwezi",
+  "city": "Kolwezi",
+  "state": "Lualaba",
+  "state_iso": "CD-LU"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "likasi",
+  "city": "Likasi",
+  "state": "Haut-Katanga",
+  "state_iso": "CD-HK"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "limete",
+  "city": "Limete",
+  "state": "Kinshasa",
+  "state_iso": "CD-KN"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "lisala",
+  "city": "Lisala",
+  "state": "Mongala",
+  "state_iso": "CD-MO"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "lubumbashi",
+  "city": "Lubumbashi",
+  "state": "Haut-Katanga",
+  "state_iso": "CD-HK"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "luozi",
+  "city": "Luozi",
+  "state": "Kongo Central",
+  "state_iso": "CD-BC"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "mbandaka",
+  "city": "Mbandaka",
+  "state": "Équateur",
+  "state_iso": "CD-EQ"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "mbanza-ngungu",
+  "city": "Mbanza-Ngungu",
+  "state": "Kongo Central",
+  "state_iso": "CD-BC"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "mbuji-mayi",
+  "city": "Mbuji-Mayi",
+  "state": "Kasaï-Oriental",
+  "state_iso": "CD-KE"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "minembwe",
+  "city": "Minembwe",
+  "state": "South Kivu",
+  "state_iso": "CD-SK"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "ngaliema",
+  "city": "Ngaliema",
+  "state": "Kinshasa",
+  "state_iso": "CD-KN"
+ },
+ {
+  "country_iso": "CD",
+  "city_slug": "tshopo",
+  "city": "Tshopo",
+  "state": "Tshopo",
+  "state_iso": "CD-TO"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "10th-of-ramadan-city",
+  "city": "10th of Ramadan City",
+  "state": "Sharqia Governorate",
+  "state_iso": "EG-SHR"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "15th-of-may-city",
+  "city": "15th of May City",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "6th-of-october-city",
+  "city": "6th of October City",
+  "state": "Giza Governorate",
+  "state_iso": "EG-GZ"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "abbassia",
+  "city": "Abbassia",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "abu-qir",
+  "city": "Abu Qir",
+  "state": "Alexandria Governorate",
+  "state_iso": "EG-ALX"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "abu-zaabal",
+  "city": "Abu Zaabal",
+  "state": "Qalyubia Governorate",
+  "state_iso": "EG-KB"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "al-mokattam",
+  "city": "Al Mokattam",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "al-darb-al-ahmar",
+  "city": "Al-Darb al-Ahmar",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "alexandria",
+  "city": "Alexandria",
+  "state": "Alexandria Governorate",
+  "state_iso": "EG-ALX"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "aswan",
+  "city": "Aswan",
+  "state": "Aswan Governorate",
+  "state_iso": "EG-ASN"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "asyut",
+  "city": "Asyut",
+  "state": "Asyut Governorate",
+  "state_iso": "EG-AST"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "bab-elsheeriyya",
+  "city": "Bab Elsheeriyya",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "badr-city",
+  "city": "Badr City",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "behbeit-el-hagara",
+  "city": "Behbeit el-Hagara",
+  "state": "Kafr el-Sheikh Governorate",
+  "state_iso": "EG-KFS"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "benha",
+  "city": "Benha",
+  "state": "Qalyubia Governorate",
+  "state_iso": "EG-KB"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "beni-suef",
+  "city": "Beni Suef",
+  "state": "Beni Suef Governorate",
+  "state_iso": "EG-BNS"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "city-of-peace-egypt",
+  "city": "City of Peace Egypt",
+  "state": "Port Said Governorate",
+  "state_iso": "EG-PTS"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "damanhur",
+  "city": "Damanhur",
+  "state": "Beheira Governorate",
+  "state_iso": "EG-BH"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "damietta",
+  "city": "Damietta",
+  "state": "Damietta Governorate",
+  "state_iso": "EG-DT"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "dokki",
+  "city": "Dokki",
+  "state": "Giza Governorate",
+  "state_iso": "EG-GZ"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "edfu",
+  "city": "Edfu",
+  "state": "Aswan Governorate",
+  "state_iso": "EG-ASN"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "el-hussein",
+  "city": "El Hussein",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "el-insha-and-el-mounira",
+  "city": "El Insha and El Mounira",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "el-mahalla-el-kubra",
+  "city": "El Mahalla El Kubra",
+  "state": "Gharbia Governorate",
+  "state_iso": "EG-GH"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "el-manial",
+  "city": "El Manial",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "el-kharga-town",
+  "city": "El-Kharga Town",
+  "state": "New Valley Governorate",
+  "state_iso": "EG-WAD"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "el-tagamu-el-khames",
+  "city": "El-Tagamu El Khames",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "elsayyida-zinab",
+  "city": "Elsayyida Zinab",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "giza",
+  "city": "Giza",
+  "state": "Giza Governorate",
+  "state_iso": "EG-GZ"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "government-district-egypt",
+  "city": "Government District, Egypt",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "hadara",
+  "city": "Hadara",
+  "state": "Alexandria Governorate",
+  "state_iso": "EG-ALX"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "heliopolis",
+  "city": "Heliopolis",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "helwan",
+  "city": "Helwan",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "hurghada",
+  "city": "Hurghada",
+  "state": "Red Sea Governorate",
+  "state_iso": "EG-BA"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "ismailia",
+  "city": "Ismailia",
+  "state": "Ismailia Governorate",
+  "state_iso": "EG-IS"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "kafr-el-sheikh",
+  "city": "Kafr el-Sheikh",
+  "state": "Kafr el-Sheikh Governorate",
+  "state_iso": "EG-KFS"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "luxor",
+  "city": "Luxor",
+  "state": "Luxor Governorate",
+  "state_iso": "EG-LX"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "maadi",
+  "city": "Maadi",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "makadi-bay",
+  "city": "Makadi Bay",
+  "state": "Red Sea Governorate",
+  "state_iso": "EG-BA"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "mansoura",
+  "city": "Mansoura",
+  "state": "Dakahlia Governorate",
+  "state_iso": "EG-DK"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "massarah",
+  "city": "Massarah",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "minya",
+  "city": "Minya",
+  "state": "Minya Governorate",
+  "state_iso": "EG-MN"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "mohandesin",
+  "city": "Mohandesin",
+  "state": "Giza Governorate",
+  "state_iso": "EG-GZ"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "nag-hammadi",
+  "city": "Nag Hammadi",
+  "state": "Qena Governorate",
+  "state_iso": "EG-KN"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "nasr-city",
+  "city": "Nasr City",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-6th-of-october-city",
+  "city": "New 6th of October City",
+  "state": "Giza Governorate",
+  "state_iso": "EG-GZ"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-alamein",
+  "city": "New Alamein",
+  "state": "Matruh Governorate",
+  "state_iso": "EG-MT"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-aswan-city",
+  "city": "New Aswan City",
+  "state": "Aswan Governorate",
+  "state_iso": "EG-ASN"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-asyut",
+  "city": "New Asyut",
+  "state": "Asyut Governorate",
+  "state_iso": "EG-AST"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-beni-suef-city",
+  "city": "New Beni Suef City",
+  "state": "Beni Suef Governorate",
+  "state_iso": "EG-BNS"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-borg-el-arab",
+  "city": "New Borg El Arab",
+  "state": "Alexandria Governorate",
+  "state_iso": "EG-ALX"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-cairo",
+  "city": "New Cairo",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-damietta",
+  "city": "New Damietta",
+  "state": "Damietta Governorate",
+  "state_iso": "EG-DT"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-mansoura",
+  "city": "New Mansoura",
+  "state": "Dakahlia Governorate",
+  "state_iso": "EG-DK"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-minya",
+  "city": "New Minya",
+  "state": "Minya Governorate",
+  "state_iso": "EG-MN"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-sohag-city",
+  "city": "New Sohag City",
+  "state": "Sohag Governorate",
+  "state_iso": "EG-SHG"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "new-thebes",
+  "city": "New Thebes",
+  "state": "Luxor Governorate",
+  "state_iso": "EG-LX"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "obour-city",
+  "city": "Obour City",
+  "state": "Qalyubia Governorate",
+  "state_iso": "EG-KB"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "port-said",
+  "city": "Port Said",
+  "state": "Port Said Governorate",
+  "state_iso": "EG-PTS"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "port-tawfiq",
+  "city": "Port Tawfiq",
+  "state": "Suez Governorate",
+  "state_iso": "EG-SUZ"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "qena",
+  "city": "Qena",
+  "state": "Qena Governorate",
+  "state_iso": "EG-KN"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "qism-helwan",
+  "city": "Qism Helwan",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "quweisna",
+  "city": "Quweisna",
+  "state": "Monufia Governorate",
+  "state_iso": "EG-MNF"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "sadat-city",
+  "city": "Sadat City",
+  "state": "Monufia Governorate",
+  "state_iso": "EG-MNF"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "safaga",
+  "city": "Safaga",
+  "state": "Red Sea Governorate",
+  "state_iso": "EG-BA"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "sharm-el-sheikh",
+  "city": "Sharm el-Sheikh",
+  "state": "South Sinai Governorate",
+  "state_iso": "EG-JS"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "shata",
+  "city": "Shata",
+  "state": "Damietta Governorate",
+  "state_iso": "EG-DT"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "shatby",
+  "city": "Shatby",
+  "state": "Alexandria Governorate",
+  "state_iso": "EG-ALX"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "sheikh-zayed-city",
+  "city": "Sheikh Zayed City",
+  "state": "Giza Governorate",
+  "state_iso": "EG-GZ"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "shibin-al-kawm",
+  "city": "Shibin Al Kawm",
+  "state": "Monufia Governorate",
+  "state_iso": "EG-MNF"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "shobra",
+  "city": "Shobra",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "shorouk-city",
+  "city": "Shorouk city",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "smart-village-egypt",
+  "city": "Smart Village Egypt",
+  "state": "Giza Governorate",
+  "state_iso": "EG-GZ"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "suez",
+  "city": "Suez",
+  "state": "Suez Governorate",
+  "state_iso": "EG-SUZ"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "taba",
+  "city": "Taba",
+  "state": "South Sinai Governorate",
+  "state_iso": "EG-JS"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "tanta",
+  "city": "Tanta",
+  "state": "Gharbia Governorate",
+  "state_iso": "EG-GH"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "the-new-capital",
+  "city": "The New Capital",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "zagazig",
+  "city": "Zagazig",
+  "state": "Sharqia Governorate",
+  "state_iso": "EG-SHR"
+ },
+ {
+  "country_iso": "EG",
+  "city_slug": "zamalek",
+  "city": "Zamalek",
+  "state": "Cairo Governorate",
+  "state_iso": "EG-C"
+ },
+ {
+  "country_iso": "GQ",
+  "city_slug": "bata",
+  "city": "Bata",
+  "state": "Litoral Province",
+  "state_iso": "GQ-LI"
+ },
+ {
+  "country_iso": "GQ",
+  "city_slug": "djibloho",
+  "city": "Djibloho",
+  "state": "Djibloho Province",
+  "state_iso": "GQ-DJ"
+ },
+ {
+  "country_iso": "GQ",
+  "city_slug": "malabo",
+  "city": "Malabo",
+  "state": "Bioko Norte Province",
+  "state_iso": "GQ-BN"
+ },
+ {
+  "country_iso": "GQ",
+  "city_slug": "san-antonio-de-pale",
+  "city": "San Antonio de Palé",
+  "state": "Annobón Province",
+  "state_iso": "GQ-AN"
+ },
+ {
+  "country_iso": "ER",
+  "city_slug": "asmara",
+  "city": "Asmara",
+  "state": "Maekel Region",
+  "state_iso": "ER-MA"
+ },
+ {
+  "country_iso": "ER",
+  "city_slug": "keren",
+  "city": "Keren",
+  "state": "Anseba Region",
+  "state_iso": "ER-AN"
+ },
+ {
+  "country_iso": "ER",
+  "city_slug": "massawa",
+  "city": "Massawa",
+  "state": "Northern Red Sea Region",
+  "state_iso": "ER-SK"
+ },
+ {
+  "country_iso": "SZ",
+  "city_slug": "kwaluseni",
+  "city": "Kwaluseni",
+  "state": "Manzini Region",
+  "state_iso": "SZ-MA"
+ },
+ {
+  "country_iso": "SZ",
+  "city_slug": "manzini",
+  "city": "Manzini",
+  "state": "Manzini Region",
+  "state_iso": "SZ-MA"
+ },
+ {
+  "country_iso": "SZ",
+  "city_slug": "mbabane",
+  "city": "Mbabane",
+  "state": "Hhohho Region",
+  "state_iso": "SZ-HH"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "adama",
+  "city": "Adama",
+  "state": "Oromia Region",
+  "state_iso": "ET-OR"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "addis-ababa",
+  "city": "Addis Ababa",
+  "state": "Addis Ababa",
+  "state_iso": "ET-AA"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "adigrat",
+  "city": "Adigrat",
+  "state": "Tigray Region",
+  "state_iso": "ET-TI"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "akobo",
+  "city": "Akobo",
+  "state": "Gambela Region",
+  "state_iso": "ET-GA"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "arba-minch",
+  "city": "Arba Minch",
+  "state": "South Ethiopia Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "assela",
+  "city": "Assela",
+  "state": "Oromia Region",
+  "state_iso": "ET-OR"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "axum",
+  "city": "Axum",
+  "state": "Tigray Region",
+  "state_iso": "ET-TI"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "bahir-dar",
+  "city": "Bahir Dar",
+  "state": "Amhara Region",
+  "state_iso": "ET-AM"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "bule-hora",
+  "city": "Bule Hora",
+  "state": "Oromia Region",
+  "state_iso": "ET-OR"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "debre-berhan",
+  "city": "Debre Berhan",
+  "state": "Amhara Region",
+  "state_iso": "ET-AM"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "debre-marqos",
+  "city": "Debre Marqos",
+  "state": "Amhara Region",
+  "state_iso": "ET-AM"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "debre-tabor",
+  "city": "Debre Tabor",
+  "state": "Amhara Region",
+  "state_iso": "ET-AM"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "dessie",
+  "city": "Dessie",
+  "state": "Amhara Region",
+  "state_iso": "ET-AM"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "dila",
+  "city": "Dila",
+  "state": "South Ethiopia Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "dire-dawa",
+  "city": "Dire Dawa",
+  "state": "Dire Dawa",
+  "state_iso": "ET-DD"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "gondar",
+  "city": "Gondar",
+  "state": "Amhara Region",
+  "state_iso": "ET-AM"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "hawaasa",
+  "city": "Hawaasa",
+  "state": "Sidama Region",
+  "state_iso": "ET-SI"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "jijiga",
+  "city": "Jijiga",
+  "state": "Somali Region",
+  "state_iso": "ET-SO"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "jimma",
+  "city": "Jimma",
+  "state": "Oromia Region",
+  "state_iso": "ET-OR"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "mekele",
+  "city": "Mekele",
+  "state": "Tigray Region",
+  "state_iso": "ET-TI"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "metu",
+  "city": "Metu",
+  "state": "Oromia Region",
+  "state_iso": "ET-OR"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "mizan-aman",
+  "city": "Mizan Aman",
+  "state": "South West Ethiopia Peoples' Region",
+  "state_iso": "ET-SW"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "nekemte",
+  "city": "Nekemte",
+  "state": "Oromia Region",
+  "state_iso": "ET-OR"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "robe",
+  "city": "Robe",
+  "state": "Oromia Region",
+  "state_iso": "ET-OR"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "semera",
+  "city": "Semera",
+  "state": "Afar Region",
+  "state_iso": "ET-AF"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "sendafa",
+  "city": "Sendafa",
+  "state": "Oromia Region",
+  "state_iso": "ET-OR"
+ },
+ {
+  "country_iso": "ET",
+  "city_slug": "wolaita-sodo",
+  "city": "Wolaita Sodo",
+  "state": "South Ethiopia Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "GA",
+  "city_slug": "akanda",
+  "city": "Akanda",
+  "state": "Estuaire Province",
+  "state_iso": "GA-1"
+ },
+ {
+  "country_iso": "GA",
+  "city_slug": "franceville",
+  "city": "Franceville",
+  "state": "Haut-Ogooué Province",
+  "state_iso": "GA-2"
+ },
+ {
+  "country_iso": "GA",
+  "city_slug": "lambarene",
+  "city": "Lambaréné",
+  "state": "Moyen-Ogooué Province",
+  "state_iso": "GA-3"
+ },
+ {
+  "country_iso": "GA",
+  "city_slug": "libreville",
+  "city": "Libreville",
+  "state": "Estuaire Province",
+  "state_iso": "GA-1"
+ },
+ {
+  "country_iso": "GA",
+  "city_slug": "moanda",
+  "city": "Moanda",
+  "state": "Haut-Ogooué Province",
+  "state_iso": "GA-2"
+ },
+ {
+  "country_iso": "GA",
+  "city_slug": "owendo",
+  "city": "Owendo",
+  "state": "Estuaire Province",
+  "state_iso": "GA-1"
+ },
+ {
+  "country_iso": "GA",
+  "city_slug": "port-gentil",
+  "city": "Port-Gentil",
+  "state": "Ogooué-Maritime Province",
+  "state_iso": "GA-8"
+ },
+ {
+  "country_iso": "GM",
+  "city_slug": "banjul",
+  "city": "Banjul",
+  "state": "Banjul",
+  "state_iso": "GM-B"
+ },
+ {
+  "country_iso": "GM",
+  "city_slug": "kanifing",
+  "city": "Kanifing",
+  "state": "Kanifing Municipality",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "GM",
+  "city_slug": "serekunda",
+  "city": "Serekunda",
+  "state": "Kanifing Municipality",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "accra",
+  "city": "Accra",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "achimota",
+  "city": "Achimota",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "akatsi",
+  "city": "Akatsi",
+  "state": "Volta Region",
+  "state_iso": "GH-TV"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "berekum",
+  "city": "Berekum",
+  "state": "Bono Region",
+  "state_iso": "GH-BO"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "berekuso",
+  "city": "Berekuso",
+  "state": "Eastern Region",
+  "state_iso": "GH-EP"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "bolgatanga",
+  "city": "Bolgatanga",
+  "state": "Upper East Region",
+  "state_iso": "GH-UE"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "cantonments",
+  "city": "Cantonments",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "cape-coast",
+  "city": "Cape Coast",
+  "state": "Central Region",
+  "state_iso": "GH-CP"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "east-legon",
+  "city": "East Legon",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "garu",
+  "city": "Garu",
+  "state": "Upper East Region",
+  "state_iso": "GH-UE"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "ho",
+  "city": "Ho",
+  "state": "Volta Region",
+  "state_iso": "GH-TV"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "kasoa",
+  "city": "Kasoa",
+  "state": "Central Region",
+  "state_iso": "GH-CP"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "keta",
+  "city": "Keta",
+  "state": "Volta Region",
+  "state_iso": "GH-TV"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "kibi",
+  "city": "Kibi",
+  "state": "Eastern Region",
+  "state_iso": "GH-EP"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "koforidua",
+  "city": "Koforidua",
+  "state": "Eastern Region",
+  "state_iso": "GH-EP"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "kumasi",
+  "city": "Kumasi",
+  "state": "Ashanti Region",
+  "state_iso": "GH-AH"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "legon",
+  "city": "Legon",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "legon-campus",
+  "city": "Legon Campus",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "makola-market",
+  "city": "Makola Market",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "ministries",
+  "city": "Ministries",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "north-ridge",
+  "city": "North Ridge",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "osu",
+  "city": "Osu",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "pusiga-constituency",
+  "city": "Pusiga Constituency",
+  "state": "Upper East Region",
+  "state_iso": "GH-UE"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "sekondi-takoradi",
+  "city": "Sekondi-Takoradi",
+  "state": "Western Region",
+  "state_iso": "GH-WP"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "sokode",
+  "city": "Sokode",
+  "state": "Volta Region",
+  "state_iso": "GH-TV"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "sowutuom",
+  "city": "Sowutuom",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "spintex-road",
+  "city": "Spintex Road",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "sunyani",
+  "city": "Sunyani",
+  "state": "Bono Region",
+  "state_iso": "GH-BO"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "tafo",
+  "city": "Tafo",
+  "state": "Ashanti Region",
+  "state_iso": "GH-AH"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "takoradi",
+  "city": "Takoradi",
+  "state": "Western Region",
+  "state_iso": "GH-WP"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "tamale",
+  "city": "Tamale",
+  "state": "Northern Region",
+  "state_iso": "GH-NP"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "tema",
+  "city": "Tema",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "teshie",
+  "city": "Teshie",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "wa",
+  "city": "Wa",
+  "state": "Upper West Region",
+  "state_iso": "GH-UW"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "weija",
+  "city": "Weija",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "west-ridge",
+  "city": "West Ridge",
+  "state": "Greater Accra Region",
+  "state_iso": "GH-AA"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "winneba",
+  "city": "Winneba",
+  "state": "Central Region",
+  "state_iso": "GH-CP"
+ },
+ {
+  "country_iso": "GH",
+  "city_slug": "yendi",
+  "city": "Yendi",
+  "state": "Northern Region",
+  "state_iso": "GH-NP"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "boke",
+  "city": "Boké",
+  "state": "Boké Region",
+  "state_iso": "GN-B"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "bossou",
+  "city": "Bossou",
+  "state": "Nzérékoré Region",
+  "state_iso": "GN-N"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "conakry",
+  "city": "Conakry",
+  "state": "Conakry",
+  "state_iso": "GN-C"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "coyah",
+  "city": "Coyah",
+  "state": "Kindia Region",
+  "state_iso": "GN-D"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "dalaba",
+  "city": "Dalaba",
+  "state": "Mamou Region",
+  "state_iso": "GN-M"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "dixinn",
+  "city": "Dixinn",
+  "state": "Conakry",
+  "state_iso": "GN-C"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "faranah",
+  "city": "Faranah",
+  "state": "Faranah Region",
+  "state_iso": "GN-F"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "kaloum",
+  "city": "Kaloum",
+  "state": "Conakry",
+  "state_iso": "GN-C"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "kamsar",
+  "city": "Kamsar",
+  "state": "Boké Region",
+  "state_iso": "GN-B"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "kankan",
+  "city": "Kankan",
+  "state": "Kankan Region",
+  "state_iso": "GN-K"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "kindia",
+  "city": "Kindia",
+  "state": "Kindia Region",
+  "state_iso": "GN-D"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "kissosso",
+  "city": "Kissosso",
+  "state": "Conakry",
+  "state_iso": "GN-C"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "labe",
+  "city": "Labé",
+  "state": "Labé Region",
+  "state_iso": "GN-L"
+ },
+ {
+  "country_iso": "GN",
+  "city_slug": "ratoma",
+  "city": "Ratoma",
+  "state": "Conakry",
+  "state_iso": "GN-C"
+ },
+ {
+  "country_iso": "GW",
+  "city_slug": "bissau",
+  "city": "Bissau",
+  "state": "Bissau Autonomous Sector",
+  "state_iso": "GW-BS"
+ },
+ {
+  "country_iso": "GW",
+  "city_slug": "bolama",
+  "city": "Bolama",
+  "state": "Bolama Region",
+  "state_iso": "GW-BL"
+ },
+ {
+  "country_iso": "GW",
+  "city_slug": "central-post-bissau",
+  "city": "Central post Bissau",
+  "state": "Bissau Autonomous Sector",
+  "state_iso": "GW-BS"
+ },
+ {
+  "country_iso": "GW",
+  "city_slug": "prabis",
+  "city": "Prabis",
+  "state": "Biombo Region",
+  "state_iso": "GW-BM"
+ },
+ {
+  "country_iso": "GW",
+  "city_slug": "safim",
+  "city": "Safim",
+  "state": "Biombo Region",
+  "state_iso": "GW-BM"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "athi-river",
+  "city": "Athi River",
+  "state": "Machakos County",
+  "state_iso": "KE-22"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "bondo",
+  "city": "Bondo",
+  "state": "Siaya County",
+  "state_iso": "KE-38"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "bungoma",
+  "city": "Bungoma",
+  "state": "Bungoma County",
+  "state_iso": "KE-03"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "chuka",
+  "city": "Chuka",
+  "state": "Tharaka-Nithi County",
+  "state_iso": "KE-41"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "eldoret",
+  "city": "Eldoret",
+  "state": "Uasin Gishu County",
+  "state_iso": "KE-44"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "embakasi",
+  "city": "Embakasi",
+  "state": "Nairobi County",
+  "state_iso": "KE-30"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "embu",
+  "city": "Embu",
+  "state": "Embu County",
+  "state_iso": "KE-06"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "garissa",
+  "city": "Garissa",
+  "state": "Garissa County",
+  "state_iso": "KE-07"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "im-bank-tower",
+  "city": "I&amp;M Bank Tower",
+  "state": "Nairobi County",
+  "state_iso": "KE-30"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "kakamega",
+  "city": "Kakamega",
+  "state": "Kakamega County",
+  "state_iso": "KE-11"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "kericho",
+  "city": "Kericho",
+  "state": "Kericho County",
+  "state_iso": "KE-12"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "kerugoya",
+  "city": "Kerugoya",
+  "state": "Kirinyaga County",
+  "state_iso": "KE-15"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "kilifi",
+  "city": "Kilifi",
+  "state": "Kilifi County",
+  "state_iso": "KE-14"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "kimwarer",
+  "city": "Kimwarer",
+  "state": "Elgeyo-Marakwet County",
+  "state_iso": "KE-05"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "kisii",
+  "city": "Kisii",
+  "state": "Kisii County",
+  "state_iso": "KE-16"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "kisumu",
+  "city": "Kisumu",
+  "state": "Kisumu County",
+  "state_iso": "KE-17"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "kitui",
+  "city": "Kitui",
+  "state": "Kitui County",
+  "state_iso": "KE-18"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "konza",
+  "city": "Konza",
+  "state": "Machakos County",
+  "state_iso": "KE-22"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "machakos",
+  "city": "Machakos",
+  "state": "Machakos County",
+  "state_iso": "KE-22"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "meru",
+  "city": "Meru",
+  "state": "Meru County",
+  "state_iso": "KE-26"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "mombasa",
+  "city": "Mombasa",
+  "state": "Mombasa County",
+  "state_iso": "KE-28"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "mtito-andei",
+  "city": "Mtito Andei",
+  "state": "Makueni County",
+  "state_iso": "KE-23"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "nairobi",
+  "city": "Nairobi",
+  "state": "Nairobi County",
+  "state_iso": "KE-30"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "nakuru",
+  "city": "Nakuru",
+  "state": "Nakuru County",
+  "state_iso": "KE-31"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "narok",
+  "city": "Narok",
+  "state": "Narok County",
+  "state_iso": "KE-33"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "nyeri",
+  "city": "Nyeri",
+  "state": "Nyeri County",
+  "state_iso": "KE-36"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "rahimtulla-tower",
+  "city": "Rahimtulla Tower",
+  "state": "Nairobi County",
+  "state_iso": "KE-30"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "ruiru",
+  "city": "Ruiru",
+  "state": "Kiambu County",
+  "state_iso": "KE-13"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "thika",
+  "city": "Thika",
+  "state": "Kiambu County",
+  "state_iso": "KE-13"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "upper-hill",
+  "city": "Upper Hill",
+  "state": "Nairobi County",
+  "state_iso": "KE-30"
+ },
+ {
+  "country_iso": "KE",
+  "city_slug": "wamba",
+  "city": "Wamba",
+  "state": "Samburu County",
+  "state_iso": "KE-37"
+ },
+ {
+  "country_iso": "LS",
+  "city_slug": "maseru",
+  "city": "Maseru",
+  "state": "Maseru District",
+  "state_iso": "LS-A"
+ },
+ {
+  "country_iso": "LS",
+  "city_slug": "roma",
+  "city": "Roma",
+  "state": "Maseru District",
+  "state_iso": "LS-A"
+ },
+ {
+  "country_iso": "LR",
+  "city_slug": "ganta",
+  "city": "Ganta",
+  "state": "Nimba County",
+  "state_iso": "LR-NI"
+ },
+ {
+  "country_iso": "LR",
+  "city_slug": "harper",
+  "city": "Harper",
+  "state": "Maryland County",
+  "state_iso": "LR-MY"
+ },
+ {
+  "country_iso": "LR",
+  "city_slug": "kakata",
+  "city": "Kakata",
+  "state": "Margibi County",
+  "state_iso": "LR-MG"
+ },
+ {
+  "country_iso": "LR",
+  "city_slug": "monrovia",
+  "city": "Monrovia",
+  "state": "Montserrado County",
+  "state_iso": "LR-MO"
+ },
+ {
+  "country_iso": "LR",
+  "city_slug": "pennsylvania",
+  "city": "Pennsylvania",
+  "state": "Montserrado County",
+  "state_iso": "LR-MO"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "al-khums",
+  "city": "Al Khums",
+  "state": "Murqub District",
+  "state_iso": "LY-MB"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "al-dahra",
+  "city": "Al-Dahra",
+  "state": "Tripoli District",
+  "state_iso": "LY-TB"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "bani-walid",
+  "city": "Bani Walid",
+  "state": "Misrata District",
+  "state_iso": "LY-MI"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "benghazi",
+  "city": "Benghazi",
+  "state": "Benghazi District",
+  "state_iso": "LY-BA"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "brega",
+  "city": "Brega",
+  "state": "Al Wahat District",
+  "state_iso": "LY-WA"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "darnah",
+  "city": "Darnah",
+  "state": "Derna District",
+  "state_iso": "LY-DR"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "misrata",
+  "city": "Misrata",
+  "state": "Misrata District",
+  "state_iso": "LY-MI"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "murqub",
+  "city": "Murqub",
+  "state": "Murqub District",
+  "state_iso": "LY-MB"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "nalut",
+  "city": "Nalut",
+  "state": "Nalut District",
+  "state_iso": "LY-NL"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "sabha",
+  "city": "Sabha",
+  "state": "Sabha District",
+  "state_iso": "LY-SB"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "sabratha",
+  "city": "Sabratha",
+  "state": "Zawiya District",
+  "state_iso": "LY-ZA"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "sirte",
+  "city": "Sirte",
+  "state": "Sirte District",
+  "state_iso": "LY-SR"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "tobruk",
+  "city": "Tobruk",
+  "state": "Butnan District",
+  "state_iso": "LY-BU"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "tripoli-castle",
+  "city": "Tripoli Castle",
+  "state": "Tripoli District",
+  "state_iso": "LY-TB"
+ },
+ {
+  "country_iso": "LY",
+  "city_slug": "zawiya",
+  "city": "Zawiya",
+  "state": "Zawiya District",
+  "state_iso": "LY-ZA"
+ },
+ {
+  "country_iso": "MG",
+  "city_slug": "andavamamba",
+  "city": "Andavamamba",
+  "state": "Analamanga Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "MG",
+  "city_slug": "anosy",
+  "city": "Anôsy",
+  "state": "Anosy Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "MG",
+  "city_slug": "antananarivo",
+  "city": "Antananarivo",
+  "state": "Analamanga Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "MG",
+  "city_slug": "antsiranana",
+  "city": "Antsiranana",
+  "state": "Diana Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "MG",
+  "city_slug": "antsiranana-i",
+  "city": "Antsiranana I",
+  "state": "Diana Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "MG",
+  "city_slug": "atsimo-andrefana",
+  "city": "Atsimo-Andrefana",
+  "state": "Atsimo-Andrefana Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "MG",
+  "city_slug": "fianarantsoa",
+  "city": "Fianarantsoa",
+  "state": "Haute Matsiatra Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "MG",
+  "city_slug": "mahajanga",
+  "city": "Mahajanga",
+  "state": "Boeny Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "MG",
+  "city_slug": "toamasina",
+  "city": "Toamasina",
+  "state": "Atsinanana Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "MG",
+  "city_slug": "tolanaro",
+  "city": "Tôlanaro",
+  "state": "Anosy Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "MG",
+  "city_slug": "toliara-i",
+  "city": "Toliara I",
+  "state": "Atsimo-Andrefana Region",
+  "state_iso": ""
+ },
+ {
+  "country_iso": "MW",
+  "city_slug": "blantyre",
+  "city": "Blantyre",
+  "state": "Southern Region",
+  "state_iso": "MW-S"
+ },
+ {
+  "country_iso": "MW",
+  "city_slug": "lilongwe",
+  "city": "Lilongwe",
+  "state": "Central Region",
+  "state_iso": "MW-C"
+ },
+ {
+  "country_iso": "MW",
+  "city_slug": "limbe",
+  "city": "Limbe",
+  "state": "Southern Region",
+  "state_iso": "MW-S"
+ },
+ {
+  "country_iso": "MW",
+  "city_slug": "makwasa",
+  "city": "Makwasa",
+  "state": "Southern Region",
+  "state_iso": "MW-S"
+ },
+ {
+  "country_iso": "MW",
+  "city_slug": "mzuzu",
+  "city": "Mzuzu",
+  "state": "Northern Region",
+  "state_iso": "MW-N"
+ },
+ {
+  "country_iso": "MW",
+  "city_slug": "zomba",
+  "city": "Zomba",
+  "state": "Southern Region",
+  "state_iso": "MW-S"
+ },
+ {
+  "country_iso": "ML",
+  "city_slug": "bamako",
+  "city": "Bamako",
+  "state": "Bamako",
+  "state_iso": "ML-BKO"
+ },
+ {
+  "country_iso": "ML",
+  "city_slug": "hamdullahi",
+  "city": "Hamdullahi",
+  "state": "Mopti Region",
+  "state_iso": "ML-5"
+ },
+ {
+  "country_iso": "ML",
+  "city_slug": "koulikoro",
+  "city": "Koulikoro",
+  "state": "Koulikoro Region",
+  "state_iso": "ML-2"
+ },
+ {
+  "country_iso": "ML",
+  "city_slug": "segou",
+  "city": "Ségou",
+  "state": "Ségou Region",
+  "state_iso": "ML-4"
+ },
+ {
+  "country_iso": "ML",
+  "city_slug": "timbuktu",
+  "city": "Timbuktu",
+  "state": "Timbuktu Region",
+  "state_iso": "ML-6"
+ },
+ {
+  "country_iso": "MR",
+  "city_slug": "nouadhibou",
+  "city": "Nouadhibou",
+  "state": "Dakhlet Nouadhibou",
+  "state_iso": "MR-08"
+ },
+ {
+  "country_iso": "MR",
+  "city_slug": "tevragh-zeina",
+  "city": "Tevragh Zeina",
+  "state": "Nouakchott-Ouest",
+  "state_iso": "MR-13"
+ },
+ {
+  "country_iso": "MU",
+  "city_slug": "curepipe",
+  "city": "Curepipe",
+  "state": "Plaines Wilhems District",
+  "state_iso": "MU-PW"
+ },
+ {
+  "country_iso": "MU",
+  "city_slug": "ebene",
+  "city": "Ébène",
+  "state": "Plaines Wilhems District",
+  "state_iso": "MU-PW"
+ },
+ {
+  "country_iso": "MU",
+  "city_slug": "flic-en-flac",
+  "city": "Flic-en-Flac",
+  "state": "Black River District",
+  "state_iso": "MU-BL"
+ },
+ {
+  "country_iso": "MU",
+  "city_slug": "moka",
+  "city": "Moka",
+  "state": "Moka District",
+  "state_iso": "MU-MO"
+ },
+ {
+  "country_iso": "MU",
+  "city_slug": "pamplemousses",
+  "city": "Pamplemousses",
+  "state": "Pamplemousses District",
+  "state_iso": "MU-PA"
+ },
+ {
+  "country_iso": "MU",
+  "city_slug": "phoenix",
+  "city": "Phoenix",
+  "state": "Plaines Wilhems District",
+  "state_iso": "MU-PW"
+ },
+ {
+  "country_iso": "MU",
+  "city_slug": "trou-deau-douce",
+  "city": "Trou d'Eau Douce",
+  "state": "Flacq District",
+  "state_iso": "MU-FL"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "agadir",
+  "city": "Agadir",
+  "state": "Souss-Massa",
+  "state_iso": "MA-09"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "agdal",
+  "city": "Agdal",
+  "state": "Rabat-Salé-Kénitra",
+  "state_iso": "MA-04"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "asilah",
+  "city": "Asilah",
+  "state": "Tanger-Tetouan-Al Hoceima",
+  "state_iso": "MA-01"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "azrou",
+  "city": "Azrou",
+  "state": "Fès-Meknès",
+  "state_iso": "MA-03"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "bab-boudir",
+  "city": "Bab Boudir",
+  "state": "Fès-Meknès",
+  "state_iso": "MA-03"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "ben-guerir",
+  "city": "Ben Guerir",
+  "state": "Marrakesh-Safi",
+  "state_iso": "MA-07"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "beni-mellal",
+  "city": "Beni Mellal",
+  "state": "Béni Mellal-Khénifra",
+  "state_iso": "MA-05"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "berkane",
+  "city": "Berkane",
+  "state": "Oriental",
+  "state_iso": "MA-02"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "bouskoura",
+  "city": "Bouskoura",
+  "state": "Casablanca-Settat",
+  "state_iso": "MA-06"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "casablanca",
+  "city": "Casablanca",
+  "state": "Casablanca-Settat",
+  "state_iso": "MA-06"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "el-jadida",
+  "city": "El Jadida",
+  "state": "Casablanca-Settat",
+  "state_iso": "MA-06"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "essaouira",
+  "city": "Essaouira",
+  "state": "Marrakesh-Safi",
+  "state_iso": "MA-07"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "fez",
+  "city": "Fez",
+  "state": "Fès-Meknès",
+  "state_iso": "MA-03"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "gharb-chrarda-beni-hssen",
+  "city": "Gharb-Chrarda-Béni Hssen",
+  "state": "Rabat-Salé-Kénitra",
+  "state_iso": "MA-04"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "hay-riad",
+  "city": "Hay Riad",
+  "state": "Rabat-Salé-Kénitra",
+  "state_iso": "MA-04"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "ifrane",
+  "city": "Ifrane",
+  "state": "Fès-Meknès",
+  "state_iso": "MA-03"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "kenitra",
+  "city": "Kenitra",
+  "state": "Rabat-Salé-Kénitra",
+  "state_iso": "MA-04"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "khouribga",
+  "city": "Khouribga",
+  "state": "Béni Mellal-Khénifra",
+  "state_iso": "MA-05"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "marrakech",
+  "city": "Marrakech",
+  "state": "Marrakesh-Safi",
+  "state_iso": "MA-07"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "meknes",
+  "city": "Meknes",
+  "state": "Fès-Meknès",
+  "state_iso": "MA-03"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "mohammedia",
+  "city": "Mohammedia",
+  "state": "Casablanca-Settat",
+  "state_iso": "MA-06"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "oujda",
+  "city": "Oujda",
+  "state": "Oriental",
+  "state_iso": "MA-02"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "rabat",
+  "city": "Rabat",
+  "state": "Rabat-Salé-Kénitra",
+  "state_iso": "MA-04"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "safi",
+  "city": "Safi",
+  "state": "Marrakesh-Safi",
+  "state_iso": "MA-07"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "sale",
+  "city": "Salé",
+  "state": "Rabat-Salé-Kénitra",
+  "state_iso": "MA-04"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "selouane",
+  "city": "Selouane",
+  "state": "Oriental",
+  "state_iso": "MA-02"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "settat",
+  "city": "Settat",
+  "state": "Casablanca-Settat",
+  "state_iso": "MA-06"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "sidi-taibi",
+  "city": "Sidi Taibi",
+  "state": "Rabat-Salé-Kénitra",
+  "state_iso": "MA-04"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "souissi",
+  "city": "Souissi",
+  "state": "Rabat-Salé-Kénitra",
+  "state_iso": "MA-04"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "tangier",
+  "city": "Tangier",
+  "state": "Tanger-Tetouan-Al Hoceima",
+  "state_iso": "MA-01"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "taroudant",
+  "city": "Taroudant",
+  "state": "Souss-Massa",
+  "state_iso": "MA-09"
+ },
+ {
+  "country_iso": "MA",
+  "city_slug": "tetouan",
+  "city": "Tétouan",
+  "state": "Tanger-Tetouan-Al Hoceima",
+  "state_iso": "MA-01"
+ },
+ {
+  "country_iso": "MZ",
+  "city_slug": "beira",
+  "city": "Beira",
+  "state": "Sofala Province",
+  "state_iso": "MZ-S"
+ },
+ {
+  "country_iso": "MZ",
+  "city_slug": "chokwe",
+  "city": "Chokwe",
+  "state": "Gaza Province",
+  "state_iso": "MZ-G"
+ },
+ {
+  "country_iso": "MZ",
+  "city_slug": "island-of-mozambique",
+  "city": "Island of Mozambique",
+  "state": "Nampula Province",
+  "state_iso": "MZ-N"
+ },
+ {
+  "country_iso": "MZ",
+  "city_slug": "maputo",
+  "city": "Maputo",
+  "state": "Maputo City",
+  "state_iso": "MZ-MPM"
+ },
+ {
+  "country_iso": "MZ",
+  "city_slug": "nampula",
+  "city": "Nampula",
+  "state": "Nampula Province",
+  "state_iso": "MZ-N"
+ },
+ {
+  "country_iso": "MZ",
+  "city_slug": "predio-spence-e-lemos",
+  "city": "Prédio Spence e Lemos",
+  "state": "Maputo City",
+  "state_iso": "MZ-MPM"
+ },
+ {
+  "country_iso": "MZ",
+  "city_slug": "songo",
+  "city": "Songo",
+  "state": "Tete Province",
+  "state_iso": "MZ-T"
+ },
+ {
+  "country_iso": "MZ",
+  "city_slug": "tete",
+  "city": "Tete",
+  "state": "Tete Province",
+  "state_iso": "MZ-T"
+ },
+ {
+  "country_iso": "MZ",
+  "city_slug": "torre-millenium-bim",
+  "city": "Torre Millenium Bim",
+  "state": "Maputo City",
+  "state_iso": "MZ-MPM"
+ },
+ {
+  "country_iso": "NA",
+  "city_slug": "arandis",
+  "city": "Arandis",
+  "state": "Erongo Region",
+  "state_iso": "NA-ER"
+ },
+ {
+  "country_iso": "NA",
+  "city_slug": "katima-mulilo",
+  "city": "Katima Mulilo",
+  "state": "Zambezi Region",
+  "state_iso": "NA-CA"
+ },
+ {
+  "country_iso": "NA",
+  "city_slug": "katutura",
+  "city": "Katutura",
+  "state": "Khomas Region",
+  "state_iso": "NA-KH"
+ },
+ {
+  "country_iso": "NA",
+  "city_slug": "ongwediva",
+  "city": "Ongwediva",
+  "state": "Oshana Region",
+  "state_iso": "NA-ON"
+ },
+ {
+  "country_iso": "NA",
+  "city_slug": "otjiwarongo",
+  "city": "Otjiwarongo",
+  "state": "Otjozondjupa Region",
+  "state_iso": "NA-OD"
+ },
+ {
+  "country_iso": "NA",
+  "city_slug": "swakopmund",
+  "city": "Swakopmund",
+  "state": "Erongo Region",
+  "state_iso": "NA-ER"
+ },
+ {
+  "country_iso": "NA",
+  "city_slug": "turnhalle",
+  "city": "Turnhalle",
+  "state": "Khomas Region",
+  "state_iso": "NA-KH"
+ },
+ {
+  "country_iso": "NA",
+  "city_slug": "windhoek",
+  "city": "Windhoek",
+  "state": "Khomas Region",
+  "state_iso": "NA-KH"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "agadez",
+  "city": "Agadez",
+  "state": "Agadez Region",
+  "state_iso": "NE-1"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "diffa",
+  "city": "Diffa",
+  "state": "Diffa Region",
+  "state_iso": "NE-2"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "doguerawa",
+  "city": "Doguérawa",
+  "state": "Tahoua Region",
+  "state_iso": "NE-5"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "dosso",
+  "city": "Dosso",
+  "state": "Dosso Region",
+  "state_iso": "NE-3"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "kombo",
+  "city": "Kombo",
+  "state": "Niamey",
+  "state_iso": "NE-8"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "maradi",
+  "city": "Maradi",
+  "state": "Maradi Region",
+  "state_iso": "NE-4"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "maradi-iii",
+  "city": "Maradi III",
+  "state": "Maradi Region",
+  "state_iso": "NE-4"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "niamey-i",
+  "city": "Niamey I",
+  "state": "Niamey",
+  "state_iso": "NE-8"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "niamey-v",
+  "city": "Niamey V",
+  "state": "Niamey",
+  "state_iso": "NE-8"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "tahoua",
+  "city": "Tahoua",
+  "state": "Tahoua Region",
+  "state_iso": "NE-5"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "terminus",
+  "city": "Terminus",
+  "state": "Niamey",
+  "state_iso": "NE-8"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "tillaberi",
+  "city": "Tillabéri",
+  "state": "Tillabéri Region",
+  "state_iso": "NE-6"
+ },
+ {
+  "country_iso": "NE",
+  "city_slug": "zinder",
+  "city": "Zinder",
+  "state": "Zinder Region",
+  "state_iso": "NE-7"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "aba",
+  "city": "Aba",
+  "state": "Abia State",
+  "state_iso": "NG-AB"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "abak",
+  "city": "Abak",
+  "state": "Akwa Ibom State",
+  "state_iso": "NG-AK"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "abakaliki",
+  "city": "Abakaliki",
+  "state": "Ebonyi State",
+  "state_iso": "NG-EB"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "abeokuta",
+  "city": "Abeokuta",
+  "state": "Ogun State",
+  "state_iso": "NG-OG"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "abraka",
+  "city": "Abraka",
+  "state": "Delta State",
+  "state_iso": "NG-DE"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "abuja",
+  "city": "Abuja",
+  "state": "Federal Capital Territory",
+  "state_iso": "NG-FC"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ado-ekiti",
+  "city": "Ado Ekiti",
+  "state": "Ekiti State",
+  "state_iso": "NG-EK"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "agbara-otor",
+  "city": "Agbara-Otor",
+  "state": "Delta State",
+  "state_iso": "NG-DE"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ajaokuta",
+  "city": "Ajaokuta",
+  "state": "Kogi State",
+  "state_iso": "NG-KO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "akure",
+  "city": "Akure",
+  "state": "Ondo State",
+  "state_iso": "NG-ON"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "alausa",
+  "city": "Alausa",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ankpa",
+  "city": "Ankpa",
+  "state": "Kogi State",
+  "state_iso": "NG-KO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "apapa",
+  "city": "Apapa",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "asaba",
+  "city": "Asaba",
+  "state": "Delta State",
+  "state_iso": "NG-DE"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "awka",
+  "city": "Awka",
+  "state": "Anambra State",
+  "state_iso": "NG-AN"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "badagry",
+  "city": "Badagry",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "bauchi",
+  "city": "Bauchi",
+  "state": "Bauchi State",
+  "state_iso": "NG-BA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "benin-city",
+  "city": "Benin City",
+  "state": "Edo State",
+  "state_iso": "NG-ED"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "birnin-kebbi",
+  "city": "Birnin Kebbi",
+  "state": "Kebbi State",
+  "state_iso": "NG-KE"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "biu",
+  "city": "Biu",
+  "state": "Borno State",
+  "state_iso": "NG-BO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "bokkos",
+  "city": "Bokkos",
+  "state": "Plateau State",
+  "state_iso": "NG-PL"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "bori",
+  "city": "Bori",
+  "state": "Rivers State",
+  "state_iso": "NG-RI"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "bwari",
+  "city": "Bwari",
+  "state": "Federal Capital Territory",
+  "state_iso": "NG-FC"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "calabar",
+  "city": "Calabar",
+  "state": "Cross River State",
+  "state_iso": "NG-CR"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "cross-river",
+  "city": "Cross River",
+  "state": "Cross River State",
+  "state_iso": "NG-CR"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "damaturu",
+  "city": "Damaturu",
+  "state": "Yobe State",
+  "state_iso": "NG-YO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "dambatta",
+  "city": "Dambatta",
+  "state": "Kano State",
+  "state_iso": "NG-KN"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "dass",
+  "city": "Dass",
+  "state": "Bauchi State",
+  "state_iso": "NG-BA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "daura",
+  "city": "Daura",
+  "state": "Katsina State",
+  "state_iso": "NG-KT"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "dutse",
+  "city": "Dutse",
+  "state": "Jigawa State",
+  "state_iso": "NG-JI"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ebonyi",
+  "city": "Ebonyi",
+  "state": "Ebonyi State",
+  "state_iso": "NG-EB"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ebute-metta",
+  "city": "Ebute Metta",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "effurun",
+  "city": "Effurun",
+  "state": "Delta State",
+  "state_iso": "NG-DE"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "eket",
+  "city": "Eket",
+  "state": "Akwa Ibom State",
+  "state_iso": "NG-AK"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "enugu",
+  "city": "Enugu",
+  "state": "Enugu State",
+  "state_iso": "NG-EN"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "epe",
+  "city": "Epe",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "esa-oke",
+  "city": "Esa-Oke",
+  "state": "Osun State",
+  "state_iso": "NG-OS"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "garki",
+  "city": "Garki",
+  "state": "Federal Capital Territory",
+  "state_iso": "NG-FC"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "gombe-nigeria",
+  "city": "Gombe",
+  "state": "Gombe State",
+  "state_iso": "NG-GO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "gusau",
+  "city": "Gusau",
+  "state": "Zamfara State",
+  "state_iso": "NG-ZA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ibadan",
+  "city": "Ibadan",
+  "state": "Oyo State",
+  "state_iso": "NG-OY"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "idah",
+  "city": "Idah",
+  "state": "Kogi State",
+  "state_iso": "NG-KO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ideato-south",
+  "city": "Ideato South",
+  "state": "Imo State",
+  "state_iso": "NG-IM"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "igbesa",
+  "city": "Igbesa",
+  "state": "Ogun State",
+  "state_iso": "NG-OG"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ijebu-ode",
+  "city": "Ijebu Ode",
+  "state": "Ogun State",
+  "state_iso": "NG-OG"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ijero-ekiti",
+  "city": "Ijero-Ekiti",
+  "state": "Ekiti State",
+  "state_iso": "NG-EK"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ikeja",
+  "city": "Ikeja",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ikorodu",
+  "city": "Ikorodu",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ikot-ekpene",
+  "city": "Ikot Ekpene",
+  "state": "Akwa Ibom State",
+  "state_iso": "NG-AK"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ikoyi",
+  "city": "Ikoyi",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ikwo",
+  "city": "Ikwo",
+  "state": "Ebonyi State",
+  "state_iso": "NG-EB"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ile-ife",
+  "city": "Ile Ife",
+  "state": "Osun State",
+  "state_iso": "NG-OS"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ile-oluji-okeigbo",
+  "city": "Ile Oluji/Okeigbo",
+  "state": "Ondo State",
+  "state_iso": "NG-ON"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ilemona",
+  "city": "Ilemona",
+  "state": "Kwara State",
+  "state_iso": "NG-KW"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ilesa",
+  "city": "Ilesa",
+  "state": "Osun State",
+  "state_iso": "NG-OS"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ilorin",
+  "city": "Ilorin",
+  "state": "Kwara State",
+  "state_iso": "NG-KW"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "imota",
+  "city": "Imota",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ipetumodu",
+  "city": "Ipetumodu",
+  "state": "Osun State",
+  "state_iso": "NG-OS"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "irrua",
+  "city": "Irrua",
+  "state": "Edo State",
+  "state_iso": "NG-ED"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "itas-gadau",
+  "city": "Itas/Gadau",
+  "state": "Bauchi State",
+  "state_iso": "NG-BA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "iwo",
+  "city": "Iwo",
+  "state": "Osun State",
+  "state_iso": "NG-OS"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "jalingo",
+  "city": "Jalingo",
+  "state": "Taraba State",
+  "state_iso": "NG-TA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "jos",
+  "city": "Jos",
+  "state": "Plateau State",
+  "state_iso": "NG-PL"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "jos-south",
+  "city": "Jos South",
+  "state": "Plateau State",
+  "state_iso": "NG-PL"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "kaduna",
+  "city": "Kaduna",
+  "state": "Kaduna State",
+  "state_iso": "NG-KD"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "kafin-hausa",
+  "city": "Kafin Hausa",
+  "state": "Jigawa State",
+  "state_iso": "NG-JI"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "kaltungo",
+  "city": "Kaltungo",
+  "state": "Gombe State",
+  "state_iso": "NG-GO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "kano",
+  "city": "Kano",
+  "state": "Kano State",
+  "state_iso": "NG-KN"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "katagum",
+  "city": "Katagum",
+  "state": "Bauchi State",
+  "state_iso": "NG-BA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "katsina",
+  "city": "Katsina",
+  "state": "Katsina State",
+  "state_iso": "NG-KT"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "kaura-namoda",
+  "city": "Kaura Namoda",
+  "state": "Zamfara State",
+  "state_iso": "NG-ZA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "kazaure",
+  "city": "Kazaure",
+  "state": "Jigawa State",
+  "state_iso": "NG-JI"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "keffi",
+  "city": "Keffi",
+  "state": "Nasarawa State",
+  "state_iso": "NG-NA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ketu",
+  "city": "Ketu",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "kogi",
+  "city": "Kogi",
+  "state": "Kogi State",
+  "state_iso": "NG-KO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "kontagora",
+  "city": "Kontagora",
+  "state": "Niger State",
+  "state_iso": "NG-NI"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "kuje",
+  "city": "Kuje",
+  "state": "Federal Capital Territory",
+  "state_iso": "NG-FC"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "kumbotso",
+  "city": "Kumbotso",
+  "state": "Kano State",
+  "state_iso": "NG-KN"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "lagos",
+  "city": "Lagos",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "lagos-island",
+  "city": "Lagos Island",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "lapai",
+  "city": "Lapai",
+  "state": "Niger State",
+  "state_iso": "NG-NI"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "lekki",
+  "city": "Lekki",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "lokoja",
+  "city": "Lokoja",
+  "state": "Kogi State",
+  "state_iso": "NG-KO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "maiduguri",
+  "city": "Maiduguri",
+  "state": "Borno State",
+  "state_iso": "NG-BO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "maitama",
+  "city": "Maitama",
+  "state": "Federal Capital Territory",
+  "state_iso": "NG-FC"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "makurdi",
+  "city": "Makurdi",
+  "state": "Benue State",
+  "state_iso": "NG-BE"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "minna",
+  "city": "Minna",
+  "state": "Niger State",
+  "state_iso": "NG-NI"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "monguno",
+  "city": "Monguno",
+  "state": "Borno State",
+  "state_iso": "NG-BO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "mubi",
+  "city": "Mubi",
+  "state": "Adamawa State",
+  "state_iso": "NG-AD"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "nasarawa",
+  "city": "Nasarawa",
+  "state": "Nasarawa State",
+  "state_iso": "NG-NA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "nguru",
+  "city": "Nguru",
+  "state": "Yobe State",
+  "state_iso": "NG-YO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ningi",
+  "city": "Ningi",
+  "state": "Bauchi State",
+  "state_iso": "NG-BA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "nnewi",
+  "city": "Nnewi",
+  "state": "Anambra State",
+  "state_iso": "NG-AN"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "obafemi-owode",
+  "city": "Obafemi Owode",
+  "state": "Ogun State",
+  "state_iso": "NG-OG"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "obubra",
+  "city": "Obubra",
+  "state": "Cross River State",
+  "state_iso": "NG-CR"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "offa",
+  "city": "Offa",
+  "state": "Kwara State",
+  "state_iso": "NG-KW"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ogbomosho",
+  "city": "Ogbomosho",
+  "state": "Oyo State",
+  "state_iso": "NG-OY"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ogwashi-uku",
+  "city": "Ogwashi-Uku",
+  "state": "Delta State",
+  "state_iso": "NG-DE"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ojo",
+  "city": "Ojo",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "okpokwu",
+  "city": "Okpokwu",
+  "state": "Benue State",
+  "state_iso": "NG-BE"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ondo",
+  "city": "Ondo",
+  "state": "Ondo State",
+  "state_iso": "NG-ON"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "onitsha",
+  "city": "Onitsha",
+  "state": "Anambra State",
+  "state_iso": "NG-AN"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "oriade",
+  "city": "Oriade",
+  "state": "Osun State",
+  "state_iso": "NG-OS"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "oro",
+  "city": "Oro",
+  "state": "Kwara State",
+  "state_iso": "NG-KW"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "oron",
+  "city": "Oron",
+  "state": "Akwa Ibom State",
+  "state_iso": "NG-AK"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "orumba-south",
+  "city": "Orumba South",
+  "state": "Anambra State",
+  "state_iso": "NG-AN"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "osogbo",
+  "city": "Osogbo",
+  "state": "Osun State",
+  "state_iso": "NG-OS"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "otuoke",
+  "city": "Otuoke",
+  "state": "Bayelsa State",
+  "state_iso": "NG-BY"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ovia-south-west",
+  "city": "Ovia South-West",
+  "state": "Edo State",
+  "state_iso": "NG-ED"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "owerri",
+  "city": "Owerri",
+  "state": "Imo State",
+  "state_iso": "NG-IM"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "owo",
+  "city": "Owo",
+  "state": "Ondo State",
+  "state_iso": "NG-ON"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "oyo",
+  "city": "Oyo",
+  "state": "Oyo State",
+  "state_iso": "NG-OY"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "pankshin",
+  "city": "Pankshin",
+  "state": "Plateau State",
+  "state_iso": "NG-PL"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "port-harcourt",
+  "city": "Port Harcourt",
+  "state": "Rivers State",
+  "state_iso": "NG-RI"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "potiskum",
+  "city": "Potiskum",
+  "state": "Yobe State",
+  "state_iso": "NG-YO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "ringim",
+  "city": "Ringim",
+  "state": "Jigawa State",
+  "state_iso": "NG-JI"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "sagamu",
+  "city": "Sagamu",
+  "state": "Ogun State",
+  "state_iso": "NG-OG"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "sokoto",
+  "city": "Sokoto",
+  "state": "Sokoto State",
+  "state_iso": "NG-SO"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "surulere",
+  "city": "Surulere",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "talata-mafara",
+  "city": "Talata Mafara",
+  "state": "Zamfara State",
+  "state_iso": "NG-ZA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "umuahia",
+  "city": "Umuahia",
+  "state": "Abia State",
+  "state_iso": "NG-AB"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "umudike",
+  "city": "Umudike",
+  "state": "Abia State",
+  "state_iso": "NG-AB"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "unwana-city",
+  "city": "Unwana city",
+  "state": "Ebonyi State",
+  "state_iso": "NG-EB"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "uturu",
+  "city": "Uturu",
+  "state": "Abia State",
+  "state_iso": "NG-AB"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "uyo",
+  "city": "Uyo",
+  "state": "Akwa Ibom State",
+  "state_iso": "NG-AK"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "victoria-island",
+  "city": "Victoria Island",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "vom",
+  "city": "Vom",
+  "state": "Plateau State",
+  "state_iso": "NG-PL"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "warri",
+  "city": "Warri",
+  "state": "Delta State",
+  "state_iso": "NG-DE"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "wudil",
+  "city": "Wudil",
+  "state": "Kano State",
+  "state_iso": "NG-KN"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "wukari",
+  "city": "Wukari",
+  "state": "Taraba State",
+  "state_iso": "NG-TA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "yaba",
+  "city": "Yaba",
+  "state": "Lagos State",
+  "state_iso": "NG-LA"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "yandev",
+  "city": "Yandev",
+  "state": "Benue State",
+  "state_iso": "NG-BE"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "yenegoa",
+  "city": "Yenegoa",
+  "state": "Bayelsa State",
+  "state_iso": "NG-BY"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "yola",
+  "city": "Yola",
+  "state": "Adamawa State",
+  "state_iso": "NG-AD"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "zaria",
+  "city": "Zaria",
+  "state": "Kaduna State",
+  "state_iso": "NG-KD"
+ },
+ {
+  "country_iso": "NG",
+  "city_slug": "zuru",
+  "city": "Zuru",
+  "state": "Kebbi State",
+  "state_iso": "NG-KE"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "butare",
+  "city": "Butare",
+  "state": "Southern Province",
+  "state_iso": "RW-05"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "bwishyura",
+  "city": "Bwishyura",
+  "state": "Western Province",
+  "state_iso": "RW-04"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "gashora",
+  "city": "Gashora",
+  "state": "Eastern Province",
+  "state_iso": "RW-02"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "gishali",
+  "city": "Gishali",
+  "state": "Eastern Province",
+  "state_iso": "RW-02"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "kacyiru",
+  "city": "Kacyiru",
+  "state": "Kigali City",
+  "state_iso": "RW-01"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "kigali",
+  "city": "Kigali",
+  "state": "Kigali City",
+  "state_iso": "RW-01"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "kimihurura",
+  "city": "Kimihurura",
+  "state": "Kigali City",
+  "state_iso": "RW-01"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "kinyinya",
+  "city": "Kinyinya",
+  "state": "Kigali City",
+  "state_iso": "RW-01"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "muhanda",
+  "city": "Muhanda",
+  "state": "Western Province",
+  "state_iso": "RW-04"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "ngoma",
+  "city": "Ngoma",
+  "state": "Eastern Province",
+  "state_iso": "RW-02"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "nkotsi",
+  "city": "Nkotsi",
+  "state": "Northern Province",
+  "state_iso": "RW-03"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "nyagatare-sector",
+  "city": "Nyagatare Sector",
+  "state": "Eastern Province",
+  "state_iso": "RW-02"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "nyamabuye",
+  "city": "Nyamabuye",
+  "state": "Southern Province",
+  "state_iso": "RW-05"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "nyarutarama",
+  "city": "Nyarutarama",
+  "state": "Kigali City",
+  "state_iso": "RW-01"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "remera",
+  "city": "Remera",
+  "state": "Kigali City",
+  "state_iso": "RW-01"
+ },
+ {
+  "country_iso": "RW",
+  "city_slug": "ruhengeri",
+  "city": "Ruhengeri",
+  "state": "Northern Province",
+  "state_iso": "RW-03"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "dakar",
+  "city": "Dakar",
+  "state": "Dakar Region",
+  "state_iso": "SN-DK"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "diamniadio",
+  "city": "Diamniadio",
+  "state": "Dakar Region",
+  "state_iso": "SN-DK"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "diourbel",
+  "city": "Diourbel",
+  "state": "Diourbel Region",
+  "state_iso": "SN-DB"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "goree",
+  "city": "Gorée",
+  "state": "Dakar Region",
+  "state_iso": "SN-DK"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "hann-bel-air",
+  "city": "Hann Bel-Air",
+  "state": "Dakar Region",
+  "state_iso": "SN-DK"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "kaolack",
+  "city": "Kaolack",
+  "state": "Kaolack Region",
+  "state_iso": "SN-KL"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "kolda",
+  "city": "Kolda",
+  "state": "Kolda Region",
+  "state_iso": "SN-KD"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "matam",
+  "city": "Matam",
+  "state": "Matam Region",
+  "state_iso": "SN-MT"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "pikine",
+  "city": "Pikine",
+  "state": "Dakar Region",
+  "state_iso": "SN-DK"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "richard-toll",
+  "city": "Richard Toll",
+  "state": "Saint-Louis Region",
+  "state_iso": "SN-SL"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "rufisque",
+  "city": "Rufisque",
+  "state": "Dakar Region",
+  "state_iso": "SN-DK"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "saint-louis",
+  "city": "Saint-Louis",
+  "state": "Saint-Louis Region",
+  "state_iso": "SN-SL"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "thies",
+  "city": "Thiès",
+  "state": "Thiès Region",
+  "state_iso": "SN-TH"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "toubab-dialawtoubab-dialo",
+  "city": "Toubab Dialaw(Toubab Dialo)",
+  "state": "Dakar Region",
+  "state_iso": "SN-DK"
+ },
+ {
+  "country_iso": "SN",
+  "city_slug": "ziguinchor",
+  "city": "Ziguinchor",
+  "state": "Ziguinchor Region",
+  "state_iso": "SN-ZG"
+ },
+ {
+  "country_iso": "SC",
+  "city_slug": "anse-royale",
+  "city": "Anse Royale",
+  "state": "Anse Royale",
+  "state_iso": "SC-05"
+ },
+ {
+  "country_iso": "SC",
+  "city_slug": "la-digue-and-inner-islands",
+  "city": "La Digue and Inner Islands",
+  "state": "La Digue and Inner Islands",
+  "state_iso": "SC-15"
+ },
+ {
+  "country_iso": "SC",
+  "city_slug": "mont-fleuri",
+  "city": "Mont Fleuri",
+  "state": "Mont Fleuri",
+  "state_iso": "SC-18"
+ },
+ {
+  "country_iso": "SL",
+  "city_slug": "freetown",
+  "city": "Freetown",
+  "state": "Western Area",
+  "state_iso": "SL-W"
+ },
+ {
+  "country_iso": "SL",
+  "city_slug": "kenema",
+  "city": "Kenema",
+  "state": "Eastern Province",
+  "state_iso": "SL-E"
+ },
+ {
+  "country_iso": "SL",
+  "city_slug": "lunsar",
+  "city": "Lunsar",
+  "state": "North West Province",
+  "state_iso": "SL-NW"
+ },
+ {
+  "country_iso": "SL",
+  "city_slug": "magburaka",
+  "city": "Magburaka",
+  "state": "Northern Province",
+  "state_iso": "SL-N"
+ },
+ {
+  "country_iso": "SL",
+  "city_slug": "makeni",
+  "city": "Makeni",
+  "state": "Northern Province",
+  "state_iso": "SL-N"
+ },
+ {
+  "country_iso": "SL",
+  "city_slug": "port-loko",
+  "city": "Port Loko",
+  "state": "North West Province",
+  "state_iso": "SL-NW"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "afgooye",
+  "city": "Afgooye",
+  "state": "Lower Shebelle Region",
+  "state_iso": "SO-SH"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "badhan",
+  "city": "Badhan",
+  "state": "Sanaag Region",
+  "state_iso": "SO-SA"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "baidoa",
+  "city": "Baidoa",
+  "state": "Bay Region",
+  "state_iso": "SO-BY"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "bandar-siyada",
+  "city": "Bandar Siyada",
+  "state": "Bari Region",
+  "state_iso": "SO-BR"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "bardhere",
+  "city": "Bardhere",
+  "state": "Gedo Region",
+  "state_iso": "SO-GE"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "borama",
+  "city": "Borama",
+  "state": "Awdal Region",
+  "state_iso": "SO-AW"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "bosaso",
+  "city": "Bosaso",
+  "state": "Bari Region",
+  "state_iso": "SO-BR"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "burao",
+  "city": "Burao",
+  "state": "Togdheer Region",
+  "state_iso": "SO-TO"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "erigavo",
+  "city": "Erigavo",
+  "state": "Sanaag Region",
+  "state_iso": "SO-SA"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "garowe",
+  "city": "Garowe",
+  "state": "Nugal Region",
+  "state_iso": "SO-NU"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "hargeisa",
+  "city": "Hargeisa",
+  "state": "Maroodi Jeex Region",
+  "state_iso": "SO-WO"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "kismayo",
+  "city": "Kismayo",
+  "state": "Lower Juba Region",
+  "state_iso": "SO-JH"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "las-anod",
+  "city": "Las Anod",
+  "state": "Sool Region",
+  "state_iso": "SO-SO"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "maroodi-jeeh",
+  "city": "Maroodi Jeeh",
+  "state": "Maroodi Jeex Region",
+  "state_iso": "SO-WO"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "mogadishu",
+  "city": "Mogadishu",
+  "state": "Banadir Region",
+  "state_iso": "SO-BN"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "mudug",
+  "city": "Mudug",
+  "state": "Mudug Region",
+  "state_iso": "SO-MU"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "sool",
+  "city": "Sool",
+  "state": "Sool Region",
+  "state_iso": "SO-SO"
+ },
+ {
+  "country_iso": "SO",
+  "city_slug": "taleh",
+  "city": "Taleh",
+  "state": "Sool Region",
+  "state_iso": "SO-SO"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "adelaide",
+  "city": "Adelaide",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "alice",
+  "city": "Alice",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "aliwal-north",
+  "city": "Aliwal North",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "arcadia",
+  "city": "Arcadia",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "atlantis",
+  "city": "Atlantis",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "balgowan",
+  "city": "Balgowan",
+  "state": "KwaZulu-Natal",
+  "state_iso": "ZA-KZN"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "barkly-east",
+  "city": "Barkly East",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "bedfordview",
+  "city": "Bedfordview",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "bellville",
+  "city": "Bellville",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "bhisho",
+  "city": "Bhisho",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "bloemfontein",
+  "city": "Bloemfontein",
+  "state": "Free State",
+  "state_iso": "ZA-FS"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "boksburg",
+  "city": "Boksburg",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "braamfontein",
+  "city": "Braamfontein",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "brackenfell",
+  "city": "Brackenfell",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "bredasdorp",
+  "city": "Bredasdorp",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "bronkhorstspruit",
+  "city": "Bronkhorstspruit",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "bryanston",
+  "city": "Bryanston",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "butterworth",
+  "city": "Butterworth",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "cape-town",
+  "city": "Cape Town",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "carlton-centre",
+  "city": "Carlton Centre",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "centurion",
+  "city": "Centurion",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "century-city",
+  "city": "Century City",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "claremont",
+  "city": "Claremont",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "constantia-kloof",
+  "city": "Constantia Kloof",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "darling",
+  "city": "Darling",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "diepmeadow",
+  "city": "Diepmeadow",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "dunkeld-west",
+  "city": "Dunkeld West",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "durban",
+  "city": "Durban",
+  "state": "KwaZulu-Natal",
+  "state_iso": "ZA-KZN"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "durban-north",
+  "city": "Durban North",
+  "state": "KwaZulu-Natal",
+  "state_iso": "ZA-KZN"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "durbanville",
+  "city": "Durbanville",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "east-london",
+  "city": "East London",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "elliot",
+  "city": "Elliot",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "erasmuskloof",
+  "city": "Erasmuskloof",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "ferndale",
+  "city": "Ferndale",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "franschhoek",
+  "city": "Franschhoek",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "germiston",
+  "city": "Germiston",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "glen-austin",
+  "city": "Glen Austin",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "glenvista",
+  "city": "Glenvista",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "gqeberha",
+  "city": "Gqeberha",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "graaff-reinet",
+  "city": "Graaff-Reinet",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "gugulethu",
+  "city": "Gugulethu",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "hatfield",
+  "city": "Hatfield",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "houghton-estate",
+  "city": "Houghton Estate",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "isando",
+  "city": "Isando",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "johannesburg",
+  "city": "Johannesburg",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "kakamas",
+  "city": "Kakamas",
+  "state": "Northern Cape",
+  "state_iso": "ZA-NC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "kalk-bay",
+  "city": "Kalk Bay",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "kareedouw",
+  "city": "Kareedouw",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "kempton-park",
+  "city": "Kempton Park",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "kenilworth",
+  "city": "Kenilworth",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "khayelitsha",
+  "city": "Khayelitsha",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "kimberley",
+  "city": "Kimberley",
+  "state": "Northern Cape",
+  "state_iso": "ZA-NC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "klapmuts",
+  "city": "Klapmuts",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "lenasia",
+  "city": "Lenasia",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "lusikisiki",
+  "city": "Lusikisiki",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "makhanda",
+  "city": "Makhanda",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "mbombela",
+  "city": "Mbombela",
+  "state": "Mpumalanga",
+  "state_iso": "ZA-MP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "megawatt-park",
+  "city": "Megawatt Park",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "melville",
+  "city": "Melville",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "middelburg",
+  "city": "Middelburg",
+  "state": "Mpumalanga",
+  "state_iso": "ZA-MP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "midrand",
+  "city": "Midrand",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "mowbray",
+  "city": "Mowbray",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "mthatha",
+  "city": "Mthatha",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "muizenberg",
+  "city": "Muizenberg",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "newcastle",
+  "city": "Newcastle",
+  "state": "KwaZulu-Natal",
+  "state_iso": "ZA-KZN"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "newtown",
+  "city": "Newtown",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "nigel",
+  "city": "Nigel",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "orange-farm",
+  "city": "Orange Farm",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "paarden-eiland",
+  "city": "Paarden Eiland",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "paarl",
+  "city": "Paarl",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "parow",
+  "city": "Parow",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "pietermaritzburg",
+  "city": "Pietermaritzburg",
+  "state": "KwaZulu-Natal",
+  "state_iso": "ZA-KZN"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "potchefstroom",
+  "city": "Potchefstroom",
+  "state": "North West",
+  "state_iso": "ZA-NW"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "pretoria",
+  "city": "Pretoria",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "queenstown",
+  "city": "Queenstown",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "richards-bay",
+  "city": "Richards Bay",
+  "state": "KwaZulu-Natal",
+  "state_iso": "ZA-KZN"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "riebeek-kasteel",
+  "city": "Riebeek-Kasteel",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "rondebosch",
+  "city": "Rondebosch",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "roodepoort",
+  "city": "Roodepoort",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "rosebank",
+  "city": "Rosebank",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "rosslyn",
+  "city": "Rosslyn",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "rustenburg",
+  "city": "Rustenburg",
+  "state": "North West",
+  "state_iso": "ZA-NW"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "sandton",
+  "city": "Sandton",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "secunda",
+  "city": "Secunda",
+  "state": "Mpumalanga",
+  "state_iso": "ZA-MP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "silverton",
+  "city": "Silverton",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "somerset-west",
+  "city": "Somerset West",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "soweto",
+  "city": "Soweto",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "stellenbosch",
+  "city": "Stellenbosch",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "swellendam",
+  "city": "Swellendam",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "thohoyandou",
+  "city": "Thohoyandou",
+  "state": "Limpopo",
+  "state_iso": "ZA-LP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "tzaneen",
+  "city": "Tzaneen",
+  "state": "Limpopo",
+  "state_iso": "ZA-LP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "uitenhage",
+  "city": "Uitenhage",
+  "state": "Eastern Cape",
+  "state_iso": "ZA-EC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "umhlanga",
+  "city": "uMhlanga",
+  "state": "KwaZulu-Natal",
+  "state_iso": "ZA-KZN"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "va-waterfront",
+  "city": "V&amp;A Waterfront",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "vanderbijlpark",
+  "city": "Vanderbijlpark",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "vereeniging",
+  "city": "Vereeniging",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "witbank",
+  "city": "Witbank",
+  "state": "Mpumalanga",
+  "state_iso": "ZA-MP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "woodmead",
+  "city": "Woodmead",
+  "state": "Gauteng",
+  "state_iso": "ZA-GP"
+ },
+ {
+  "country_iso": "ZA",
+  "city_slug": "wynberg",
+  "city": "Wynberg",
+  "state": "Western Cape",
+  "state_iso": "ZA-WC"
+ },
+ {
+  "country_iso": "SS",
+  "city_slug": "aweil",
+  "city": "Aweil",
+  "state": "Northern Bahr el Ghazal State",
+  "state_iso": "SS-BN"
+ },
+ {
+  "country_iso": "SS",
+  "city_slug": "bentiu",
+  "city": "Bentiu",
+  "state": "Unity State",
+  "state_iso": "SS-UY"
+ },
+ {
+  "country_iso": "SS",
+  "city_slug": "bor",
+  "city": "Bor",
+  "state": "Jonglei State",
+  "state_iso": "SS-JG"
+ },
+ {
+  "country_iso": "SS",
+  "city_slug": "malakal",
+  "city": "Malakal",
+  "state": "Upper Nile State",
+  "state_iso": "SS-NU"
+ },
+ {
+  "country_iso": "SS",
+  "city_slug": "rumbek",
+  "city": "Rumbek",
+  "state": "Lakes State",
+  "state_iso": "SS-LK"
+ },
+ {
+  "country_iso": "SS",
+  "city_slug": "wau",
+  "city": "Wau",
+  "state": "Western Bahr el Ghazal State",
+  "state_iso": "SS-BW"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "al-qadarif",
+  "city": "Al Qadarif",
+  "state": "Gedaref State",
+  "state_iso": "SD-GD"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "al-fulah",
+  "city": "Al-Fulah",
+  "state": "West Kordofan State",
+  "state_iso": "SD-GK"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "atbarah",
+  "city": "Atbarah",
+  "state": "River Nile State",
+  "state_iso": "SD-NR"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "dongola",
+  "city": "Dongola",
+  "state": "Northern State",
+  "state_iso": "SD-NO"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "ed-dueim",
+  "city": "Ed Dueim",
+  "state": "White Nile State",
+  "state_iso": "SD-NW"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "el-obeid",
+  "city": "El-Obeid",
+  "state": "North Kordofan State",
+  "state_iso": "SD-KN"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "gezira",
+  "city": "Gezira",
+  "state": "Gezira State",
+  "state_iso": "SD-GZ"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "kassala",
+  "city": "Kassala",
+  "state": "Kassala State",
+  "state_iso": "SD-KA"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "khartoum",
+  "city": "Khartoum",
+  "state": "Khartoum State",
+  "state_iso": "SD-KH"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "nyala",
+  "city": "Nyala",
+  "state": "South Darfur State",
+  "state_iso": "SD-DS"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "omdurman",
+  "city": "Omdurman",
+  "state": "Khartoum State",
+  "state_iso": "SD-KH"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "port-sudan",
+  "city": "Port Sudan",
+  "state": "Red Sea State",
+  "state_iso": "SD-RS"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "sengs",
+  "city": "Sengs",
+  "state": "Sennar State",
+  "state_iso": "SD-SI"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "shendi",
+  "city": "Shendi",
+  "state": "River Nile State",
+  "state_iso": "SD-NR"
+ },
+ {
+  "country_iso": "SD",
+  "city_slug": "wad-madani",
+  "city": "Wad Madani",
+  "state": "Gezira State",
+  "state_iso": "SD-GZ"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "arusha",
+  "city": "Arusha",
+  "state": "Arusha Region",
+  "state_iso": "TZ-01"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "chamazi",
+  "city": "Chamazi",
+  "state": "Dar es Salaam Region",
+  "state_iso": "TZ-02"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "dar-es-salaam",
+  "city": "Dar es Salaam",
+  "state": "Dar es Salaam Region",
+  "state_iso": "TZ-02"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "dodoma",
+  "city": "Dodoma",
+  "state": "Dodoma Region",
+  "state_iso": "TZ-03"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "haydom",
+  "city": "Haydom",
+  "state": "Manyara Region",
+  "state_iso": "TZ-26"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "imbaseni",
+  "city": "Imbaseni",
+  "state": "Arusha Region",
+  "state_iso": "TZ-01"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "iringa",
+  "city": "Iringa",
+  "state": "Iringa Region",
+  "state_iso": "TZ-04"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "mbeya",
+  "city": "Mbeya",
+  "state": "Mbeya Region",
+  "state_iso": "TZ-14"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "morogoro",
+  "city": "Morogoro",
+  "state": "Morogoro Region",
+  "state_iso": "TZ-16"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "moshi",
+  "city": "Moshi",
+  "state": "Kilimanjaro Region",
+  "state_iso": "TZ-09"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "mtwara",
+  "city": "Mtwara",
+  "state": "Mtwara Region",
+  "state_iso": "TZ-17"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "musoma",
+  "city": "Musoma",
+  "state": "Mara Region",
+  "state_iso": "TZ-13"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "mwanza",
+  "city": "Mwanza",
+  "state": "Mwanza Region",
+  "state_iso": "TZ-18"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "sumve",
+  "city": "Sumve",
+  "state": "Mwanza Region",
+  "state_iso": "TZ-18"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "tanga",
+  "city": "Tanga",
+  "state": "Tanga Region",
+  "state_iso": "TZ-25"
+ },
+ {
+  "country_iso": "TZ",
+  "city_slug": "zanzibar-city",
+  "city": "Zanzibar City",
+  "state": "Mjini Magharibi Region",
+  "state_iso": "TZ-15"
+ },
+ {
+  "country_iso": "TG",
+  "city_slug": "atakpame",
+  "city": "Atakpamé",
+  "state": "Plateaux Region",
+  "state_iso": "TG-P"
+ },
+ {
+  "country_iso": "TG",
+  "city_slug": "kara",
+  "city": "Kara",
+  "state": "Kara Region",
+  "state_iso": "TG-K"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "aryanah",
+  "city": "Aryanah",
+  "state": "Ariana Governorate",
+  "state_iso": "TN-12"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "beja",
+  "city": "Béja",
+  "state": "Béja Governorate",
+  "state_iso": "TN-31"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "ben-arous",
+  "city": "Ben Arous",
+  "state": "Ben Arous Governorate",
+  "state_iso": "TN-13"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "berges-du-lac",
+  "city": "Berges du Lac",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "bizerte",
+  "city": "Bizerte",
+  "state": "Bizerte Governorate",
+  "state_iso": "TN-23"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "borjine",
+  "city": "Borjine",
+  "state": "Sousse Governorate",
+  "state_iso": "TN-51"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "carthage",
+  "city": "Carthage",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "centre-urbain-nord",
+  "city": "Centre urbain Nord",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "chott-meriem",
+  "city": "Chott Meriem",
+  "state": "Sousse Governorate",
+  "state_iso": "TN-51"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "city-of-culture",
+  "city": "City of Culture",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "dar-daouletli",
+  "city": "Dar Daouletli",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "dar-lasram",
+  "city": "Dar Lasram",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "el-kef",
+  "city": "El Kef",
+  "state": "Kef Governorate",
+  "state_iso": "TN-33"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "el-mourouj",
+  "city": "El Mourouj",
+  "state": "Ben Arous Governorate",
+  "state_iso": "TN-13"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "el-ouardia",
+  "city": "El Ouardia",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "ezzahra",
+  "city": "Ezzahra",
+  "state": "Ben Arous Governorate",
+  "state_iso": "TN-13"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "gabes",
+  "city": "Gabès",
+  "state": "Gabès Governorate",
+  "state_iso": "TN-81"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "gafsa",
+  "city": "Gafsa",
+  "state": "Gafsa Governorate",
+  "state_iso": "TN-71"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "hammam-sousse",
+  "city": "Hammam Sousse",
+  "state": "Sousse Governorate",
+  "state_iso": "TN-51"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "hammam-lif",
+  "city": "Hammam-Lif",
+  "state": "Ben Arous Governorate",
+  "state_iso": "TN-13"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "jendouba",
+  "city": "Jendouba",
+  "state": "Jendouba Governorate",
+  "state_iso": "TN-32"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "kairouan",
+  "city": "Kairouan",
+  "state": "Kairouan Governorate",
+  "state_iso": "TN-41"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "kasbah-square",
+  "city": "Kasbah Square",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "kasserine",
+  "city": "Kasserine",
+  "state": "Kasserine Governorate",
+  "state_iso": "TN-42"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "kelibia",
+  "city": "Kelibia",
+  "state": "Nabeul Governorate",
+  "state_iso": "TN-21"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "khereddine",
+  "city": "Khereddine",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "ksar-hellal",
+  "city": "Ksar Hellal",
+  "state": "Monastir Governorate",
+  "state_iso": "TN-52"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "la-goulette",
+  "city": "La Goulette",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "la-marsa",
+  "city": "La Marsa",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "la-soukra",
+  "city": "La Soukra",
+  "state": "Ariana Governorate",
+  "state_iso": "TN-12"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "le-kram",
+  "city": "Le Kram",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "mahdia",
+  "city": "Mahdia",
+  "state": "Mahdia Governorate",
+  "state_iso": "TN-53"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "manouba",
+  "city": "Manouba",
+  "state": "Manouba Governorate",
+  "state_iso": "TN-14"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "matmata",
+  "city": "Matmata",
+  "state": "Gabès Governorate",
+  "state_iso": "TN-81"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "medenine",
+  "city": "Medenine",
+  "state": "Medenine Governorate",
+  "state_iso": "TN-82"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "megrine",
+  "city": "Mégrine",
+  "state": "Ben Arous Governorate",
+  "state_iso": "TN-13"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "menzel-abderrahmane",
+  "city": "Menzel Abderrahmane",
+  "state": "Bizerte Governorate",
+  "state_iso": "TN-23"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "midoun",
+  "city": "Midoun",
+  "state": "Medenine Governorate",
+  "state_iso": "TN-82"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "moknine",
+  "city": "Moknine",
+  "state": "Monastir Governorate",
+  "state_iso": "TN-52"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "monastir",
+  "city": "Monastir",
+  "state": "Monastir Governorate",
+  "state_iso": "TN-52"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "nabeul",
+  "city": "Nabeul",
+  "state": "Nabeul Governorate",
+  "state_iso": "TN-21"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "rades",
+  "city": "Radès",
+  "state": "Ben Arous Governorate",
+  "state_iso": "TN-13"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "sakiet-ezzit",
+  "city": "Sakiet Ezzit",
+  "state": "Sfax Governorate",
+  "state_iso": "TN-61"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "sbeitla",
+  "city": "Sbeitla",
+  "state": "Kasserine Governorate",
+  "state_iso": "TN-42"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "sfax",
+  "city": "Sfax",
+  "state": "Sfax Governorate",
+  "state_iso": "TN-61"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "sidi-bou-said",
+  "city": "Sidi Bou Said",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "sidi-bouzid",
+  "city": "Sidi Bouzid",
+  "state": "Sidi Bouzid Governorate",
+  "state_iso": "TN-43"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "sidi-thabet",
+  "city": "Sidi Thabet",
+  "state": "Ariana Governorate",
+  "state_iso": "TN-12"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "sousse",
+  "city": "Sousse",
+  "state": "Sousse Governorate",
+  "state_iso": "TN-51"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "tataouine",
+  "city": "Tataouine",
+  "state": "Tataouine Governorate",
+  "state_iso": "TN-83"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "tozeur",
+  "city": "Tozeur",
+  "state": "Tozeur Governorate",
+  "state_iso": "TN-72"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "tunis",
+  "city": "Tunis",
+  "state": "Tunis Governorate",
+  "state_iso": "TN-11"
+ },
+ {
+  "country_iso": "TN",
+  "city_slug": "zaghouan",
+  "city": "Zaghouan",
+  "state": "Zaghouan Governorate",
+  "state_iso": "TN-22"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "arua",
+  "city": "Arua",
+  "state": "Arua District",
+  "state_iso": "UG-303"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "atiak",
+  "city": "Atiak",
+  "state": "Amuru District",
+  "state_iso": "UG-316"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "biguli",
+  "city": "Biguli",
+  "state": "Kamwenge District",
+  "state_iso": "UG-413"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "bombo",
+  "city": "Bombo",
+  "state": "Luwero District",
+  "state_iso": "UG-104"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "bugolobi",
+  "city": "Bugolobi",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "bugoloobi",
+  "city": "Bugoloobi",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "bukasa-inland-port",
+  "city": "Bukasa Inland Port",
+  "state": "Wakiso District",
+  "state_iso": "UG-113"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "bweyogerere",
+  "city": "Bweyogerere",
+  "state": "Wakiso District",
+  "state_iso": "UG-113"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "entebbe",
+  "city": "Entebbe",
+  "state": "Wakiso District",
+  "state_iso": "UG-113"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "fort-portal",
+  "city": "Fort Portal",
+  "state": "Kabarole District",
+  "state_iso": "UG-405"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "gulu-city",
+  "city": "Gulu City",
+  "state": "Gulu District",
+  "state_iso": "UG-304"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "hima",
+  "city": "Hima",
+  "state": "Kasese District",
+  "state_iso": "UG-406"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "iganga",
+  "city": "Iganga",
+  "state": "Iganga District",
+  "state_iso": "UG-203"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "jinja",
+  "city": "Jinja",
+  "state": "Jinja District",
+  "state_iso": "UG-204"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kabale",
+  "city": "Kabale",
+  "state": "Kabale District",
+  "state_iso": "UG-404"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kajjansi",
+  "city": "Kajjansi",
+  "state": "Wakiso District",
+  "state_iso": "UG-113"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kakira",
+  "city": "Kakira",
+  "state": "Jinja District",
+  "state_iso": "UG-204"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kamuli",
+  "city": "Kamuli",
+  "state": "Kamuli District",
+  "state_iso": "UG-205"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kasese",
+  "city": "Kasese",
+  "state": "Kasese District",
+  "state_iso": "UG-406"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "katalemwa",
+  "city": "Katalemwa",
+  "state": "Wakiso District",
+  "state_iso": "UG-113"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "katwe",
+  "city": "Katwe",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kibuli",
+  "city": "Kibuli",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kigumba",
+  "city": "Kigumba",
+  "state": "Kiryandongo District",
+  "state_iso": "UG-421"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kiruhura",
+  "city": "Kiruhura",
+  "state": "Kiruhura District",
+  "state_iso": "UG-419"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kisubi",
+  "city": "Kisubi",
+  "state": "Wakiso District",
+  "state_iso": "UG-113"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kololo",
+  "city": "Kololo",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kumi-town",
+  "city": "Kumi Town",
+  "state": "Kumi District",
+  "state_iso": "UG-208"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kyamuhunga",
+  "city": "Kyamuhunga",
+  "state": "Bushenyi District",
+  "state_iso": "UG-402"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "kyanja",
+  "city": "Kyanja",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "lira",
+  "city": "Lira",
+  "state": "Lira District",
+  "state_iso": "UG-307"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "lubowa",
+  "city": "Lubowa",
+  "state": "Wakiso District",
+  "state_iso": "UG-113"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "lugazi",
+  "city": "Lugazi",
+  "state": "Buikwe District",
+  "state_iso": "UG-117"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "luzira",
+  "city": "Luzira",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "mapeera-house",
+  "city": "Mapeera House",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "masaka",
+  "city": "Masaka",
+  "state": "Masaka District",
+  "state_iso": "UG-105"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "mbale-city",
+  "city": "Mbale City",
+  "state": "Mbale District",
+  "state_iso": "UG-209"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "mbarara-city",
+  "city": "Mbarara City",
+  "state": "Mbarara District",
+  "state_iso": "UG-410"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "moroto-town",
+  "city": "Moroto Town",
+  "state": "Moroto District",
+  "state_iso": "UG-308"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "naguru",
+  "city": "Naguru",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "nakaseke",
+  "city": "Nakaseke",
+  "state": "Nakaseke District",
+  "state_iso": "UG-116"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "nakasero",
+  "city": "Nakasero",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "namataba",
+  "city": "Namataba",
+  "state": "Mukono District",
+  "state_iso": "UG-108"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "nebbi",
+  "city": "Nebbi",
+  "state": "Nebbi District",
+  "state_iso": "UG-310"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "njeru",
+  "city": "Njeru",
+  "state": "Buikwe District",
+  "state_iso": "UG-117"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "nkozi",
+  "city": "Nkozi",
+  "state": "Mpigi District",
+  "state_iso": "UG-106"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "nsambya",
+  "city": "Nsambya",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "ntinda",
+  "city": "Ntinda",
+  "state": "Kampala Capital City",
+  "state_iso": "UG-102"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "rukungiri",
+  "city": "Rukungiri",
+  "state": "Rukungiri District",
+  "state_iso": "UG-412"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "rushere",
+  "city": "Rushere",
+  "state": "Kiruhura District",
+  "state_iso": "UG-419"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "soroti",
+  "city": "Soroti",
+  "state": "Soroti District",
+  "state_iso": "UG-211"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "tororo",
+  "city": "Tororo",
+  "state": "Tororo District",
+  "state_iso": "UG-212"
+ },
+ {
+  "country_iso": "UG",
+  "city_slug": "zombo",
+  "city": "Zombo",
+  "state": "Zombo District",
+  "state_iso": "UG-330"
+ },
+ {
+  "country_iso": "ZM",
+  "city_slug": "kabwe",
+  "city": "Kabwe",
+  "state": "Central Province",
+  "state_iso": "ZM-02"
+ },
+ {
+  "country_iso": "ZM",
+  "city_slug": "kasama",
+  "city": "Kasama",
+  "state": "Northern Province",
+  "state_iso": "ZM-05"
+ },
+ {
+  "country_iso": "ZM",
+  "city_slug": "kitwe",
+  "city": "Kitwe",
+  "state": "Copperbelt Province",
+  "state_iso": "ZM-08"
+ },
+ {
+  "country_iso": "ZM",
+  "city_slug": "livingstone",
+  "city": "Livingstone",
+  "state": "Southern Province",
+  "state_iso": "ZM-07"
+ },
+ {
+  "country_iso": "ZM",
+  "city_slug": "lusaka",
+  "city": "Lusaka",
+  "state": "Lusaka Province",
+  "state_iso": "ZM-09"
+ },
+ {
+  "country_iso": "ZM",
+  "city_slug": "monze",
+  "city": "Monze",
+  "state": "Southern Province",
+  "state_iso": "ZM-07"
+ },
+ {
+  "country_iso": "ZM",
+  "city_slug": "ndola",
+  "city": "Ndola",
+  "state": "Copperbelt Province",
+  "state_iso": "ZM-08"
+ },
+ {
+  "country_iso": "ZM",
+  "city_slug": "nkana",
+  "city": "Nkana",
+  "state": "Copperbelt Province",
+  "state_iso": "ZM-08"
+ },
+ {
+  "country_iso": "ZM",
+  "city_slug": "ridgeway",
+  "city": "Ridgeway",
+  "state": "Lusaka Province",
+  "state_iso": "ZM-09"
+ },
+ {
+  "country_iso": "ZW",
+  "city_slug": "bindura",
+  "city": "Bindura",
+  "state": "Mashonaland Central Province",
+  "state_iso": "ZW-MC"
+ },
+ {
+  "country_iso": "ZW",
+  "city_slug": "bulawayo",
+  "city": "Bulawayo",
+  "state": "Bulawayo Province",
+  "state_iso": "ZW-BU"
+ },
+ {
+  "country_iso": "ZW",
+  "city_slug": "chinhoyi",
+  "city": "Chinhoyi",
+  "state": "Mashonaland West Province",
+  "state_iso": "ZW-MW"
+ },
+ {
+  "country_iso": "ZW",
+  "city_slug": "gwanda",
+  "city": "Gwanda",
+  "state": "Matabeleland South Province",
+  "state_iso": "ZW-MS"
+ },
+ {
+  "country_iso": "ZW",
+  "city_slug": "gweru",
+  "city": "Gweru",
+  "state": "Midlands Province",
+  "state_iso": "ZW-MI"
+ },
+ {
+  "country_iso": "ZW",
+  "city_slug": "masvingo",
+  "city": "Masvingo",
+  "state": "Masvingo Province",
+  "state_iso": "ZW-MV"
+ },
+ {
+  "country_iso": "ZW",
+  "city_slug": "mount-darwin",
+  "city": "Mount Darwin",
+  "state": "Mashonaland Central Province",
+  "state_iso": "ZW-MC"
+ },
+ {
+  "country_iso": "ZW",
+  "city_slug": "mutare",
+  "city": "Mutare",
+  "state": "Manicaland Province",
+  "state_iso": "ZW-MA"
+ },
+ {
+  "country_iso": "ZW",
+  "city_slug": "victoria-falls",
+  "city": "Victoria Falls",
+  "state": "Matabeleland North Province",
+  "state_iso": "ZW-MN"
+ }
 ]
