@@ -248,7 +248,7 @@ return array(
 		),
 		'wiw_add_profile'               => array(
 			'source' => 'plugin',
-			'roles'  => $wiw_edit,
+			'roles'  => $wiw_all,
 		),
 		'wiw_manage_awards'             => array(
 			'source' => 'plugin',

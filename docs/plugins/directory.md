@@ -56,7 +56,7 @@ The state table in the earlier design also held trust and sponsored columns. The
 | `assign_terms` | Core | yes | yes | yes |
 | `manage_terms`, `edit_terms`, `delete_terms` | Core | no | yes | yes |
 | `wiw_view_sources` | Plugin | yes | yes | yes |
-| `wiw_add_profile` | Plugin | no | yes | yes (grantable) |
+| `wiw_add_profile` | Plugin | yes (from 0.3.6; migration 2026112710 grants it to the existing role; someone else must approve what a reviewer adds) | yes | yes (grantable) |
 | `wiw_receive_enquiries` | Plugin | no | no | yes (grantable) |
 
 ## Public read models and endpoints

@@ -44,7 +44,7 @@ final class CapabilityCatalogueTest extends TestCase {
 		$c = new CapabilityCatalogue();
 		$this->assertContains( 'wiw_add_profile', $c->for_bundle( 'editor' ) );
 		$this->assertContains( 'wiw_add_profile', $c->for_bundle( 'administrator' ) );
-		$this->assertNotContains( 'wiw_add_profile', $c->for_bundle( 'reviewer' ) );
+		$this->assertContains( 'wiw_add_profile', $c->for_bundle( 'reviewer' ), 'a reviewer may add a profile; someone else approves it (owner, 2026-11-27)' );
 		$this->assertNotContains( 'wiw_add_profile', $c->fixed() );
 	}
 
