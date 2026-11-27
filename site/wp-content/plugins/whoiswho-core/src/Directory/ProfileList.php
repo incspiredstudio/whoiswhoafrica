@@ -236,8 +236,9 @@ final class ProfileList {
 	}
 
 	/**
-	 * Term taxonomy ids for a filter slug. A country includes its cities and a sector its industries; the city filter takes only
-	 * city terms and the country filter only country or body terms.
+	 * Term taxonomy ids for a filter slug. A country includes every place under it (its states and their cities, and the cities
+	 * filed directly under it; REQ-009 as amended 2026-11-27) and a sector its industries; the city filter takes only city terms
+	 * and the country filter only country or body terms.
 	 *
 	 * @param string $filter Filter name.
 	 * @param string $slug   Term slug.
@@ -252,12 +253,14 @@ final class ProfileList {
 		}
 		if ( Taxonomies::PLACE === $taxonomy ) {
 			$kind = (string) get_term_meta( $term->term_id, Taxonomies::META_KIND, true );
-			if ( ( 'country' === $filter ) === ( Taxonomies::KIND_CITY === $kind ) ) {
+			$top  = Places::is_top_kind( $kind ) || ( '' === $kind && 0 === (int) $term->parent );
+			if ( 'country' === $filter ? ! $top : Taxonomies::KIND_CITY !== $kind ) {
 				return array();
 			}
 		}
 		$ids = array( (int) $term->term_taxonomy_id );
 		if ( 'country' === $filter || 'industry' === $filter ) {
+			// get_term_children() walks every level, so a city under a state under the country is included.
 			$children = get_term_children( $term->term_id, $taxonomy );
 			foreach ( is_array( $children ) ? $children : array() as $child_id ) {
 				$child = get_term( (int) $child_id, $taxonomy );

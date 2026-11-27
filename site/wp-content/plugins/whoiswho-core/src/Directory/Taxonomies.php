@@ -1,7 +1,8 @@
 <?php
 /**
  * Registers the controlled-list taxonomies (REQ-009 as amended 2026-11-14): the industry tree (sectors at the top, their industries
- * under them, and the Unclassified term), profession, organisation type and place (country, then city). The flat sector taxonomy
+ * under them, and the Unclassified term), profession, organisation type and place (country, then an optional state, then city; REQ-009
+ * as amended 2026-11-27). The flat sector taxonomy
  * is retired: it stays registered without any screen, so the upgrade migration can read and empty it, and nothing public uses it.
  *
  * Term capabilities use the generic names the role catalogue defines: Reviewers hold assign_terms only, Editors and
@@ -30,6 +31,12 @@ final class Taxonomies {
 	public const KIND_COUNTRY = 'country';
 	public const KIND_BODY    = 'body';
 	public const KIND_CITY    = 'city';
+	public const KIND_STATE   = 'state';
+
+	/**
+	 * Every place kind.
+	 */
+	public const PLACE_KINDS = array( self::KIND_COUNTRY, self::KIND_STATE, self::KIND_CITY, self::KIND_BODY );
 
 	/**
 	 * All taxonomy names in use (the retired sector taxonomy is not one of them).
@@ -100,7 +107,7 @@ final class Taxonomies {
 				'type'              => 'string',
 				'single'            => true,
 				'show_in_rest'      => false,
-				'sanitize_callback' => static fn ( $value ): string => strtoupper( substr( preg_replace( '/[^A-Za-z]/', '', (string) $value ), 0, 3 ) ),
+				'sanitize_callback' => array( self::class, 'sanitize_code' ),
 			)
 		);
 		register_term_meta(
@@ -110,9 +117,23 @@ final class Taxonomies {
 				'type'              => 'string',
 				'single'            => true,
 				'show_in_rest'      => false,
-				'sanitize_callback' => static fn ( $value ): string => in_array( $value, array( self::KIND_COUNTRY, self::KIND_BODY, self::KIND_CITY ), true ) ? (string) $value : self::KIND_CITY,
+				'sanitize_callback' => static fn ( $value ): string => in_array( $value, self::PLACE_KINDS, true ) ? (string) $value : self::KIND_CITY,
 			)
 		);
+	}
+
+	/**
+	 * A place code as stored: an ISO 3166-1 country code (two letters, or PAN), or an ISO 3166-2 state code such as NG-LA (two
+	 * letters, a hyphen, one to three letters or digits). Anything else keeps its first three letters, as before.
+	 *
+	 * @param mixed $value Raw value.
+	 */
+	public static function sanitize_code( $value ): string {
+		$value = strtoupper( trim( is_scalar( $value ) ? (string) $value : '' ) );
+		if ( 1 === preg_match( '/^[A-Z]{2}-[A-Z0-9]{1,3}$/', $value ) ) {
+			return $value;
+		}
+		return substr( (string) preg_replace( '/[^A-Z]/', '', $value ), 0, 3 );
 	}
 
 	/**

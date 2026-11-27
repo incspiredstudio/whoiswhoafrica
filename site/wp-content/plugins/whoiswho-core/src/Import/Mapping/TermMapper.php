@@ -9,7 +9,9 @@
  * to "other"; the primary country is the record's `country`.
  *
  * An unknown head office city is added on import as a city under the record's primary country (never under Pan-African, never
- * a value that is a country name or code). Only a city with no country to file it under is listed in the dry run for mapping.
+ * a value that is a country name or code), never refused. A known city is found anywhere under the country: directly under it or
+ * under one of its states (Country > State > City, REQ-009 as amended 2026-11-27); the import format is unchanged and never names
+ * a state. Only a city with no country to file it under is listed in the dry run for mapping.
  *
  * @package WhoIsWho
  */
@@ -21,6 +23,7 @@ namespace WhoIsWho\Core\Import\Mapping;
 use WhoIsWho\Core\Directory\Classification;
 use WhoIsWho\Core\Directory\IsoCountries;
 use WhoIsWho\Core\Directory\PlaceSeeder;
+use WhoIsWho\Core\Directory\Places;
 use WhoIsWho\Core\Directory\Taxonomies;
 use WhoIsWho\Core\Platform\Audit\AuditLogger;
 
@@ -118,16 +121,17 @@ final class TermMapper {
 		if ( null === $country ) {
 			return null;
 		}
-		$name     = self::city_name( $value );
-		$children = get_terms(
+		$name = self::city_name( $value );
+		// Every place under the country, states and their cities included: a city the backfill moved under its state is still found.
+		$under = get_terms(
 			array(
 				'taxonomy'   => Taxonomies::PLACE,
 				'hide_empty' => false,
-				'parent'     => $country,
+				'child_of'   => $country,
 			)
 		);
-		foreach ( is_array( $children ) ? $children : array() as $term ) {
-			if ( $term instanceof \WP_Term && self::normalise( html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ) ) === self::normalise( $name ) ) {
+		foreach ( is_array( $under ) ? $under : array() as $term ) {
+			if ( $term instanceof \WP_Term && Taxonomies::KIND_CITY === Places::kind( (int) $term->term_id ) && self::normalise( html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ) ) === self::normalise( $name ) ) {
 				return (int) $term->term_id;
 			}
 		}

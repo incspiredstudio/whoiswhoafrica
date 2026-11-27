@@ -146,8 +146,11 @@ if ( ! function_exists( 'wiw_directory_filter_options' ) ) {
 		}
 		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
 			if ( Taxonomies::PLACE === $taxonomy ) {
+				// Country > State > City (REQ-009 as amended 2026-11-27): the country filter offers countries and the Pan-African
+				// body only, the city filter cities only; a state is neither (its cities are listed under their country).
 				$kind  = (string) get_term_meta( $term->term_id, Taxonomies::META_KIND, true );
-				$match = 'city' === $filter ? Taxonomies::KIND_CITY === $kind : Taxonomies::KIND_CITY !== $kind;
+				$top   = in_array( $kind, array( Taxonomies::KIND_COUNTRY, Taxonomies::KIND_BODY ), true ) || ( '' === $kind && 0 === (int) $term->parent );
+				$match = 'city' === $filter ? Taxonomies::KIND_CITY === $kind : $top;
 				if ( ! $match ) {
 					continue;
 				}

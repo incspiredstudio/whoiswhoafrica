@@ -138,16 +138,16 @@ final class AddProfileService {
 	/**
 	 * Write the profile inside the transaction.
 	 *
-	 * @param string                                                                                       $type         Entity type.
-	 * @param string                                                                                       $name         Name.
-	 * @param array<string, mixed>                                                                         $fields       Fields.
-	 * @param string[]                                                                                     $sources      Sources.
-	 * @param int                                                                                          $country      Country term.
-	 * @param array<string, string>                                                                        $external_ids Identifiers.
-	 * @param array<string, mixed>                                                                         $image        Image.
-	 * @param int                                                                                          $actor        Staff member.
-	 * @param bool                                                                                         $override     Create anyway.
-	 * @param array{primary_industry: int, industries: int[], org_type: int, country: int, city: int}|null $classification Checked classification.
+	 * @param string                                                                                                   $type         Entity type.
+	 * @param string                                                                                                   $name         Name.
+	 * @param array<string, mixed>                                                                                     $fields       Fields.
+	 * @param string[]                                                                                                 $sources      Sources.
+	 * @param int                                                                                                      $country      Country term.
+	 * @param array<string, string>                                                                                    $external_ids Identifiers.
+	 * @param array<string, mixed>                                                                                     $image        Image.
+	 * @param int                                                                                                      $actor        Staff member.
+	 * @param bool                                                                                                     $override     Create anyway.
+	 * @param array{primary_industry: int, industries: int[], org_type: int, country: int, state: int, city: int}|null $classification Checked classification.
 	 * @throws \RuntimeException When the post cannot be created.
 	 */
 	private function write( string $type, string $name, array $fields, array $sources, int $country, array $external_ids, array $image, int $actor, bool $override, ?array $classification = null ): int {

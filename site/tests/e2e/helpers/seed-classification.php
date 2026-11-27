@@ -2,7 +2,8 @@
 /**
  * Seeds a small fictional classification tree for the classification admin browser test, or removes it with "remove": a sector
  * "E2E Sector" with the industries "E2E Oil" and "E2E Power", an organisation type "E2E Company", a city "E2E City" under Nigeria,
- * and the fixed "unclassified" industry when the site has none yet. Idempotent and safe to run from two browser projects at once:
+ * a state "E2E State" under Nigeria with the city "E2E State City" under it (Country > State > City, REQ-009 as amended
+ * 2026-11-27), and the fixed "unclassified" industry when the site has none yet. Idempotent and safe to run from two browser projects at once:
  * an existing term (found by name under its parent, so a renamed slug is fine) is reused. TEST ENVIRONMENT ONLY: refuses unless the site is local and WIW_E2E_TEST_MODE=1. Prints one line of JSON with the term ids.
  *
  * @package WhoIsWho
@@ -76,6 +77,10 @@ $wiw_company = $wiw_make( 'E2E Company', Taxonomies::ORG_TYPE, 0, 'e2e-company' 
 $wiw_nigeria = (int) ( new PlaceSeeder() )->find_country( 'NG' );
 $wiw_city    = $wiw_make( 'E2E City', Taxonomies::PLACE, $wiw_nigeria, 'e2e-city' );
 update_term_meta( $wiw_city, Taxonomies::META_KIND, Taxonomies::KIND_CITY );
+$wiw_state = $wiw_make( 'E2E State', Taxonomies::PLACE, $wiw_nigeria, 'e2e-state' );
+update_term_meta( $wiw_state, Taxonomies::META_KIND, Taxonomies::KIND_STATE );
+$wiw_state_city = $wiw_make( 'E2E State City', Taxonomies::PLACE, $wiw_state, 'e2e-state-city' );
+update_term_meta( $wiw_state_city, Taxonomies::META_KIND, Taxonomies::KIND_CITY );
 
 echo wp_json_encode(
 	array(
@@ -86,5 +91,7 @@ echo wp_json_encode(
 		'company'      => $wiw_company,
 		'nigeria'      => $wiw_nigeria,
 		'city'         => $wiw_city,
+		'state'        => $wiw_state,
+		'state_city'   => $wiw_state_city,
 	)
 ) . "\n";

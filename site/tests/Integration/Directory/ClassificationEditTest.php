@@ -185,6 +185,7 @@ final class ClassificationEditTest extends TestCase {
 				'industries'       => array( $this->t['power'] ),
 				'org_type'         => $this->t['bank'],
 				'country'          => $this->t['ng'],
+				'state'            => 0,
 				'city'             => $this->t['lagos'],
 			),
 			$over
@@ -301,7 +302,7 @@ final class ClassificationEditTest extends TestCase {
 		$this->assertMatchesRegularExpression( '#<optgroup label="Energy [a-z0-9]+">#', $html, 'industries are grouped by sector' );
 		$this->assertMatchesRegularExpression( '#<input type="checkbox" name="cls_industries\[\]" value="' . $this->t['power'] . '" checked="checked" />#', $html, 'the profile\'s own extra is a chip' );
 		$this->assertSame( 1, substr_count( $html, 'type="checkbox" name="cls_industries[]"' ), 'only the profile\'s own extras are chips' );
-		$this->assertMatchesRegularExpression( '#<option value="' . $this->t['lagos'] . '" selected=\'selected\'>#', $html );
+		$this->assertMatchesRegularExpression( '#<option value="' . $this->t['lagos'] . '" data-wiw-state="0" data-wiw-name="[^"]+" selected=\'selected\'>#', $html );
 		$this->assertMatchesRegularExpression( '#<optgroup label="Testnigeria [a-z0-9]+" data-wiw-country="' . $this->t['ng'] . '">#', $html, 'cities are grouped by country' );
 	}
 
@@ -314,6 +315,7 @@ final class ClassificationEditTest extends TestCase {
 				'industries'       => array( 8, 9 ),
 				'org_type'         => 3,
 				'country'          => 2,
+				'state'            => 0,
 				'city'             => 0,
 			),
 			$picker->from_request(

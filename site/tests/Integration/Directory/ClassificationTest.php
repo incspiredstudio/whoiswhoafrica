@@ -265,6 +265,7 @@ final class ClassificationTest extends TestCase {
 		$this->assertSame(
 			array(
 				'city'    => null,
+				'state'   => null,
 				'country' => 'Nigeria',
 			),
 			$profile->place()

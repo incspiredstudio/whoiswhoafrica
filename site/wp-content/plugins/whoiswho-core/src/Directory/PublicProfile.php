@@ -360,24 +360,35 @@ final class PublicProfile {
 	}
 
 	/**
-	 * The city and the primary country as plain-text names, or null when the profile has neither.
+	 * The city, its state and the primary country as plain-text names, or null when the profile has none of them (REQ-009 as
+	 * amended 2026-11-27). The state is the city's state (a city may sit under a state or directly under its country), else a
+	 * state term on the profile itself; null when there is none.
 	 *
-	 * @return array{city: string|null, country: string|null}|null
+	 * @return array{city: string|null, state: string|null, country: string|null}|null
 	 */
 	public function place(): ?array {
-		$city = null;
+		$city  = null;
+		$state = null;
 		foreach ( $this->terms( Taxonomies::PLACE ) as $term ) {
-			if ( Taxonomies::KIND_CITY === (string) get_term_meta( $term->term_id, Taxonomies::META_KIND, true ) ) {
-				$city = self::term_name( $term );
-				break;
+			$kind = Places::kind( (int) $term->term_id );
+			if ( Taxonomies::KIND_CITY === $kind && null === $city ) {
+				$city = $term;
+			} elseif ( Taxonomies::KIND_STATE === $kind && null === $state ) {
+				$state = $term;
 			}
 		}
+		if ( null !== $city ) {
+			$own   = Places::state_of( (int) $city->term_id );
+			$found = null === $own ? null : get_term( $own, Taxonomies::PLACE );
+			$state = $found instanceof \WP_Term ? $found : null;
+		}
 		$country = $this->primary_country_term();
-		if ( null === $city && null === $country ) {
+		if ( null === $city && null === $state && null === $country ) {
 			return null;
 		}
 		return array(
-			'city'    => $city,
+			'city'    => null === $city ? null : self::term_name( $city ),
+			'state'   => null === $state ? null : self::term_name( $state ),
 			'country' => null === $country ? null : self::term_name( $country ),
 		);
 	}
@@ -401,7 +412,8 @@ final class PublicProfile {
 	}
 
 	/**
-	 * The primary country (or the Pan-African body): the stored primary, else the top-level place of the first place term.
+	 * The primary country (or the Pan-African body): the stored primary, else the country-kind ancestor of the first place term
+	 * (through its state, if any).
 	 */
 	private function primary_country_term(): ?\WP_Term {
 		$id   = (int) get_post_meta( $this->id, Classification::PRIMARY_COUNTRY_META, true );
@@ -410,7 +422,7 @@ final class PublicProfile {
 			return $term;
 		}
 		foreach ( $this->terms( Taxonomies::PLACE ) as $candidate ) {
-			$top  = ( new ProfileClassifier() )->country_of( $candidate->term_id );
+			$top  = Places::country_of( (int) $candidate->term_id );
 			$term = null === $top ? null : get_term( $top, Taxonomies::PLACE );
 			if ( $term instanceof \WP_Term ) {
 				return $term;
