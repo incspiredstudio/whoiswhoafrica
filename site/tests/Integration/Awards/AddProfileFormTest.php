@@ -172,7 +172,7 @@ final class AddProfileFormTest extends WpTestCase {
 		$this->assertStringContainsString( 'return=nominations', $html );
 		$this->assertStringContainsString( 'Nobody', $html );
 
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'wiw_reviewer' ) ) );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'wiw_profile_owner' ) ) );
 		$this->assertStringNotContainsString( 'wiw-create-profile', $this->form()->html( 'Nobody Anywhere' ), 'only for a user who may add profiles' );
 	}
 
