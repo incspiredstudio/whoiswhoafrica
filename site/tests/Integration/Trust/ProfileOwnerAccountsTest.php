@@ -50,8 +50,15 @@ final class ProfileOwnerAccountsTest extends WpTestCase {
 	 */
 	private array $sent = array();
 
+	/**
+	 * The last audit row before this test, so other tests' rows (the audit log is append-only) are not counted.
+	 */
+	private int $audit_floor = 0;
+
 	protected function setUp(): void {
 		parent::setUp();
+		global $wpdb;
+		$this->audit_floor = (int) $wpdb->get_var( "SELECT COALESCE(MAX(id),0) FROM {$wpdb->prefix}wiw_audit_log" ); // phpcs:ignore WordPress.DB
 		( new Runner( dirname( __DIR__, 3 ) . '/wp-content/plugins/whoiswho-core/migrations', false, false ) )->run();
 		if ( ! post_type_exists( ProfileType::POST_TYPE ) ) {
 			( new ProfileType() )->register();
@@ -198,7 +205,7 @@ final class ProfileOwnerAccountsTest extends WpTestCase {
 	 */
 	private function audit( string $action ): array {
 		global $wpdb;
-		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}wiw_audit_log WHERE action = %s ORDER BY id ASC", $action ), ARRAY_A ); // phpcs:ignore WordPress.DB, WordPress.DB.PreparedSQL.NotPrepared -- fixed table name.
+		return (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}wiw_audit_log WHERE action = %s AND id > %d ORDER BY id ASC", $action, $this->audit_floor ), ARRAY_A ); // phpcs:ignore WordPress.DB, WordPress.DB.PreparedSQL.NotPrepared -- fixed table name.
 	}
 
 	public function test_REQ_274_owner_role_has_only_read_and_own_profiles_and_no_admin_capability(): void {

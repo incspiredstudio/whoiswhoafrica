@@ -72,6 +72,15 @@ The state table in the earlier design also held trust and sponsored columns. The
 | `POST /enquire/{slug}` | Relays an enquiry to the owner without exposing their email. Rate-limited and spam-checked |
 | `/sitemap.xml` | Built from the read model on request, cached five minutes, purged on unpublish |
 
+## Join form (REQ-277, D-079)
+
+| Piece | Behaviour |
+|---|---|
+| `POST /join` | `Directory\Join\JoinIntake` through `Compliance\Forms\FormRoutes`: `JoinValidator`, the picture check, the bot challenge, token and throttles, then a Draft profile (origin `join`, provenance method `self`) with the fields, main industry (Unclassified for "not sure") and country, the photo or logo, the sender's email and phone as private contact details, and `_wiw_join_submission` (PII catalogue). Possible duplicates are flagged as for Add profile |
+| Emails | `profile_received` to the sender; `join_received` to `wiw_review_records`; `profile_approved` and the Set your password email on publish; `profile_rejected` with the reason on decline |
+| Edit profile panel | `Directory\Admin\JoinPanel`: the sender, the duplicates, Publish and make them the owner, Decline (action `wiw_join_decline`, `wiw_review_records`) |
+| Owner handover | `Trust\JoinOwnership` on `wiw_profile_state_changed` to a public state: marks it claimed and assigns a Profile owner account, once |
+
 ## Jobs, hooks and events
 
 | Trigger | Action |

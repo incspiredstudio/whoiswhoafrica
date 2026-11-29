@@ -80,6 +80,7 @@ final class ProfilesScreen {
 		$result  = ( new ProfilesQuery() )->run( $filters, 1, 1 );
 
 		echo '<div class="wrap wiw-staff"><h1 class="wp-heading-inline">' . esc_html__( 'Profiles', 'whoiswho' ) . '</h1>' . ( current_user_can( AddProfileScreen::CAPABILITY ) ? ' <a class="page-title-action" href="' . esc_url( AddProfileScreen::url() ) . '">' . esc_html__( 'Add profile', 'whoiswho' ) . '</a>' : '' ) . '<hr class="wp-header-end" />'; // phpcs:ignore WordPress.WP.Capabilities.Unknown -- listed in config/capabilities.php.
+		echo JoinPanel::notice(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in notice().
 		echo PublishDraft::notice(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in notice().
 		$this->views( $filters );
 		$this->filter_form( $filters );
@@ -119,6 +120,7 @@ final class ProfilesScreen {
 			}
 			$views[] = array( $label, $count, add_query_arg( 'state', $code, $all ), ! $needs && $code === $state );
 		}
+		$views[] = array( __( 'Join form', 'whoiswho' ), $query->count( array( 'origin' => 'join' ) ), add_query_arg( 'origin', 'join', $all ), ! $needs && 'join' === ( $filters['origin'] ?? '' ) );
 		$views[] = array( __( 'Needs classification', 'whoiswho' ), $query->count( array( ProfilesQuery::CLASSIFICATION => ProfilesQuery::NEEDS ) ), add_query_arg( ProfilesQuery::CLASSIFICATION, ProfilesQuery::NEEDS, $all ), $needs );
 		$items   = array();
 		$last    = count( $views ) - 1;

@@ -81,6 +81,7 @@ final class Labels {
 			'manual'        => __( 'Added by hand', 'whoiswho' ),
 			'customer'      => __( 'Invited customer', 'whoiswho' ),
 			'complimentary' => __( 'Complimentary listing', 'whoiswho' ),
+			'join'          => __( 'Join form', 'whoiswho' ),
 		);
 		return '' === $code ? '' : ( $labels[ $code ] ?? self::humanise( $code ) );
 	}
@@ -96,6 +97,7 @@ final class Labels {
 			'edit'   => __( 'Staff edit', 'whoiswho' ),
 			'manual' => __( 'Entered by hand', 'whoiswho' ),
 			'ai'     => __( 'AI draft', 'whoiswho' ),
+			'self'   => __( 'Given by the person (Join form)', 'whoiswho' ),
 		);
 		return '' === $code ? '' : ( $labels[ $code ] ?? self::humanise( $code ) );
 	}

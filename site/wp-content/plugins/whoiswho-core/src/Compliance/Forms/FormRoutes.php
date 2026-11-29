@@ -1,6 +1,6 @@
 <?php
 /**
- * The public POST routes for the claim, Get listed and contact forms (REQ-251, REQ-177, REQ-039, REQ-058, REQ-081, REQ-122).
+ * The public POST routes for the claim, Get listed, contact and Join (REQ-277) forms (REQ-251, REQ-177, REQ-039, REQ-058, REQ-081, REQ-122).
  * POST /claim/{slug}, POST /subscribe (the Get listed lead) and POST /contact each read the form once through FormInput, call the
  * service that validates, protects and stores it, and answer: a 303 to the done page when the item was received, JSON when the
  * visitor asked for JSON, otherwise a 4xx status and the `wiw_public_form_result` action so the theme page can show the errors.
@@ -25,6 +25,8 @@ use WhoIsWho\Core\Compliance\Confirm\RequesterConfirmation;
 use WhoIsWho\Core\Compliance\Support\SupportItems;
 use WhoIsWho\Core\Content\Newsletter\NewsletterSignup;
 use WhoIsWho\Core\Content\Newsletter\SubscriberRepository;
+use WhoIsWho\Core\Directory\Join\JoinIntake;
+use WhoIsWho\Core\Platform\Admin\Request;
 use WhoIsWho\Core\Platform\Forms\FormGate;
 use WhoIsWho\Core\Platform\Forms\FormInput;
 use WhoIsWho\Core\Platform\Forms\FormToken;
@@ -59,6 +61,7 @@ final class FormRoutes {
 		'#^nominate/?$#'        => 'nomination',
 		'#^report/([^/]+)/?$#'  => 'report',
 		'#^data-rights/?$#'     => 'data_rights',
+		'#^join/?$#'            => 'join',
 	);
 
 	/**
@@ -98,6 +101,7 @@ final class FormRoutes {
 				'correction'       => static fn ( FormInput $input, string $ip, string $slug ): array => ( new RequestSubmission( new RequestIntake( new SupportItems(), $notifier, new RequesterConfirmation( new SupportItems(), SignedLinks::for_site() ) ), $protect ) )->correction( $slug, $input, $ip ),
 				'report'           => static fn ( FormInput $input, string $ip, string $slug ): array => ( new RequestSubmission( new RequestIntake( new SupportItems(), $notifier, new RequesterConfirmation( new SupportItems(), SignedLinks::for_site() ) ), $protect ) )->report( $slug, $input, $ip ),
 				'removal'          => static fn ( FormInput $input, string $ip, string $slug ): array => ( new RequestSubmission( new RequestIntake( new SupportItems(), $notifier, new RequesterConfirmation( new SupportItems(), SignedLinks::for_site() ) ), $protect ) )->removal( $slug, $input, $ip ),
+				'join'             => static fn ( FormInput $input, string $ip ): array => ( new JoinIntake( $protect, $notifier, $consent ) )->submit( $input, $ip, Request::from_globals()->file( 'image' ) ),
 				'data_rights'      => static fn ( FormInput $input, string $ip ): array => ( new DataRightsIntake( new SupportItems(), $notifier, $protect, SignedLinks::for_site() ) )->submit( $input, $ip ),
 				'newsletter'       => static fn ( FormInput $input, string $ip ): array => ( new NewsletterSignup( new SubscriberRepository(), $notifier, $protect ) )->submit( $input, $ip ),
 				'nomination_start' => static fn ( FormInput $input, string $ip ): array => ( new NominationIntake( $notifier, $protect_nm, SignedLinks::for_site(), CategoryService::for_site() ) )->begin( $input, $ip ),
@@ -207,7 +211,7 @@ final class FormRoutes {
 	 * @param array{form: string, reference: string} $result Dispatch result.
 	 */
 	public static function done_url( array $result ): string {
-		$kind = in_array( $result['form'], array( 'claim', 'newsletter', 'correction', 'removal', 'report', 'nomination', 'nomination_start', 'data_rights' ), true ) ? $result['form'] : 'enquiry';
+		$kind = in_array( $result['form'], array( 'claim', 'newsletter', 'correction', 'removal', 'report', 'nomination', 'nomination_start', 'data_rights', 'join' ), true ) ? $result['form'] : 'enquiry';
 		$url  = add_query_arg(
 			array(
 				'kind' => $kind,

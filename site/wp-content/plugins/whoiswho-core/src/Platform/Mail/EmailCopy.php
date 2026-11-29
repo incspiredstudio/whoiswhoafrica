@@ -32,6 +32,7 @@ final class EmailCopy {
 		Events::CLAIM_REMINDER          => array( 'wiw-claims', false ),
 		Events::CLAIM_RECEIVED          => array( 'wiw-claims', false ),
 		Events::STAFF_ITEM_NEEDS_ATTEND => array( 'wiw-review', false ),
+		Events::JOIN_RECEIVED           => array( 'wiw-profiles', false ),
 		Events::RENEWAL_REMINDER        => array( 'wiw-dashboard', false ),
 		Events::EXPIRY_REMINDER         => array( 'wiw-dashboard', false ),
 	);
@@ -68,9 +69,15 @@ final class EmailCopy {
 					'Our team checks every profile before it is shown. We will email you when it has been reviewed.',
 				),
 			),
+			Events::JOIN_RECEIVED           => array(
+				'heading' => 'A new profile is waiting for you',
+				'body'    => array( 'Someone has sent their profile through the Join form. It is a draft in the Profiles list, marked Join form, and nothing is public yet.' ),
+				'act'     => 'Open Profiles, Drafts, check the details and any possible duplicates, edit what is needed, then publish it or decline it.',
+			),
 			Events::PROFILE_APPROVED        => array(
 				'heading' => 'Your profile is approved',
 				'body'    => array( 'Good news: your profile has been reviewed and approved, and it can now be found in the directory.' ),
+				'cta'     => 'See your profile',
 			),
 			Events::PROFILE_REJECTED        => array(
 				'heading' => 'An update on your profile',

@@ -171,7 +171,7 @@ final class ProfilePanels {
 	 * @param array<string, mixed> $state State row.
 	 */
 	public function html( int $id, array $state ): string {
-		return '<div class="wiw-panels">' . $this->status( $state ) . $this->contact( $id ) . $this->enquiries( $id ) . $this->url_panel( $id )
+		return '<div class="wiw-panels">' . JoinPanel::html( $id, $state ) . $this->status( $state ) . $this->contact( $id ) . $this->enquiries( $id ) . $this->url_panel( $id )
 			. $this->sources( $id ) . $this->sync( $id ) . $this->history( $id ) . $this->notes( $id )
 			. self::card( __( 'Claim', 'whoiswho' ), '<p class="wiw-help">' . esc_html__( 'Nothing to show yet.', 'whoiswho' ) . '</p>' ) . '</div>';
 	}

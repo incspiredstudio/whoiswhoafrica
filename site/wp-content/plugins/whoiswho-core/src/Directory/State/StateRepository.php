@@ -49,7 +49,7 @@ class StateRepository {
 	/**
 	 * Origins.
 	 */
-	public const ORIGINS = array( 'import', 'customer', 'complimentary', 'nominee', 'manual' );
+	public const ORIGINS = array( 'import', 'customer', 'complimentary', 'nominee', 'manual', 'join' );
 
 	/**
 	 * Full table name.

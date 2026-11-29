@@ -53,6 +53,7 @@ final class Events {
 	public const TWO_FACTOR_REMINDER     = 'two_factor_reminder';
 	public const OWNER_SET_PASSWORD      = 'owner_set_password';
 	public const OWNER_RESET_PASSWORD    = 'owner_reset_password';
+	public const JOIN_RECEIVED           = 'join_received';
 
 	/**
 	 * Audience and placeholder subject by event.
@@ -76,6 +77,10 @@ final class Events {
 			self::PROFILE_RECEIVED        => array(
 				'audience' => 'public',
 				'subject'  => 'We received your profile',
+			),
+			self::JOIN_RECEIVED           => array(
+				'audience' => 'capability:wiw_review_records',
+				'subject'  => 'New profile from the Join form',
 			),
 			self::PROFILE_APPROVED        => array(
 				'audience' => 'public',

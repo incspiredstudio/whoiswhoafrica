@@ -107,9 +107,9 @@ if ( ! function_exists( 'wiw_nav_model' ) ) {
 					wiw_nav_link( '/contact/', __( 'Contact', 'whoiswho' ), __( 'Reach the team', 'whoiswho' ) ),
 				),
 				'more_title' => __( 'Work with us', 'whoiswho' ),
-				'more'       => array( wiw_nav_link( '/get-listed/', __( 'Get listed', 'whoiswho' ) ) ),
+				'more'       => array( wiw_nav_link( '/join/', __( 'Get listed', 'whoiswho' ) ) ),
 			),
-			'cta'       => wiw_nav_link( '/get-listed/', __( 'Get listed', 'whoiswho' ) ),
+			'cta'       => wiw_nav_link( '/join/', __( 'Get listed', 'whoiswho' ) ),
 			'footer'    => array(
 				__( 'Directory', 'whoiswho' )   => array(
 					wiw_nav_link( '/people/', __( 'People', 'whoiswho' ) ),
