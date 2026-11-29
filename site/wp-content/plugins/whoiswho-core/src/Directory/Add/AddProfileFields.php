@@ -37,10 +37,11 @@ final class AddProfileFields {
 	private const NOT_ON_FORM = array( 'name', 'current_organisation_ref', 'industry', 'sector', 'org_type', 'hq_city', 'field' );
 
 	/**
-	 * Allowlisted keys the staff forms (Add profile and Edit profile) no longer offer, at the owner's request (2026-11-27). They
-	 * stay allowlisted, so an import may still carry them and a stored value is kept (REQ-004, REQ-005).
+	 * Allowlisted keys the staff forms (Add profile and Edit profile) no longer offer, at the owner's request (licence, regulator
+	 * and mandate 2026-11-27; the current organisation and its import reference 2026-11-29). They stay allowlisted, so an import
+	 * may still carry them and a stored value is kept (REQ-003, REQ-004, REQ-005).
 	 */
-	public const OFF_STAFF_FORMS = array( 'licence_category', 'regulator', 'mandate' );
+	public const OFF_STAFF_FORMS = array( 'licence_category', 'regulator', 'mandate', 'current_organisation', 'current_organisation_ref' );
 
 	/**
 	 * The two kinds of profile staff choose between, each with its labels: stored entity type => label (REQ-004, REQ-005,

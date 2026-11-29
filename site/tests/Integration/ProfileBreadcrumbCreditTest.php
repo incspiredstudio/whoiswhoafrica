@@ -486,7 +486,7 @@ final class ProfileBreadcrumbCreditTest extends TestCase {
 	// ---------- key facts setting ----------
 
 	public function test_REQ_144_key_facts_are_hidden_by_default_with_no_heading_or_anchor(): void {
-		$profile = $this->profile( 'Factsmode Hidden', array( 'current_organisation' => 'Central Bank' ) );
+		$profile = $this->profile( 'Factsmode Hidden', array( 'current_title' => 'Central Bank' ) );
 		$this->assertSame( 'hidden', wiw_profile_key_facts_mode() );
 		$this->assertSame( '', trim( $this->render( 'template-parts/profile-facts', $profile ) ) );
 		ob_start();
@@ -499,7 +499,7 @@ final class ProfileBreadcrumbCreditTest extends TestCase {
 	}
 
 	public function test_REQ_144_show_renders_the_section_and_collapsed_renders_a_closed_details_at_the_foot(): void {
-		$profile = $this->profile( 'Factsmode Shown', array( 'current_organisation' => 'Central Bank' ) );
+		$profile = $this->profile( 'Factsmode Shown', array( 'current_title' => 'Central Bank' ) );
 		$this->setting( 'profile_key_facts', 'show' );
 		$shown = $this->render( 'template-parts/profile-facts', $profile );
 		$this->assertStringContainsString( '<section id="key-facts" aria-labelledby="key-facts-h">', $shown );

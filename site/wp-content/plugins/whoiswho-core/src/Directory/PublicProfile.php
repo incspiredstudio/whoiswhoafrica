@@ -149,7 +149,14 @@ final class PublicProfile {
 	public array $switched_on_details = array();
 
 	/**
-	 * Related organisation, only when that organisation is itself public: array{name: string, url: string}.
+	 * Fields that are stored (and still imported) but never shown publicly: no profile page, card, search text, share card or
+	 * structured data reads them (REQ-003 as amended 2026-11-29, owner). The stored values stay, so they can come back.
+	 */
+	public const HIDDEN_FACTS = array( 'current_organisation' );
+
+	/**
+	 * Related organisation (from the import's current_organisation_ref). Not shown since the current organisation was hidden on
+	 * 2026-11-29 (REQ-003), so it is always null.
 	 *
 	 * @var array<string, string>|null
 	 */
@@ -255,7 +262,7 @@ final class PublicProfile {
 		$profile->reviewed_at         = PubState::PUBLISHED_REVIEWED === $state && ! empty( $row['reviewed_at'] ) ? (string) $row['reviewed_at'] : null;
 		$profile->visibility_note     = $public ? null : 'Not public: ' . $state . '. Visitors see HTTP ' . $policy->status . '.';
 		$profile->facts               = self::facts( $id, (string) $row['entity_type'], $state );
-		$profile->organisation        = self::organisation( $profile );
+		$profile->organisation        = null;
 		$image                        = (int) get_post_meta( $id, self::IMAGE_META, true );
 		$profile->image_id            = $image > 0 ? $image : null;
 		$profile->share               = self::share( $profile );
@@ -560,7 +567,7 @@ final class PublicProfile {
 		$facts = array();
 		foreach ( array_keys( $allow->for_type( $type ) ) as $key ) {
 			$meta_key = FieldAllowlist::meta_key( $key );
-			if ( null === $meta_key || ! isset( $prov[ $key ] ) || ( 'summary' === $key && PubState::PUBLISHED_REVIEWED !== $state ) ) {
+			if ( null === $meta_key || in_array( $key, self::HIDDEN_FACTS, true ) || ! isset( $prov[ $key ] ) || ( 'summary' === $key && PubState::PUBLISHED_REVIEWED !== $state ) ) {
 				continue;
 			}
 			$raw = get_post_meta( $id, $meta_key, true );
@@ -580,29 +587,6 @@ final class PublicProfile {
 			);
 		}//end foreach
 		return $facts;
-	}
-
-	/**
-	 * The related organisation of a person, resolved now and returned only if that organisation is public.
-	 *
-	 * @param self $profile The person.
-	 * @return array<string, string>|null
-	 */
-	private static function organisation( self $profile ): ?array {
-		global $wpdb;
-		$ref = get_post_meta( $profile->id, FieldAllowlist::META_PREFIX . 'current_organisation_ref', true );
-		if ( ! is_string( $ref ) || '' === $ref ) {
-			return null;
-		}
-		$org_id = $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s LIMIT 1", self::RECORD_ID_META, $ref ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		if ( null === $org_id ) {
-			return null;
-		}
-		$org = self::find_by_id( (int) $org_id );
-		return null === $org ? null : array(
-			'name' => $org->name,
-			'url'  => $org->url,
-		);
 	}
 
 	/**

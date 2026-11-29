@@ -490,10 +490,11 @@ final class AddProfileTest extends TestCase {
 		$this->assertStringContainsString( 'disabled', $this->kind_tag( $html, 'person' ), 'the other kind is not submitted' );
 		$this->assertStringNotContainsString( 'disabled', $this->kind_tag( $html, 'organisation' ) );
 		// Each kind's own fields sit in its fieldset; the shared ones once, outside.
-		foreach ( array( 'f_current_title', 'f_current_organisation', 'f_lifespan' ) as $name ) {
+		foreach ( array( 'f_current_title', 'f_lifespan' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $person, $name );
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $org, $name );
 		}
+		$this->assertStringNotContainsString( 'name="f_current_organisation"', $html, 'Current organisation is off the form (owner, 2026-11-29)' );
 		foreach ( array( 'f_website', 'f_year_founded', 'f_summary', 'org_type', 'rc_number' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $org, $name );
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $person, $name );

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace WhoIsWho\Tests\Integration\Directory;
 
+use WhoIsWho\Core\Directory\Add\AddProfileFields;
 use WhoIsWho\Core\Directory\Admin\AddProfileScreen;
 use WhoIsWho\Core\Directory\Admin\ProfileEditScreen;
 use WhoIsWho\Core\Directory\Edit\EditRefused;
@@ -146,10 +147,15 @@ final class ProfileFormsGuidanceTest extends TestCase {
 				if ( 'individual' === $type && in_array( $key, array( 'bio', 'achievement', 'influence', 'legacy' ), true ) ) {
 					continue;
 				}
+				if ( in_array( $key, AddProfileFields::OFF_STAFF_FORMS, true ) ) {
+					$this->assertStringNotContainsString( 'name="f_' . $key . '"', $add, "{$key} is off the staff forms" );
+					continue;
+				}
 				$this->assertStringContainsString( '<p class="wiw-help" id="' . $id . '-help">' . esc_html( $text ) . '</p>', $add, "Add profile: {$key}" );
 				$this->assertMatchesRegularExpression( '#id="' . preg_quote( $id, '#' ) . '"[^>]*aria-describedby="[^"]*' . preg_quote( $id, '#' ) . '-help#', $add, "{$key} is described by its help" );
 			}
 		}
+		$this->assertStringNotContainsString( 'name="f_current_organisation_ref"', $add );
 		$this->assertStringContainsString( esc_html( self::HELP['organisation']['bio'] ), $add, 'the sections take the organisation lines by default' );
 
 		$person = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'individual' ) ) );
@@ -157,6 +163,11 @@ final class ProfileFormsGuidanceTest extends TestCase {
 
 		$edit = ( new ProfileEditScreen() )->html( new Request( array( 'profile_id' => $this->profile( 'individual' ) ) ) );
 		foreach ( self::HELP['individual'] as $key => $text ) {
+			if ( in_array( $key, AddProfileFields::OFF_STAFF_FORMS, true ) ) {
+				$this->assertStringNotContainsString( 'name="f_' . $key . '"', $edit, "{$key} is off Edit profile" );
+				continue;
+			}
+			$this->assertStringNotContainsString( 'name="f_current_organisation_ref"', $edit, 'the import reference is off Edit profile too' );
 			$this->assertStringContainsString( '<p class="wiw-help" id="wiw-f-' . $key . '-help">' . esc_html( $text ) . '</p>', $edit, "Edit profile: {$key}" );
 		}
 	}

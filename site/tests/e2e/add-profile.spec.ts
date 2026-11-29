@@ -32,7 +32,7 @@ test.describe("add a profile by hand", () => {
     const first = await country.locator("option").nth(1).getAttribute("value");
     await country.selectOption(first as string);
     await page.fill("#wiw-f-f_current_title", "Composer");
-    await page.fill("#wiw-f-f_current_organisation", "Fictional Orchestra");
+    await expect(page.locator("#wiw-f-f_current_organisation")).toHaveCount(0);
     await page.fill("#wiw-f-f_bio", "A fictional composer.\n\nSecond paragraph.");
     await page.fill("#wiw-f-f_legacy", "A fictional school of music.");
     await page.fill("#wiw-f-sources", "https://example.org/fictional-source");
