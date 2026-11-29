@@ -128,7 +128,7 @@ final class NominationsTable extends ListTable {
 	protected function columns(): array {
 		$columns = array(
 			'nominee'  => __( 'Nominee', 'whoiswho' ),
-			'category' => __( 'Category', 'whoiswho' ),
+			'category' => __( 'Award category', 'whoiswho' ),
 			'source'   => __( 'Source', 'whoiswho' ),
 		);
 		if ( current_user_can( NominationsScreen::CAP ) ) {

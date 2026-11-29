@@ -190,7 +190,7 @@ final class AddProfileForm {
 		);
 		$result        = ( new AddProfileValidator() )->validate( $input );
 		if ( ! $result->is_valid() ) {
-			return 'Choose a profile and a category, and check the Contact email.';
+			return 'Choose a profile and an award category, and check the Contact email.';
 		}
 		try {
 			$this->created = $this->service->add_profile( (int) $result->value( 'profile_id' ), (int) $result->value( 'category_id' ), $result->value( 'note' ), $result->value( 'contact_email' ) );
@@ -235,12 +235,12 @@ final class AddProfileForm {
 		$out .= $this->create_link( $query, $none );
 		$out .= Form::select(
 			'category_id',
-			__( 'Category', 'whoiswho' ),
+			__( 'Award category', 'whoiswho' ),
 			NominationsScreen::category_options( null, '', false ),
 			'',
 			array(
 				'id'          => 'wiw-f-nominee-category',
-				'placeholder' => __( 'Choose a category', 'whoiswho' ),
+				'placeholder' => __( 'Choose an award category', 'whoiswho' ),
 				'required'    => true,
 				'attrs'       => array( 'data-wiw-category' => '1' ),
 			)
@@ -371,7 +371,7 @@ final class AddProfileForm {
 			$body,
 			array(
 				'id'          => 'wiw-add-nominee',
-				'description' => __( 'Find an existing profile by name, then choose its category. It starts Nominated and Not live.', 'whoiswho' ),
+				'description' => __( 'Find an existing profile by name, then choose its award category. It starts Nominated and Not live.', 'whoiswho' ),
 			)
 		);
 	}

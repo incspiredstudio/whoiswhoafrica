@@ -314,7 +314,7 @@ final class NominationsScreen {
 		$out .= $this->filter_select( 'group', __( 'Award group', 'whoiswho' ), $groups, $filters['group'] ?? '' );
 
 		$chosen = $filters['group'] ?? '';
-		$out   .= '<label for="wiw-filter-category">' . esc_html__( 'Category', 'whoiswho' ) . '</label> <select id="wiw-filter-category" name="category" data-wiw-category-filter="1"><option value="">' . esc_html__( 'Any', 'whoiswho' ) . '</option>';
+		$out   .= '<label for="wiw-filter-category">' . esc_html__( 'Award category', 'whoiswho' ) . '</label> <select id="wiw-filter-category" name="category" data-wiw-category-filter="1"><option value="">' . esc_html__( 'Any', 'whoiswho' ) . '</option>';
 		foreach ( CategoryService::for_site()->grouped( true, true ) as $key => $data ) {
 			if ( array() === $data['categories'] ) {
 				continue;
