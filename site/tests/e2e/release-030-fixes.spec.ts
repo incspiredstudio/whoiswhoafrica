@@ -124,7 +124,7 @@ test.describe("0.3.0 release-test fixes", () => {
     const all = await page.goto(adminUrl("admin.php?page=wiw-profiles"));
     expect(all?.status()).toBe(200);
     await page.goto(
-      adminUrl("admin.php?page=wiw-profiles&classification=needs"),
+      adminUrl("admin.php?page=wiw-profiles&classification=needs&bulk=1"),
     );
     await expect(page.locator(".wiw-bulk-count")).toHaveText(
       published === 1
