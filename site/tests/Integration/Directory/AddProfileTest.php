@@ -495,7 +495,8 @@ final class AddProfileTest extends TestCase {
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $org, $name );
 		}
 		$this->assertStringNotContainsString( 'name="f_current_organisation"', $html, 'Current organisation is off the form (owner, 2026-11-29)' );
-		foreach ( array( 'f_website', 'f_year_founded', 'f_summary', 'org_type', 'rc_number' ) as $name ) {
+		$this->assertStringNotContainsString( 'name="f_summary"', $html, 'Summary is off the form (owner, 2026-11-29)' );
+		foreach ( array( 'f_website', 'f_year_founded', 'org_type', 'rc_number' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $org, $name );
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $person, $name );
 		}
@@ -552,8 +553,7 @@ final class AddProfileTest extends TestCase {
 		$this->assertStringContainsString( '>Organisation type *<', $html );
 		$this->assertStringContainsString( '>City (optional)<', $html );
 		foreach ( array(
-			'f_summary' => 2000,
-			'f_bio'     => 6000,
+			'f_bio' => 6000,
 		) as $name => $max ) {
 			$this->assertMatchesRegularExpression( '#<textarea[^>]*name="' . $name . '"[^>]*maxlength="' . $max . '"[^>]*data-wiw-count="wiw-count-' . $name . '"#', $html, $name );
 			$this->assertStringContainsString( 'id="wiw-count-' . $name . '"', $html, $name . ' counter' );

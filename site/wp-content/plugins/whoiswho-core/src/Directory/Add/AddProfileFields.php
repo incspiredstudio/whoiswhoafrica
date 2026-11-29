@@ -38,10 +38,10 @@ final class AddProfileFields {
 
 	/**
 	 * Allowlisted keys the staff forms (Add profile and Edit profile) no longer offer, at the owner's request (licence, regulator
-	 * and mandate 2026-11-27; the current organisation and its import reference 2026-11-29). They stay allowlisted, so an import
+	 * and mandate 2026-11-27; the current organisation, its import reference and the summary 2026-11-29). They stay allowlisted, so an import
 	 * may still carry them and a stored value is kept (REQ-003, REQ-004, REQ-005).
 	 */
-	public const OFF_STAFF_FORMS = array( 'licence_category', 'regulator', 'mandate', 'current_organisation', 'current_organisation_ref' );
+	public const OFF_STAFF_FORMS = array( 'licence_category', 'regulator', 'mandate', 'current_organisation', 'current_organisation_ref', 'summary' );
 
 	/**
 	 * The two kinds of profile staff choose between, each with its labels: stored entity type => label (REQ-004, REQ-005,

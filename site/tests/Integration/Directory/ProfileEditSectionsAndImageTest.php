@@ -194,7 +194,7 @@ final class ProfileEditSectionsAndImageTest extends TestCase {
 			$this->assertMatchesRegularExpression( '#id="wiw-count-f_' . $key . '"[^>]*>0 / 6000 characters<#', $person );
 		}
 		$org = $this->screen_html( $this->profile( 'organisation' ) );
-		$this->assertMatchesRegularExpression( '#<textarea[^>]*name="f_summary"[^>]*maxlength="2000"#', $org );
+		$this->assertStringNotContainsString( 'name="f_summary"', $org, 'summary is no longer on the staff forms (owner, 2026-11-29)' );
 		$this->assertStringNotContainsString( 'name="f_mandate"', $org, 'mandate is no longer on the staff forms (REQ-005)' );
 		$this->assertMatchesRegularExpression( '#<textarea[^>]*name="f_achievement"[^>]*maxlength="6000"#', $org );
 	}
