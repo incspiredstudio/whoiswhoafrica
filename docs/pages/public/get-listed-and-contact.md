@@ -4,9 +4,36 @@ These pages are how a person or organisation reaches the team: an enquiry about 
 
 Routes: `/subscribe` (V24, V25), `/contact` (V26, V27), `/invite/:token`, `/consent/:token` (O22, O23). Requirements: REQ-018, REQ-039, REQ-081, REQ-122, REQ-177 (requirements). Decisions: D-005, D-028 (decisions).
 
-## Get listed (`/subscribe`)
+## Join (`/join`, 2026-11-29)
 
-The header's "Get listed" button leads here. The page was called "Subscribe / Get Featured" in the brief. It is now "Get listed", because Featured applies only to stories (D-055).
+The header's and the home page's "Get listed" buttons lead to `/join` (D-079). It is also the one link the team puts in its outreach emails: everyone gets the same link (REQ-277).
+
+The page says how it works (fill in the form, a verifier checks it, then you get an email to set a password and can keep it up to date), that listing is free and that the email and phone stay private. It points people already in the directory to "Claim this profile" instead.
+
+**1. The profile**
+
+| Field | Notes |
+|---|---|
+| This profile is about | A person, or an organisation. Required. The form then shows only that kind's fields |
+| Full name | Required |
+| Current title | Person only, optional. "I founded or run my own business" lists them as an entrepreneur |
+| Kind of organisation | Organisation only: a business or an institution |
+| Year founded | Organisation only, optional, four digits |
+| Main industry | Required. The site's industries grouped by sector, or "Not sure: our team will choose" (Unclassified) |
+| Country | Required. The site's countries and Pan-African |
+| City | Optional, in words; the verifier sets the city on the profile |
+| Website | Optional, a full address |
+| About | Required, at least 80 characters; becomes the bio |
+| Key achievements | Optional |
+| Photo or logo | Optional, JPEG, PNG or WebP up to 2 MB |
+
+**2. About you** (private, only the team sees it): You are (the person or the organisation's own staff, or someone who represents them), your name, your role, your email (required; it becomes the sign-in), your phone (optional), a tick that the details are accurate and you may act for them, and consent with a link to the privacy notice.
+
+The form has the bot challenge, the form token and the throttles, and the bio and achievements are scanned for personal details (REQ-081, REQ-122, REQ-141). Sending it creates a **Draft** profile; nothing is public. The visitor lands on "Thank you: your profile is with our team" and gets an email "We received your profile". What staff do next is on [Review and publishing](../admin/review-and-publishing).
+
+## Get listed (`/get-listed`)
+
+This enquiry form stays for everything else (sponsored stories, media work, awards sponsorship); it is linked from the contact page. The page was called "Subscribe / Get Featured" in the brief. It is now "Get listed", because Featured applies only to stories (D-055).
 
 The page is an **enquiry form with some explanation, not a shop**. There are no packages, tiers, cart or checkout, and every listing has the same format (REQ-177, D-005, D-028). Money is agreed offline between the team and the customer.
 

@@ -547,6 +547,15 @@ return array(
 	),
 	array(
 		'kind'      => 'meta',
+		'name'      => '_wiw_join_submission',
+		'class'     => 'pii',
+		'retention' => 'permanent',
+		'export'    => 'include',
+		'erase'     => 'delete',
+		'note'      => 'Who sent a profile through the Join form (name, email, phone, role, city as typed) and its status (REQ-277); staff only.',
+	),
+	array(
+		'kind'      => 'meta',
 		'name'      => '_wiw_contact_details',
 		'class'     => 'pii',
 		'retention' => 'permanent',

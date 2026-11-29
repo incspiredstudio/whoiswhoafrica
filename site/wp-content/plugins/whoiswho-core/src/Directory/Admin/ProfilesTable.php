@@ -155,6 +155,9 @@ final class ProfilesTable extends ListTable {
 				$state = (string) $item['state'];
 				$tone  = 0 === strpos( $state, 'published_' ) ? 'success' : ( in_array( $state, array( 'unpublished', 'rejected', 'removed_suppressed' ), true ) ? 'danger' : 'neutral' );
 				$out   = self::pill( Labels::state( $state ), $tone );
+				if ( 'join' === (string) ( $item['origin'] ?? '' ) ) {
+					$out .= ' ' . self::pill( __( 'Join form', 'whoiswho' ), 'info' );
+				}
 				if ( ScanBlock::is_blocked( $id ) ) {
 					$out .= ' ' . self::pill( __( 'Flagged text', 'whoiswho' ), 'warning' );
 				}

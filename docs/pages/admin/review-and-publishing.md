@@ -62,6 +62,16 @@ The checklist in the prototype is five points: no allegations, litigation or rum
 
 Listing pages such as the home page, discover and industry pages show reviewed profiles only, so a pending name cannot be indexed through a list (REQ-218).
 
+## Join form submissions (2026-11-29)
+
+A profile sent through `/join` (REQ-277, D-079) arrives as a **Draft** with the origin **Join form**. Everyone with `wiw_review_records` (Reviewers, Editors and Administrators: the verifiers) gets an email "New profile from the Join form". In **Profiles**, the **Join form** view lists them, and each row has a Join form pill.
+
+On Edit profile, the **Sent through the Join form** panel shows who sent it (name, email, phone, whether they are the subject or represent them, their role), the city as they typed it, when it arrived, its status and any **possible duplicates** (profiles with a similar name, linked). The sender's email and phone are also the profile's private contact details. Each fact is recorded as "Given by the person (Join form)".
+
+1. Check the details and the duplicates, and edit what is needed (set the city and classification, tidy the bio, check the photo).
+2. **Publish and make them the owner** publishes it. The profile is marked claimed, a Profile owner account is created for the sender's email (or their existing owner account is used), and they get "Your profile is approved" with a link and the "Set your password" email. From then on their changes come to a verifier as pending changes. If the email belongs to a staff account, no account is made and the email stays as the contact only.
+3. Or **Decline** with a reason, written to the person: the draft is rejected and the reason is emailed to them. For a duplicate, decline and ask them to claim the existing profile.
+
 ## Duplicates
 
 Matching uses registration number, Wikidata ID, and a normalised name plus organisation plus location. A staff member merges. **Individuals are never merged automatically** (REQ-145, REQ-146).

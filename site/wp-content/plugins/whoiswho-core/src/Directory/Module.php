@@ -35,6 +35,8 @@ final class Module implements ModuleInterface {
 		Admin\ProfilesScreen::hooks();
 		Admin\TermMenus::hooks();
 		Admin\ProfileEditScreen::hooks();
+		Admin\JoinPanel::hooks();
+		Join\JoinSubmission::register();
 		Admin\AddProfileScreen::hooks();
 		Admin\TranslationsScreen::hooks();
 		( new Views\ViewCounter() )->register();

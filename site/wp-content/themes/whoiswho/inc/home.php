@@ -264,7 +264,7 @@ if ( ! function_exists( 'wiw_home_model' ) ) {
 					)
 					: array(
 						'label' => __( 'Get listed', 'whoiswho' ),
-						'url'   => home_url( '/get-listed/' ),
+						'url'   => home_url( '/join/' ),
 					),
 			),
 			'videos'     => wiw_home_hero_videos(),

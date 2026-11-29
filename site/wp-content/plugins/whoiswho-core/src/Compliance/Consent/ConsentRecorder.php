@@ -26,6 +26,7 @@ final class ConsentRecorder {
 	public const INVITATION         = 'invitation';
 	public const MARKETING_EMAIL    = 'marketing_email';
 	public const STORIES_NEWSLETTER = 'stories_newsletter';
+	public const JOIN               = 'join';
 
 	public const PURPOSES = array(
 		self::ENQUIRY,
@@ -34,6 +35,7 @@ final class ConsentRecorder {
 		self::INVITATION,
 		self::MARKETING_EMAIL,
 		self::STORIES_NEWSLETTER,
+		self::JOIN,
 	);
 
 	public const TABLE_DEFINITION = 'id bigint(20) unsigned NOT NULL AUTO_INCREMENT,

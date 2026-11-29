@@ -19,7 +19,7 @@ final class ProvenanceRepository {
 
 	public const CONFIDENCE = array( 'high', 'medium', 'low' );
 
-	public const METHODS = array( 'api', 'import', 'manual', 'ai' );
+	public const METHODS = array( 'api', 'import', 'manual', 'ai', 'self' );
 
 	/**
 	 * Full table name.

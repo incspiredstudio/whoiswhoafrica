@@ -55,7 +55,7 @@ final class HomeFrontPageTest extends WpTestCase {
 		$this->assertStringNotContainsString( 'Get listed', $hero );
 		$this->assertStringNotContainsString( 'Nominate someone', $hero );
 		$this->assertStringNotContainsString( '<a class="btn', $hero );
-		$this->assertStringContainsString( '/get-listed/', $out, 'the closing section still offers Get listed' );
+		$this->assertStringContainsString( '/join/', $out, 'the closing section still offers Get listed, which leads to the Join form (REQ-277)' );
 	}
 
 	public function test_REQ_259_the_primary_button_follows_the_nominations_switch(): void {

@@ -115,6 +115,28 @@ final class ContactSwitches {
 	}
 
 	/**
+	 * Store the sender's email and phone for a profile the Join form has just created (REQ-277, D-079). No capability is asked:
+	 * only JoinIntake calls it, inside the transaction that created the profile, and only a profile with no details yet is
+	 * written. They stay private, like every detail.
+	 *
+	 * @param int    $profile_id Profile.
+	 * @param string $email      Sender's email.
+	 * @param string $phone      Sender's phone, or empty.
+	 * @throws \RuntimeException When the profile already has details or a value is refused.
+	 */
+	public function set_from_join( int $profile_id, string $email, string $phone ): void {
+		foreach ( $this->all( $profile_id ) as $detail ) {
+			if ( '' !== $detail['value'] ) {
+				throw new \RuntimeException( 'This profile already has contact details.' );
+			}
+		}
+		$this->write_value( $profile_id, 'email', $email );
+		if ( '' !== trim( $phone ) ) {
+			$this->write_value( $profile_id, 'phone', $phone );
+		}
+	}
+
+	/**
 	 * Store a detail that a Reviewer has just approved as part of a pending revision (REQ-253). The approval service has already
 	 * checked wiw_review_records and that the approver is not the author, so the profile-edit capability, which a Reviewer does not
 	 * hold, is not asked for again; the same checks on the value apply.

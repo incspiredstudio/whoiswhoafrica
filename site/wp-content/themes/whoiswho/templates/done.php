@@ -42,6 +42,10 @@ if ( 'claim' === $wiw_kind ) {
 	$wiw_title = __( 'Check your email to continue', 'whoiswho' );
 	$wiw_text  = __( 'We sent you a link to confirm your email. Open it, then go back to the nomination form.', 'whoiswho' );
 	$wiw_ref   = '';
+} elseif ( 'join' === $wiw_kind ) {
+	$wiw_title = __( 'Thank you: your profile is with our team', 'whoiswho' );
+	$wiw_text  = __( 'We emailed you to confirm we have it. A verifier will check the details and may contact you. When it is published you will get an email to set a password, so you can keep it up to date.', 'whoiswho' );
+	$wiw_ref   = '';
 } elseif ( 'newsletter' === $wiw_kind ) {
 	$wiw_title = __( 'Check your email to finish signing up', 'whoiswho' );
 	$wiw_text  = __( 'We sent you a link to confirm. You are subscribed only after you use it. Every email has an unsubscribe link.', 'whoiswho' );

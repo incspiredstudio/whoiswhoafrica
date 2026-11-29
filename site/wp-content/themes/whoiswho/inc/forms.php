@@ -13,7 +13,7 @@ declare(strict_types=1);
 use WhoIsWho\Core\Platform\Forms\FormInput;
 
 const WIW_FORM_PAGE_VAR  = 'wiw_form_page';
-const WIW_FORM_RULES_OP  = 'wiw_theme_form_rules_7';
+const WIW_FORM_RULES_OP  = 'wiw_theme_form_rules_8';
 const WIW_CLAIM_SLUG_VAR = 'wiw_claim_slug';
 
 if ( ! function_exists( 'wiw_form_pages' ) ) {
@@ -59,6 +59,10 @@ if ( ! function_exists( 'wiw_form_pages' ) ) {
 			'data-rights' => array(
 				'template' => 'templates/data-rights.php',
 				'title'    => __( 'Your data rights', 'whoiswho' ),
+			),
+			'join'        => array(
+				'template' => 'templates/join.php',
+				'title'    => __( 'Join the directory', 'whoiswho' ),
 			),
 			'done'        => array(
 				'template' => 'templates/done.php',
@@ -156,11 +160,18 @@ if ( ! function_exists( 'wiw_form_error' ) ) {
 			return '';
 		}
 		$words = array(
-			'required'      => __( 'This is needed.', 'whoiswho' ),
-			'invalid_email' => __( 'Please check the email address.', 'whoiswho' ),
-			'invalid_name'  => __( 'Please check the name.', 'whoiswho' ),
-			'too_short'     => __( 'This is too short.', 'whoiswho' ),
-			'too_long'      => __( 'This is too long.', 'whoiswho' ),
+			'required'             => __( 'This is needed.', 'whoiswho' ),
+			'invalid_email'        => __( 'Please check the email address.', 'whoiswho' ),
+			'invalid_name'         => __( 'Please check the name.', 'whoiswho' ),
+			'too_short'            => __( 'This is too short.', 'whoiswho' ),
+			'too_long'             => __( 'This is too long.', 'whoiswho' ),
+			'invalid'              => __( 'Please choose one of the options.', 'whoiswho' ),
+			'invalid_url'          => __( 'Please enter a full web address that starts with http:// or https://.', 'whoiswho' ),
+			'invalid_phone'        => __( 'Please check the phone number: digits, spaces and a leading + only.', 'whoiswho' ),
+			'too_big'              => __( 'The picture is too large. Please use a file up to 2 MB.', 'whoiswho' ),
+			'wrong_type'           => __( 'The picture must be a JPEG, PNG or WebP file.', 'whoiswho' ),
+			'upload_failed'        => __( 'The picture did not upload. Please try again.', 'whoiswho' ),
+			'remove_personal_text' => __( 'Please remove personal details such as phone numbers, email addresses, home addresses, ages or sensitive personal information.', 'whoiswho' ),
 		);
 		return $words[ $code ] ?? __( 'Please check this.', 'whoiswho' );
 	}
@@ -259,6 +270,40 @@ add_action(
 		}
 	},
 	3
+);
+
+if ( ! function_exists( 'wiw_join_lists' ) ) {
+	/**
+	 * The lists the Join form offers (REQ-277): the industries grouped by sector, and the countries (with Pan-African), each by
+	 * name. They come from the plugin's classification, so a new industry or country added on the term screens shows here at once.
+	 *
+	 * @return array{industries: array<int, array{name: string, industries: array<int, string>}>, countries: array<int, string>}
+	 */
+	function wiw_join_lists(): array {
+		$input = '\WhoIsWho\Core\Directory\Edit\ClassificationInput';
+		if ( ! class_exists( $input ) ) {
+			return array(
+				'industries' => array(),
+				'countries'  => array(),
+			);
+		}
+		return array(
+			'industries' => $input::industry_tree(),
+			'countries'  => $input::places()['countries'],
+		);
+	}
+}//end if
+
+// The Join form script loads only on the Join page (REQ-277).
+add_action(
+	'wp_enqueue_scripts',
+	static function (): void {
+		$src = 'join' === wiw_form_current() ? wiw_asset_url( 'join-js.js' ) : null;
+		if ( null !== $src ) {
+			wp_enqueue_script( 'wiw-join', $src, array(), WIW_THEME_VERSION, array( 'strategy' => 'defer' ) );
+		}
+	},
+	31
 );
 
 // The nomination form script loads only on the open Nominate page (REQ-030).
