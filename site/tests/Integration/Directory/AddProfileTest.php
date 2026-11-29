@@ -296,22 +296,21 @@ final class AddProfileTest extends TestCase {
 		$this->assertArrayNotHasKey( 'image_credit', $result['errors'] );
 	}
 
-	public function test_REQ_208_a_new_profile_starts_in_the_review_queue_and_is_not_public(): void {
+	public function test_REQ_209_a_profile_staff_add_goes_live_at_once_with_them_as_reviewer(): void {
 		$actor  = $this->as_editor();
 		$result = $this->submit( $this->person() );
 		$this->assertSame( 'created', $result['status'], (string) wp_json_encode( $result ) );
 		$id  = (int) $result['profile_id'];
 		$row = ( new StateRepository() )->get( $id );
-		$this->assertSame( PubState::IMPORTED_NOT_PUBLIC, $row['pub_state'] );
+		$this->assertSame( PubState::PUBLISHED_REVIEWED, $row['pub_state'], 'D-074: no second approval for staff-added profiles' );
 		$this->assertSame( 'manual', $row['origin'] );
 		$this->assertSame( 'individual', $row['entity_type'] );
-		$this->assertSame( $actor, (int) $row['importer_id'], 'The creator may not approve their own profile.' );
-		$this->assertSame( ProfileType::STATUS_HIDDEN, get_post_status( $id ) );
-		$this->assertNull( PublicProfile::find_by_id( $id ) );
-		$slug = (string) get_post_field( 'post_name', $id );
-		if ( '' !== $slug ) {
-			$this->assertNull( PublicProfile::find( $slug ) );
-		}
+		$this->assertSame( $actor, (int) $row['importer_id'] );
+		$this->assertSame( $actor, (int) $row['reviewer_id'], 'the staff member who added it is its reviewer' );
+		$this->assertNotEmpty( $row['reviewed_at'] );
+		$this->assertNotNull( PublicProfile::find_by_id( $id ), 'it is public' );
+		$this->assertStringContainsString( 'is live on the public site', ( new AddProfileScreen() )->html( new Request( array( 'created' => (string) $id ) ) ) );
+		$this->assertStringContainsString( 'it goes live on the public site straight away', ( new AddProfileScreen() )->html( new Request( array() ) ) );
 	}
 
 	public function test_REQ_143_fields_terms_sections_and_manual_provenance_are_stored(): void {

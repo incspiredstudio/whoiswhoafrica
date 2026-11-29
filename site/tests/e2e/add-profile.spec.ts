@@ -3,7 +3,7 @@ import { expectNoA11yViolations } from "./helpers/a11y";
 import { adminUrl, loginAs, removeStaff, runHelper, seedStaff, staffReady, STAFF_SKIP_REASON } from "./helpers/staff-users";
 
 // Issue 798 (REQ-209, REQ-208, REQ-145, REQ-267): an editor adds a profile by hand from Directory > Add profile. The new profile is
-// in the review queue and not public; adding the same name again shows the possible duplicate first; and the Nominations
+// live at once (D-074); adding the same name again shows the possible duplicate first; and the Nominations
 // "Create profile" shortcut comes back to the Nominations screen with the new profile offered. Fictional names only. Needs
 // WIW_THEME_READY=1, WIW_SECRETS_FILE, WIW_E2E_TEST_MODE=1 and E2E_STAFF_PASS; skips without them.
 test.describe("add a profile by hand", () => {
@@ -65,7 +65,7 @@ test.describe("add a profile by hand", () => {
     await loginAs(page, baseURL as string, "editor");
     await page.goto(adminUrl("admin.php?page=wiw-profile-add"));
     await fill(page, name);
-    await expect(page.locator(".notice-success")).toContainText("review queue");
+    await expect(page.locator(".notice-success")).toContainText("is live");
 
     // It is listed for staff, not public.
     await page.goto(adminUrl(`admin.php?page=wiw-profiles&name=${encodeURIComponent(name)}`));

@@ -201,7 +201,7 @@ test.describe("classification admin", () => {
     await page.selectOption("#wiw-f-industries_add", String(tree.power));
     await page.fill("#wiw-f-sources", "https://example.org/fictional-source");
     await page.getByRole("button", { name: "Save profile" }).click();
-    await expect(page.locator(".notice-success")).toContainText("review queue");
+    await expect(page.locator(".notice-success")).toContainText("is live");
     await page.getByRole("link", { name: "Open the profile" }).click();
 
     // Edit profile shows the classification with only the profile's own extra as a chip.

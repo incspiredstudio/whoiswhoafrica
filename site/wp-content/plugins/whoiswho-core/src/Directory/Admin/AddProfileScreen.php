@@ -13,7 +13,7 @@
  * The screen and its one action need wiw_add_profile (registry and ActionGuard), the handler reads values only through Request and
  * the one validator, and a submission that cannot be saved yet is kept for an hour in a transient tied to the staff member, so the
  * form comes back filled in, with an error summary at the top that links to each field with an error (the focus moves to it).
- * The Save button says what happens next: the profile goes to the Review queue and someone else must approve it.
+ * The Save button says what happens next: the profile goes live straight away (D-074).
  *
  * @package WhoIsWho
  */
@@ -30,6 +30,7 @@ use WhoIsWho\Core\Directory\Add\DuplicateFinder;
 use WhoIsWho\Core\Directory\Contact\ContactSwitches;
 use WhoIsWho\Core\Directory\ProfileType;
 use WhoIsWho\Core\Directory\State\PubState;
+use WhoIsWho\Core\Directory\State\StateRepository;
 use WhoIsWho\Core\Import\Images\ImagePolicy;
 use WhoIsWho\Core\Platform\Admin\ActionGuard;
 use WhoIsWho\Core\Platform\Admin\Request;
@@ -198,7 +199,7 @@ final class AddProfileScreen {
 				array(
 					'page'       => AddProfileForm::SCREEN,
 					'profile_q'  => rawurlencode( $name ),
-					'wiw_notice' => rawurlencode( 'The profile was created and is in the review queue (not public). Choose it below to add it to the nominations.' ),
+					'wiw_notice' => rawurlencode( 'The profile was created and is live. Choose it below to add it to the nominations.' ),
 				),
 				admin_url( 'admin.php' )
 			);
@@ -351,7 +352,14 @@ final class AddProfileScreen {
 		$out     = '<div class="wrap wiw-staff wiw-staff--form wiw-add-profile"><h1>' . esc_html__( 'Add profile', 'whoiswho' ) . '</h1>';
 		$created = $request->int( 'created' );
 		if ( $created > 0 ) {
-			$out .= '<div class="notice notice-success"><p>' . esc_html__( 'The profile was created. It is in the review queue and is not public until a reviewer approves it.', 'whoiswho' ) . ' <a href="' . esc_url( ProfileEditScreen::url( $created ) ) . '">' . esc_html__( 'Open the profile', 'whoiswho' ) . '</a></p></div>';
+			$live  = PubState::PUBLISHED_REVIEWED === (string) ( ( new StateRepository() )->get( $created )['pub_state'] ?? '' );
+			$words = $live ? __( 'The profile was created and is live on the public site.', 'whoiswho' ) : __( 'The profile was created. It is in the review queue and is not public until a reviewer approves it.', 'whoiswho' );
+			$out  .= '<div class="notice notice-success"><p>' . esc_html( $words ) . ' <a href="' . esc_url( ProfileEditScreen::url( $created ) ) . '">' . esc_html__( 'Open the profile', 'whoiswho' ) . '</a>';
+			$url   = $live ? get_permalink( $created ) : false;
+			if ( is_string( $url ) && '' !== $url ) {
+				$out .= ' · <a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">' . esc_html__( 'View it on the site', 'whoiswho' ) . '</a>';
+			}
+			$out .= '</p></div>';
 		}
 		$draft = array();
 		if ( '' !== $request->string( 'draft' ) ) {
@@ -537,7 +545,7 @@ final class AddProfileScreen {
 			$sources .= Form::checkbox( 'create_anyway', __( 'None of the matches above is the same. Create anyway.', 'whoiswho' ) );
 		}
 		$out .= Form::section( __( 'Sources', 'whoiswho' ), $sources, array( 'id' => 'wiw-add-sources' ) );
-		$next = '<p class="wiw-next-step" id="wiw-add-next">' . esc_html__( 'What happens next: it goes to the Review queue. Someone else must approve it before it is public.', 'whoiswho' ) . '</p>';
+		$next = '<p class="wiw-next-step" id="wiw-add-next">' . esc_html__( 'What happens next: it goes live on the public site straight away. You can edit or unpublish it later.', 'whoiswho' ) . '</p>';
 		$out .= Form::actions( '<button type="submit" class="button button-primary" aria-describedby="wiw-add-next">' . esc_html__( 'Save profile', 'whoiswho' ) . '</button>' . $next, array( 'sticky' => true ) ) . '</form>';
 		return $this->summary_for( $errors ) . $out;
 	}

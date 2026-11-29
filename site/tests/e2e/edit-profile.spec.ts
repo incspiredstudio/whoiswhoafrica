@@ -67,7 +67,7 @@ test.describe("edit a profile's sections and photo", () => {
     await country.selectOption((await country.locator("option").nth(1).getAttribute("value")) as string);
     await page.fill("#wiw-f-sources", "https://example.org/fictional-source");
     await page.getByRole("button", { name: "Save profile" }).click();
-    await expect(page.locator(".notice-success")).toContainText("review queue");
+    await expect(page.locator(".notice-success")).toContainText("is live");
     await page.getByRole("link", { name: "Open the profile" }).click();
     await expect(page.getByRole("heading", { name: "Edit profile", level: 1 })).toBeVisible();
   }

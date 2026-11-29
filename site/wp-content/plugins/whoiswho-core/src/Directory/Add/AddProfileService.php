@@ -1,10 +1,12 @@
 <?php
 /**
  * Creates a profile entered by hand by staff (REQ-209, REQ-208, REQ-143, REQ-147, REQ-244). The profile is created through the
- * same path as an import: a hidden post, its state row through Review\StateMachine (Imported not public, so it sits in the review
- * queue and is not public until a reviewer approves it), the allowlisted fields, the terms, and a provenance row per field with the
- * method "manual" and the given source URL. The creator is recorded as the importer, so the same person cannot approve it. A name
- * or identifier on the suppression list is refused. Everything is written in one transaction and audited through AuditLogger with
+ * same path as an import: a hidden post, its state row through Review\StateMachine, the allowlisted fields, the terms, and a
+ * provenance row per field with the method "manual" and the given source URL. Then it goes live at once (D-074, owner 2026-11-29):
+ * the staff member who added it counts as its reviewer, so the state machine moves it to Published and reviewed with them as the
+ * reviewer and no second approval is needed. If a publishing gate refuses (for example missing consent), it stays Imported not
+ * public, in the review queue. The creator is still recorded as the importer. A name
+ * or identifier on the suppression list is refused. Everything is audited through AuditLogger with
  * ids and field names only, never the values.
  *
  * @package WhoIsWho
@@ -28,6 +30,7 @@ use WhoIsWho\Core\Import\Images\ImagePolicy;
 use WhoIsWho\Core\Platform\Audit\AuditLogger;
 use WhoIsWho\Core\Platform\Db\Transaction;
 use WhoIsWho\Core\Review\Duplicates\Matcher;
+use WhoIsWho\Core\Review\StateException;
 use WhoIsWho\Core\Review\StateMachine;
 
 /**
@@ -184,6 +187,12 @@ final class AddProfileService {
 			update_post_meta( $id, Matcher::EXTERNAL_IDS_META, wp_slash( (string) wp_json_encode( $external_ids ) ) );
 		}
 		$image_id = $this->attach_image( $id, $type, $image );
+		try {
+			( new StateMachine( null, $this->audit ) )->transition( $id, PubState::PUBLISHED_REVIEWED, 'Added by staff: live at once (D-074)', $actor );
+		} catch ( StateException $refused ) {
+			unset( $refused );
+			// A gate kept it out of public view: it waits in the review queue instead.
+		}
 		$this->audit->log(
 			'profile.create',
 			array(

@@ -182,7 +182,7 @@ final class ProfileFormsGuidanceTest extends TestCase {
 	public function test_REQ_208_add_profile_says_what_happens_next_by_the_save_button(): void {
 		$this->editor();
 		$html = ( new AddProfileScreen() )->html( new Request( array() ) );
-		$this->assertMatchesRegularExpression( '#<div class="wiw-actions wiw-actions--sticky"><button type="submit" class="button button-primary" aria-describedby="wiw-add-next">Save profile</button><p class="wiw-next-step" id="wiw-add-next">What happens next: it goes to the Review queue. Someone else must approve it before it is public.</p></div>#', $html );
+		$this->assertMatchesRegularExpression( '#<div class="wiw-actions wiw-actions--sticky"><button type="submit" class="button button-primary" aria-describedby="wiw-add-next">Save profile</button><p class="wiw-next-step" id="wiw-add-next">What happens next: it goes live on the public site straight away. You can edit or unpublish it later.</p></div>#', $html );
 	}
 
 	public function test_REQ_275_an_invalid_add_comes_back_with_a_summary_that_links_each_field(): void {
