@@ -87,3 +87,13 @@ Directory (profile fields and state row), Review (`StateMachine`), Compliance (s
 ## Requirement ids covered
 
 REQ-092, 132, 134, 136 to 138, 141 to 143, 146, 147, 161, 207, 211 to 214, 221, 222, 237, 255.
+
+## Publish now or keep as drafts (D-075, 2026-11-29)
+
+The confirm step of the Import screen asks, with no default, how the batch's profiles go public:
+
+- **Publish them now:** each clean record goes to Published and reviewed, with the person who confirmed the import as its reviewer (`StateAssigner::publish()`, through the state machine). Organisations, people and entrepreneurs alike.
+- **Keep them as drafts:** each record stays Imported not public, organisations included; staff publish them later from the Review queue.
+
+Either way, a record the free-text scan flags, or a probable duplicate, stays a draft so someone looks at it first. The choice is stored on the batch (`settings_snapshot.publish_mode`: `live` or `draft`) and audited on `import.confirm`. A resumed batch keeps it. The old site-wide "Import everything as not public" switch is no longer on the screen; the setting still applies to the command line and to callers that make no choice.
+

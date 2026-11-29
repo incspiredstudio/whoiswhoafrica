@@ -15,6 +15,7 @@ namespace WhoIsWho\Core\Import;
 
 use WhoIsWho\Core\Directory\State\PubState;
 use WhoIsWho\Core\Platform\Settings\SettingsService;
+use WhoIsWho\Core\Review\StateException;
 use WhoIsWho\Core\Review\StateMachine;
 
 /**
@@ -66,6 +67,25 @@ final class StateAssigner {
 	 */
 	public static function import_all_is_on( SettingsService $settings ): bool {
 		return (bool) $settings->get( self::SETTING );
+	}
+
+	/**
+	 * Publish an imported profile at once, reviewed by the person who confirmed the import (D-075, owner 2026-11-29: the import
+	 * screen asks whether the batch goes live or stays as drafts). A publishing gate that refuses leaves it as a draft.
+	 *
+	 * @param int    $profile_id  Profile.
+	 * @param int    $importer_id The user who confirmed the import.
+	 * @param string $batch_id    Batch id.
+	 * @return bool Whether it was published.
+	 */
+	public function publish( int $profile_id, int $importer_id, string $batch_id ): bool {
+		try {
+			$this->machine->transition( $profile_id, PubState::PUBLISHED_REVIEWED, 'Published on import, batch ' . $batch_id . ' (D-075)', $importer_id > 0 ? $importer_id : null );
+			return true;
+		} catch ( StateException $refused ) {
+			unset( $refused );
+			return false;
+		}
 	}
 
 	/**

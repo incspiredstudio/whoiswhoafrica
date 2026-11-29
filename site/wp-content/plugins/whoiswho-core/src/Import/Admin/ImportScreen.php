@@ -210,7 +210,12 @@ final class ImportScreen {
 	public static function handle_confirm( Request $request ): void {
 		$batch = $request->string( 'batch' );
 		try {
-			( new ImportService() )->confirm( $batch, get_current_user_id() );
+			$mode     = $request->string( 'publish_mode' );
+			$previewed = ( new BatchRepository() )->get( $batch );
+			if ( '' === $mode && null !== $previewed && 'dry_run' === (string) $previewed['status'] ) {
+				throw StateException::refuse( 'Choose whether the imported profiles go live now or stay as drafts.' );
+			}
+			( new ImportService() )->confirm( $batch, get_current_user_id(), $mode );
 			self::back( 'started', $batch );
 		} catch ( StateException $e ) {
 			self::back( 'refused', $batch, $e->getMessage() );
@@ -305,13 +310,10 @@ final class ImportScreen {
 			// The confirmation step of a bulk action (or of a row's Undo) stands alone.
 			return $out . ( new ImportBatchesTable() )->html( $request ) . '</div>';
 		}
-		$out .= '<p class="wiw-lead">' . esc_html__( 'Upload a bundle from the acquisition pipeline, read the dry run, then confirm. Nothing is written before you confirm, and a batch can be undone.', 'whoiswho' ) . '</p>';
-		$out .= $this->notice( $request );
-		$out .= $this->upload_form();
-		$out .= $this->server_html();
-		if ( current_user_can( 'manage_options' ) ) {
-			$out .= $this->switch_form();
-		}
+		$out     .= '<p class="wiw-lead">' . esc_html__( 'Upload a bundle from the acquisition pipeline, read the dry run, then confirm. Nothing is written before you confirm, and a batch can be undone.', 'whoiswho' ) . '</p>';
+		$out     .= $this->notice( $request );
+		$out     .= $this->upload_form();
+		$out     .= $this->server_html();
 		$batch_id = $request->string( 'batch' );
 		$batch    = '' === $batch_id ? null : ( new BatchRepository() )->get( $batch_id );
 		if ( null !== $batch ) {
@@ -384,15 +386,21 @@ final class ImportScreen {
 	}
 
 	/**
-	 * The import-everything-as-not-public switch (Administrators only): one button that turns it on or off.
+	 * The choice on the confirm form (D-075): publish the imported profiles now, or keep them as drafts. Required, with no
+	 * default, so it is always a decision.
 	 */
-	private function switch_form(): string {
-		$on   = StateAssigner::import_all_is_on( SettingsService::for_site() );
-		$out  = '<p>' . ListTable::pill( $on ? __( 'On', 'whoiswho' ) : __( 'Off', 'whoiswho' ), $on ? 'warning' : 'neutral' ) . ' ' . esc_html( $on ? __( 'On: every imported profile lands as Imported not public.', 'whoiswho' ) : __( 'Off: records land in the state the contract rules give them.', 'whoiswho' ) ) . '</p>';
-		$out .= $this->form( self::SWITCH ) . '<input type="hidden" name="value" value="' . esc_attr( $on ? 'off' : 'on' ) . '" />';
-		$out .= Form::actions( '<button type="submit" class="button">' . esc_html( $on ? __( 'Turn off', 'whoiswho' ) : __( 'Turn on', 'whoiswho' ) ) . '</button>' ) . '</form>';
-		return Form::section( __( 'Import everything as not public', 'whoiswho' ), $out, array( 'id' => 'wiw-import-switch' ) );
+	private static function publish_choice(): string {
+		$options = array(
+			BatchRepository::PUBLISH_LIVE  => array( __( 'Publish them now', 'whoiswho' ), __( 'Each profile goes live straight away, reviewed by you.', 'whoiswho' ) ),
+			BatchRepository::PUBLISH_DRAFT => array( __( 'Keep them as drafts', 'whoiswho' ), __( 'Nothing goes public; publish them later from the Review queue.', 'whoiswho' ) ),
+		);
+		$out     = '<fieldset class="wiw-field wiw-import-publish"><legend>' . esc_html__( 'When imported *', 'whoiswho' ) . '</legend>';
+		foreach ( $options as $value => $words ) {
+			$out .= '<label class="wiw-choice"><input type="radio" name="publish_mode" value="' . esc_attr( $value ) . '" required="required" /> <strong>' . esc_html( $words[0] ) . '</strong> <span class="wiw-help">' . esc_html( $words[1] ) . '</span></label>';
+		}
+		return $out . '<p class="wiw-help">' . esc_html__( 'Either way, a record the free-text scan flags, or a probable duplicate, stays a draft so someone looks at it first.', 'whoiswho' ) . '</p></fieldset>';
 	}
+
 	/**
 	 * One batch: dry run, mapping, confirm, progress and undo.
 	 *
@@ -414,7 +422,7 @@ final class ImportScreen {
 			$out .= $this->images_html( $id );
 		}
 		if ( 'dry_run' === $status ) {
-			$out .= $this->form( self::CONFIRM ) . '<input type="hidden" name="batch" value="' . esc_attr( $id ) . '" />' . Form::actions( '<button type="submit" class="button button-primary">' . esc_html__( 'Confirm and import', 'whoiswho' ) . '</button>' ) . '</form>';
+			$out .= $this->form( self::CONFIRM ) . '<input type="hidden" name="batch" value="' . esc_attr( $id ) . '" />' . self::publish_choice() . Form::actions( '<button type="submit" class="button button-primary">' . esc_html__( 'Confirm and import', 'whoiswho' ) . '</button>' ) . '</form>';
 		}
 		if ( 'applied' === $status && ! $undoing ) {
 			$out .= $this->form( self::UNDO ) . '<input type="hidden" name="batch" value="' . esc_attr( $id ) . '" />' . Form::actions( '<button type="submit" class="button wiw-button--danger">' . esc_html__( 'Undo this batch', 'whoiswho' ) . '</button> <span class="wiw-help">' . esc_html__( 'Reviewed profiles are kept.', 'whoiswho' ) . '</span>' ) . '</form>';

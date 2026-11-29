@@ -53,15 +53,10 @@ final class ImportScreenAccessTest extends WpTestCase {
 		( new ImportScreen() )->html( new Request( array() ) );
 	}
 
-	public function test_REQ_237_the_switch_is_shown_to_administrators_only(): void {
+	public function test_REQ_237_the_site_wide_switch_is_gone_the_choice_is_made_per_import(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$this->assertStringContainsString( 'Import everything as not public', ( new ImportScreen() )->html( new Request( array() ) ) );
-
-		$granted = self::factory()->user->create( array( 'role' => 'wiw_editor' ) );
-		get_userdata( $granted )->add_cap( ImportScreen::CAPABILITY );
-		wp_set_current_user( $granted );
 		$html = ( new ImportScreen() )->html( new Request( array() ) );
 		$this->assertStringContainsString( 'Upload a bundle', $html );
-		$this->assertStringNotContainsString( 'Import everything as not public', $html );
+		$this->assertStringNotContainsString( 'Import everything as not public', $html, 'replaced by the choice on the confirm form (D-075)' );
 	}
 }

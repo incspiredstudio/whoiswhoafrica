@@ -283,6 +283,32 @@ final class ImportV11FlowTest extends TestCase {
 	 * An undone batch can be imported again (#810): no "already registered" refusal, and the profiles the first import made are
 	 * used again, so there are no duplicates.
 	 */
+	public function test_REQ_237_publish_now_makes_every_clean_profile_live_reviewed_by_the_importer(): void {
+		$service = $this->service();
+		$admin   = $this->admin();
+		$batch   = $service->stage( $this->upload(), $admin );
+		$service->confirm( $batch, $admin, BatchRepository::PUBLISH_LIVE );
+		$this->assertSame( BatchRepository::PUBLISH_LIVE, json_decode( (string) ( new BatchRepository() )->get( $batch )['settings_snapshot'], true )[ BatchRepository::PUBLISH_KEY ] );
+		$this->run_steps( $service, $batch, $admin );
+		foreach ( array( 'rec_ind_v11_1', 'rec_ent_v11_1', 'rec_org_v11_1' ) as $record ) {
+			$row = ( new StateRepository() )->get( $this->profile_of( $record ) );
+			$this->assertSame( PubState::PUBLISHED_REVIEWED, $row['pub_state'], $record . ' is live (D-075)' );
+			$this->assertSame( $admin, (int) $row['reviewer_id'], 'the importer is its reviewer' );
+		}
+	}
+
+	public function test_REQ_237_keep_as_drafts_makes_nothing_public(): void {
+		update_option( SettingsService::OPTION_PREFIX . 'import_all_not_public', '0', false );
+		$service = $this->service();
+		$admin   = $this->admin();
+		$batch   = $service->stage( $this->upload(), $admin );
+		$service->confirm( $batch, $admin, BatchRepository::PUBLISH_DRAFT );
+		$this->run_steps( $service, $batch, $admin );
+		foreach ( array( 'rec_ind_v11_1', 'rec_ent_v11_1', 'rec_org_v11_1' ) as $record ) {
+			$this->assertSame( PubState::IMPORTED_NOT_PUBLIC, ( new StateRepository() )->get( $this->profile_of( $record ) )['pub_state'], $record . ' stays a draft, organisations too' );
+		}
+	}
+
 	public function test_REQ_237_an_undone_batch_can_be_imported_again_without_duplicates(): void {
 		$service = $this->service();
 		$admin   = $this->admin();
