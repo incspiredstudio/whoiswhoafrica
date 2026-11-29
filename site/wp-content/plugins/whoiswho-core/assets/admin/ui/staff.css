@@ -701,3 +701,24 @@ h3.wiw-card__title { font-size: 15px; }
 .wiw-staff .wiw-group-tabs { float: none; margin: 8px 0 12px; }
 .wiw-staff .wiw-group-tabs .current { font-weight: 600; }
 .wiw-staff .wiw-manage-lists a { white-space: nowrap; }
+
+/* The profile search is waiting for an answer: a small spinner at the end of the box. */
+.wiw-staff .wiw-awards-combo.is-searching::after {
+	animation: wiw-spin .8s linear infinite;
+	border: 2px solid var(--wiw-line-strong);
+	border-radius: 50%;
+	border-top-color: var(--wiw-accent);
+	content: "";
+	height: 16px;
+	pointer-events: none;
+	left: calc(min(100%, 32rem) - 28px);
+	position: absolute;
+	top: 12px;
+	width: 16px;
+}
+
+@keyframes wiw-spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+	.wiw-staff .wiw-awards-combo.is-searching::after { animation-duration: 2.4s; }
+}

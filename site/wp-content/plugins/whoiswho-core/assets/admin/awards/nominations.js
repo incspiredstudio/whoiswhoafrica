@@ -48,6 +48,9 @@
 		var active = -1;
 		var timer = 0;
 		var asked = 0;
+		var pending = '';
+		var shown = '';
+		var combo = input && input.parentNode ? input.parentNode : box;
 
 		box.querySelectorAll( '.wiw-awards-nojs' ).forEach( function ( button ) {
 			button.hidden = true;
@@ -150,6 +153,7 @@
 		function search() {
 			var query = input.value.trim();
 			if ( query.length < 2 ) {
+				shown = '';
 				results = [];
 				list.textContent = '';
 				close();
@@ -162,7 +166,22 @@
 				say( query.length > 0 ? box.getAttribute( 'data-msg-short' ) : '' );
 				return;
 			}
+			// Enter (or a pause in typing) for the text already being searched, or already shown, does not ask again: the local
+			// and shared hosts answer one request at a time, so a repeat only adds to the wait.
+			if ( query === pending ) {
+				return;
+			}
+			if ( query === shown ) {
+				if ( results.length > 0 && list.hidden ) {
+					list.hidden = false;
+					input.setAttribute( 'aria-expanded', 'true' );
+				}
+				return;
+			}
 			var ticket = ++asked;
+			pending = query;
+			combo.classList.add( 'is-searching' );
+			say( box.getAttribute( 'data-msg-searching' ) || '' );
 			post( url, {
 				action: box.getAttribute( 'data-search-action' ),
 				_wpnonce: box.getAttribute( 'data-search-nonce' ),
@@ -172,11 +191,17 @@
 					if ( ticket !== asked ) {
 						return;
 					}
+					pending = '';
+					shown = query;
+					combo.classList.remove( 'is-searching' );
 					results = data && Array.isArray( data.results ) ? data.results.slice( 0, 10 ) : [];
 					render( query );
 				} )
 				.catch( function () {
 					if ( ticket === asked ) {
+						pending = '';
+						shown = '';
+						combo.classList.remove( 'is-searching' );
 						close();
 						say( box.getAttribute( 'data-msg-error' ) );
 					}

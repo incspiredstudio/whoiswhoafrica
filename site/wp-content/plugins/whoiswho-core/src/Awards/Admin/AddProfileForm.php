@@ -285,6 +285,7 @@ final class AddProfileForm {
 			/* translators: %d: number of profiles. */
 			'data-msg-many'      => __( '%d profiles found. Use the up and down arrows to choose.', 'whoiswho' ),
 			'data-msg-short'     => __( 'Type at least two letters.', 'whoiswho' ),
+			'data-msg-searching' => __( 'Searching…', 'whoiswho' ),
 			'data-msg-error'     => __( 'The search did not answer. Try again.', 'whoiswho' ),
 			/* translators: %s: profile name. */
 			'data-msg-picked'    => __( '%s chosen.', 'whoiswho' ),
