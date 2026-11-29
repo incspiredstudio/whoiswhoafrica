@@ -69,7 +69,7 @@ Messages appear in the form as you go:
 
 Without JavaScript the search box still works: it searches when submitted, and the matches come back as a list to choose from.
 
-There are no free-text names. An optional **Contact email** can be entered: it is shown only to staff, never public, and never appears in exports or logs. Retention treats it as personal data (PII catalogue, `whoiswho-core/config/pii.php`). If the person or organisation has no profile yet, create the profile first. A pending-review profile can be added but cannot be set Live until it is reviewed (REQ-226).
+There are no free-text names. The **Contact email** is where the nomination and winner emails go. When you pick a profile it fills itself in: first from the profile's **claimed owner** (the owner account made when a claim was approved), otherwise from the profile's private **contact email** (Add profile and Edit profile), with a note saying which. You can change it or leave it empty. The claim form's own email is not used; it is kept only while the claim is open. The Contact email it is shown only to staff, never public, and never appears in exports or logs. Retention treats it as personal data (PII catalogue, `whoiswho-core/config/pii.php`). If the person or organisation has no profile yet, create the profile first. A pending-review profile can be added but cannot be set Live until it is reviewed (REQ-226).
 
 ### The list, filters and counts
 
