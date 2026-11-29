@@ -203,14 +203,15 @@ final class ImportScreen {
 	}
 
 	/**
-	 * Confirm (or resume) handler.
+	 * Confirm (or resume) handler. A new confirmation must say whether the profiles go live or stay as drafts (D-075).
 	 *
 	 * @param Request $request Request.
+	 * @throws StateException When no choice was made for a previewed batch (caught here and shown as a refusal).
 	 */
 	public static function handle_confirm( Request $request ): void {
 		$batch = $request->string( 'batch' );
 		try {
-			$mode     = $request->string( 'publish_mode' );
+			$mode      = $request->string( 'publish_mode' );
 			$previewed = ( new BatchRepository() )->get( $batch );
 			if ( '' === $mode && null !== $previewed && 'dry_run' === (string) $previewed['status'] ) {
 				throw StateException::refuse( 'Choose whether the imported profiles go live now or stay as drafts.' );
