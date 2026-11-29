@@ -197,13 +197,14 @@ final class ProfileListTest extends TestCase {
 		$this->assertNotContains( 'entrepreneurs', ProfileList::lists(), 'People holds entrepreneurs; there is no separate list (D-072).' );
 		$this->assertNotContains( 'profession', ProfileList::filters_for( 'businesses' ) );
 		$this->assertNotContains( 'profession', ProfileList::filters_for( 'all' ) );
-		$this->assertContains( 'org_type', ProfileList::filters_for( 'institutions' ) );
-		$this->assertNotContains( 'org_type', ProfileList::filters_for( 'people' ) );
+		foreach ( array( 'institutions', 'businesses', 'people', 'all' ) as $list_name ) {
+			$this->assertNotContains( 'org_type', ProfileList::filters_for( $list_name ), 'no Organisation type filter (owner, 2026-11-29)' );
+		}
 
 		$this->assertCount( 1, $list->query( 'people', array( 'profession' => 'surgeon-qwv' ) )['profiles'] );
 		$ignored = $list->query( 'businesses', array( 'profession' => 'surgeon-qwv' ) );
 		$this->assertArrayNotHasKey( 'profession', $ignored['applied'], 'An inapplicable filter is ignored.' );
-		$this->assertCount( 1, $list->query( 'businesses', array( 'org_type' => 'bank-qwv' ) )['profiles'] );
+		$this->assertArrayNotHasKey( 'org_type', $list->query( 'businesses', array( 'org_type' => 'bank-qwv' ) )['applied'], 'an old Organisation type address is ignored' );
 		$this->assertCount(
 			0,
 			$list->query(

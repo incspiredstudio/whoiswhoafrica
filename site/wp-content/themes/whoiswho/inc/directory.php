@@ -118,7 +118,7 @@ if ( ! function_exists( 'wiw_directory_filter_options' ) ) {
 	 * a group (key "group:<sector slug>") whose first option is the sector itself (it lists every industry under it), followed by
 	 * its industries. Unclassified is not public navigation and is left out.
 	 *
-	 * @param string $filter industry, country, city, profession or org_type.
+	 * @param string $filter industry, country, city or profession.
 	 * @return array<string, string|array{label: string, options: array<string, string>}>
 	 */
 	function wiw_directory_filter_options( string $filter ): array {
@@ -127,7 +127,6 @@ if ( ! function_exists( 'wiw_directory_filter_options' ) ) {
 			'country'    => Taxonomies::PLACE,
 			'city'       => Taxonomies::PLACE,
 			'profession' => Taxonomies::PROFESSION,
-			'org_type'   => Taxonomies::ORG_TYPE,
 		);
 		$taxonomy = $map[ $filter ] ?? '';
 		if ( '' === $taxonomy || ! taxonomy_exists( $taxonomy ) ) {
@@ -210,7 +209,6 @@ if ( ! function_exists( 'wiw_directory_filter_labels' ) ) {
 			'country'    => array( __( 'Country', 'whoiswho' ), __( 'All countries', 'whoiswho' ) ),
 			'city'       => array( __( 'City', 'whoiswho' ), __( 'All cities', 'whoiswho' ) ),
 			'profession' => array( __( 'Profession', 'whoiswho' ), __( 'All professions', 'whoiswho' ) ),
-			'org_type'   => array( __( 'Organisation type', 'whoiswho' ), __( 'All organisation types', 'whoiswho' ) ),
 		);
 	}
 }
@@ -270,7 +268,7 @@ add_action(
 add_filter(
 	'query_vars',
 	static function ( array $vars ): array {
-		return array_merge( $vars, array( WIW_LIST_VAR, 'country', 'profession', 'org_type', 'sort', 'q', 'view' ) );
+		return array_merge( $vars, array( WIW_LIST_VAR, 'country', 'profession', 'sort', 'q', 'view' ) );
 	}
 );
 

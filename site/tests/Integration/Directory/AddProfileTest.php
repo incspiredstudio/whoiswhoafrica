@@ -269,7 +269,7 @@ final class AddProfileTest extends TestCase {
 			)
 		);
 		$this->assertSame( 'invalid', $result['status'] );
-		$this->assertArrayHasKey( 'org_type', $result['errors'] );
+		$this->assertArrayNotHasKey( 'org_type', $result['errors'], 'the type is no longer asked (owner, 2026-11-29)' );
 		$this->assertArrayHasKey( 'f_website', $result['errors'] );
 	}
 
@@ -496,7 +496,8 @@ final class AddProfileTest extends TestCase {
 		}
 		$this->assertStringNotContainsString( 'name="f_current_organisation"', $html, 'Current organisation is off the form (owner, 2026-11-29)' );
 		$this->assertStringNotContainsString( 'name="f_summary"', $html, 'Summary is off the form (owner, 2026-11-29)' );
-		foreach ( array( 'f_website', 'f_year_founded', 'org_type', 'rc_number' ) as $name ) {
+		$this->assertStringNotContainsString( 'name="org_type"', $html, 'Organisation type is off the form (owner, 2026-11-29)' );
+		foreach ( array( 'f_website', 'f_year_founded', 'rc_number' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $org, $name );
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $person, $name );
 		}
@@ -550,7 +551,7 @@ final class AddProfileTest extends TestCase {
 		$this->as_editor();
 		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'organisation' ) ) );
 		$this->assertStringContainsString( '>Year founded<', $html, 'the label is the config label' );
-		$this->assertStringContainsString( '>Organisation type *<', $html );
+		$this->assertStringNotContainsString( '>Organisation type', $html );
 		$this->assertStringContainsString( '>City (optional)<', $html );
 		foreach ( array(
 			'f_bio' => 6000,
@@ -581,7 +582,7 @@ final class AddProfileTest extends TestCase {
 		$id = (int) $result['profile_id'];
 		$this->assertEqualsCanonicalizing( array( $this->industry, $this->other_industry ), $this->term_ids( $id, Taxonomies::INDUSTRY ) );
 		$this->assertEqualsCanonicalizing( array( $this->country, $this->city ), $this->term_ids( $id, Taxonomies::PLACE ) );
-		$this->assertSame( array( $this->org_type ), $this->term_ids( $id, Taxonomies::ORG_TYPE ) );
+		$this->assertNotContains( $this->org_type, $this->term_ids( $id, Taxonomies::ORG_TYPE ), 'a posted type is ignored (owner, 2026-11-29)' );
 		$this->assertSame( (string) $this->industry, get_post_meta( $id, Classification::PRIMARY_INDUSTRY_META, true ) );
 		$this->assertSame( '', get_post_meta( $id, 'wiw_org_type', true ), 'no duplicate text field is written' );
 	}

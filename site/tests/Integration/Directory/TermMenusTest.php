@@ -69,12 +69,12 @@ final class TermMenusTest extends WpTestCase {
 		return array_values( $submenu[ ScreenRegistry::menu_slug( 'directory' ) ] ?? array() );
 	}
 
-	public function test_REQ_240_directory_lists_industries_places_and_organisation_types(): void {
+	public function test_REQ_240_directory_lists_industries_and_places(): void {
 		$items = array_column( $this->directory_menu( 'wiw_editor' ), 0, 2 );
 		$this->assertSame( 'Industries', $items['edit-tags.php?taxonomy=wiw_industry&post_type=wiw_profile'] ?? null );
 		$this->assertSame( 'Countries, states & cities', $items['edit-tags.php?taxonomy=wiw_place&post_type=wiw_profile'] ?? null );
-		$this->assertSame( 'Organisation types', $items['edit-tags.php?taxonomy=wiw_org_type&post_type=wiw_profile'] ?? null );
-		$this->assertSame( array( 'wiw-qwv-profiles', TermMenus::url( Taxonomies::INDUSTRY ), TermMenus::url( Taxonomies::PLACE ), TermMenus::url( Taxonomies::ORG_TYPE ) ), array_keys( $items ), 'In menu order, after Profiles.' );
+		$this->assertArrayNotHasKey( 'edit-tags.php?taxonomy=wiw_org_type&post_type=wiw_profile', $items, 'Organisation types is hidden (owner, 2026-11-29)' );
+		$this->assertSame( array( 'wiw-qwv-profiles', TermMenus::url( Taxonomies::INDUSTRY ), TermMenus::url( Taxonomies::PLACE ) ), array_keys( $items ), 'In menu order, after Profiles.' );
 	}
 
 	public function test_REQ_240_the_term_links_follow_the_capability_and_the_registry_refuses_odd_links(): void {
@@ -142,7 +142,7 @@ final class TermMenusTest extends WpTestCase {
 		);
 		$this->assertStringContainsString( 'Directory &gt; Industries', $html );
 		$this->assertStringContainsString( 'Directory &gt; Countries, states &amp; cities', $html );
-		$this->assertStringContainsString( 'Directory &gt; Organisation types', $html );
+		$this->assertStringNotContainsString( 'Directory &gt; Organisation types', $html );
 		$this->assertStringNotContainsString( 'Directory &gt; Places', $html );
 		$this->assertMatchesRegularExpression( '#data-wiw-chips-hint="[^"]+" data-hint-none="None yet[^"]*" data-hint-some="Untick#', $html );
 	}

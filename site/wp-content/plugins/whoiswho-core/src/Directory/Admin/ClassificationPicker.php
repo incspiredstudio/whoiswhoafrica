@@ -89,7 +89,7 @@ final class ClassificationPicker {
 		return array(
 			'primary_industry' => $request->int( $this->names['primary_industry'] ),
 			'industries'       => array_values( array_filter( $request->ints( $this->names['industries'] ), static fn ( int $id ): bool => $id > 0 ) ),
-			'org_type'         => $request->int( $this->names['org_type'] ),
+			'org_type'         => 0,
 			'country'          => $request->int( $this->names['country'] ),
 			// "Not in a state" is sent as the negative country id: no state.
 			'state'            => max( 0, $request->int( $this->names['state'] ) ),
@@ -119,13 +119,7 @@ final class ClassificationPicker {
 			'label' => __( 'Other industries', 'whoiswho' ),
 			'html'  => $this->extras( $tree, $current['industries'] ),
 		);
-		if ( in_array( $entity_type, ClassificationInput::ORG_ENTITY_TYPES, true ) ) {
-			$rows[] = array(
-				'name'  => $this->names['org_type'],
-				'label' => __( 'Organisation type', 'whoiswho' ) . ( $required ? ' *' : '' ),
-				'html'  => $this->select( $this->names['org_type'], ClassificationInput::org_types(), $current['org_type'], $required, __( 'Choose a type', 'whoiswho' ) ) . $this->help( __( 'The kind of body, for example Company, University or NGO / non-profit. Add a type on Directory > Organisation types.', 'whoiswho' ) ),
-			);
-		}
+		// No Organisation type row: the type is hidden since 2026-11-29 (owner; REQ-009); the industry says what it is.
 		$rows[] = array(
 			'name'  => $this->names['country'],
 			'label' => __( 'Country', 'whoiswho' ) . ( $required ? ' *' : '' ),

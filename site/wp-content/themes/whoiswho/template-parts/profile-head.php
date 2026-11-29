@@ -26,6 +26,7 @@ $wiw_org   = wiw_profile_fact( $wiw_profile, 'current_organisation' );
 $wiw_life  = wiw_profile_lifespan( $wiw_profile );
 $wiw_where = wiw_profile_where( $wiw_profile, $wiw_role );
 $wiw_crumb = wiw_profile_crumbs( $wiw_profile->name, wiw_profile_classification( $wiw_profile ) );
+$wiw_tags  = wiw_profile_industry_links( $wiw_profile );
 $wiw_image = $wiw_profile->image();
 $wiw_mode  = wiw_profile_credit_mode( $wiw_image );
 $wiw_cred  = null !== $wiw_image && 'hidden' !== $wiw_mode ? wiw_profile_credit_html( $wiw_image ) : '';
@@ -116,6 +117,13 @@ $wiw_alt = sprintf(
 							<time datetime="<?php echo esc_attr( gmdate( 'Y-m-d', $wiw_reviewed ) ); ?>"><?php echo esc_html( wp_date( (string) get_option( 'date_format' ), $wiw_reviewed ) ); ?></time>
 						</p>
 					<?php endif; ?>
+				<?php endif; ?>
+				<?php if ( array() !== $wiw_tags ) : ?>
+					<ul class="profile-industries" aria-label="<?php esc_attr_e( 'Industries', 'whoiswho' ); ?>">
+						<?php foreach ( $wiw_tags as $wiw_tag ) : ?>
+							<li><a class="industry-tag" href="<?php echo esc_url( $wiw_tag['url'] ); ?>"><?php echo esc_html( $wiw_tag['name'] ); ?></a></li>
+						<?php endforeach; ?>
+					</ul>
 				<?php endif; ?>
 				<?php if ( array() !== $wiw_where ) : ?>
 					<p class="profile-loc meta"><?php echo wiw_icon( 'pin' ); // phpcs:ignore WordPress.Security.EscapeOutput -- static icon markup. ?> <?php echo esc_html( implode( ' · ', $wiw_where ) ); ?></p>

@@ -407,6 +407,9 @@ a.pager-step:hover .pager-arrow--back .ico { transform: scaleX(-1) translateX(3p
 .profile-role { margin-top: var(--s-2); font-size: var(--t-md); color: var(--c-muted); }
 .profile-id .badges { margin-top: var(--s-3); }
 .profile-loc { margin-top: var(--s-3); color: var(--c-muted); }
+.profile-industries { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-3) 0 0; padding: 0; list-style: none; }
+.industry-tag { display: inline-flex; align-items: center; min-height: 2rem; padding: .25rem .75rem; border: 1px solid var(--c-line); border-radius: var(--r-pill); color: var(--c-text); font: 500 var(--t-xs)/1.25 var(--font-body); text-decoration: none; transition: border-color var(--m-fast), color var(--m-fast); }
+.industry-tag:hover, .industry-tag:focus-visible { border-color: var(--c-accent); color: var(--c-accent); }
 .profile-body { padding-block: var(--s-6) var(--s-9); }
 .profile-main > * + section { margin-top: var(--s-7); }
 .profile-main h2 { font-size: var(--t-xl); margin-bottom: var(--s-3); padding-top: var(--s-3); border-top: 3px solid var(--c-text); }

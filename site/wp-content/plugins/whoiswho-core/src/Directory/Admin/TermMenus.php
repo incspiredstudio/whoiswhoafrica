@@ -36,7 +36,6 @@ final class TermMenus {
 		return array(
 			Taxonomies::INDUSTRY => __( 'Industries', 'whoiswho' ),
 			Taxonomies::PLACE    => __( 'Countries, states & cities', 'whoiswho' ),
-			Taxonomies::ORG_TYPE => __( 'Organisation types', 'whoiswho' ),
 		);
 	}
 

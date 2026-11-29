@@ -75,10 +75,10 @@ test.describe("correction, removal and report flows", () => {
     await page.getByRole("link", { name: /apply/i }).click();
     await expect(page.locator("input[name=reason]").first()).toHaveValue(correctionRef);
     await expect(page.locator("select[name=resolves]")).not.toHaveValue("0");
-    // The organisation type and city are classification pickers now (REQ-009), optional on Edit profile; make one text change so
-    // the save is not "Nothing changed".
-    await expect(page.locator(`select[name$="org_type"]`)).toBeVisible();
-    await page.getByLabel("Regulator", { exact: true }).fill("E2E Regulator");
+    // The city is a classification picker (REQ-009), optional on Edit profile; there is no Organisation type (2026-11-29). Make one
+    // text change so the save is not "Nothing changed".
+    await expect(page.locator(`select[name$="org_type"]`)).toHaveCount(0);
+    await page.getByLabel("Year founded", { exact: true }).fill("1999");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.locator(".notice-success")).toContainText("Saved");
     await page.goto(adminUrl("admin.php?page=wiw-corrections"));

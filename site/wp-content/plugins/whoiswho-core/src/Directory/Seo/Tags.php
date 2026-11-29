@@ -166,10 +166,6 @@ final class Tags {
 		if ( is_string( $title ) && '' !== $title ) {
 			return $title;
 		}
-		$type = $profile->org_type();
-		if ( null !== $type && '' !== $type['name'] ) {
-			return $type['name'];
-		}
 		$industry = $profile->classification()['industry'];
 		return null === $industry ? '' : $industry['name'];
 	}

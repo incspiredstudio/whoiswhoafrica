@@ -186,7 +186,7 @@ final class ProfileListTemplateTest extends TestCase {
 		$this->assertStringContainsString( 'name="profession"', $people );
 		$this->assertStringNotContainsString( 'name="org_type"', $people );
 		$orgs = $this->render( 'businesses' );
-		$this->assertStringContainsString( 'name="org_type"', $orgs );
+		$this->assertStringNotContainsString( 'name="org_type"', $orgs, 'no Organisation type filter (owner, 2026-11-29)' );
 		$this->assertStringNotContainsString( 'name="profession"', $orgs );
 	}
 

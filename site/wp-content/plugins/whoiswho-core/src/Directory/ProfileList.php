@@ -5,7 +5,7 @@
  * query on the profile type. Only profiles whose state allows lists (StatePolicy::in_lists, read from the state table on every
  * call) and whose post is published are returned; a pending-review profile never appears. Sorting never uses a commercial signal.
  *
- * Filters arrive as slugs of the controlled-list terms (industry, country, city, profession, org_type). A filter that does not
+ * Filters arrive as slugs of the controlled-list terms (industry, country, city, profession; organisation type is hidden since 2026-11-29). A filter that does not
  * apply to the list (profession on Businesses, organisation type on People) is ignored, so a shared URL never errors.
  *
  * People holds individuals and entrepreneurs (D-072): the data keeps both entity types, the public site shows one group. The old
@@ -63,7 +63,6 @@ final class ProfileList {
 		'country'    => array( Taxonomies::PLACE, array() ),
 		'city'       => array( Taxonomies::PLACE, array() ),
 		'profession' => array( Taxonomies::PROFESSION, array( 'people' ) ),
-		'org_type'   => array( Taxonomies::ORG_TYPE, array( 'businesses', 'institutions' ) ),
 	);
 
 	/**

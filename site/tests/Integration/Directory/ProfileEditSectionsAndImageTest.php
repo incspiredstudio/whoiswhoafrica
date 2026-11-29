@@ -206,7 +206,7 @@ final class ProfileEditSectionsAndImageTest extends TestCase {
 		$this->assertStringContainsString( '<label for="wiw-f-current_title">', $person, 'each label points at its field' );
 		$org = $this->screen_html( $this->profile( 'organisation' ) );
 		$this->assertStringContainsString( '>Year founded<', $org );
-		$this->assertStringContainsString( '>Organisation type<', $org );
+		$this->assertStringNotContainsString( '>Organisation type<', $org );
 		foreach ( array( 'Hq city', 'Org type', 'Current_title', 'Year_founded' ) as $machine ) {
 			$this->assertStringNotContainsString( '>' . $machine, $org . $person );
 		}

@@ -104,7 +104,7 @@ final class AddProfileValidator extends Validator {
 			),
 			'org_type'         => array(
 				'type'     => self::TYPE_TEXT,
-				'required' => in_array( $this->type, self::ORG_TYPES, true ),
+				'required' => false,
 				'max'      => 10,
 			),
 		);

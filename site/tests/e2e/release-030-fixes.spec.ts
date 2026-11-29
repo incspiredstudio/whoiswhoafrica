@@ -10,7 +10,7 @@ import {
 } from "./helpers/staff-users";
 
 // Fixes from the 0.3.0 release test (REQ-193, REQ-009, REQ-240, REQ-056):
-// - Directory has Industries, Countries, states & cities and Organisation types, each opening its term screen with the item current;
+// - Directory has Industries and Countries, states & cities (Organisation types is hidden since 2026-11-29), each opening its term screen with the item current;
 // - a new sector can be added with Parent "None", an industry under an industry is refused with a clear message;
 // - bulk unpublish in the "Needs classification" view counts exactly the published profiles the view lists;
 // - Unclassified is never in the header menu and /industries/unclassified/ is a 404;
@@ -60,7 +60,6 @@ test.describe("0.3.0 release-test fixes", () => {
       for (const [taxonomy, label] of [
         ["wiw_industry", "Industries"],
         ["wiw_place", "Countries, states & cities"],
-        ["wiw_org_type", "Organisation types"],
       ]) {
         const url = `edit-tags.php?taxonomy=${taxonomy}&post_type=wiw_profile`;
         await page.goto(adminUrl(url));

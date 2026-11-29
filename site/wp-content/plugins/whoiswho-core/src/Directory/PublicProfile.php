@@ -150,9 +150,9 @@ final class PublicProfile {
 
 	/**
 	 * Fields that are stored (and still imported) but never shown publicly: no profile page, card, search text, share card or
-	 * structured data reads them (REQ-003 as amended 2026-11-29, owner). The stored values stay, so they can come back.
+	 * structured data reads them (REQ-003 and REQ-009 as amended 2026-11-29, owner). The stored values stay, so they can come back.
 	 */
-	public const HIDDEN_FACTS = array( 'current_organisation' );
+	public const HIDDEN_FACTS = array( 'current_organisation', 'org_type' );
 
 	/**
 	 * Related organisation (from the import's current_organisation_ref). Not shown since the current organisation was hidden on
@@ -347,22 +347,6 @@ final class PublicProfile {
 			'sector'   => $sector,
 			'industry' => $industry,
 			'extra'    => $extra,
-		);
-	}
-
-	/**
-	 * The organisation type (organisations and institutions), or null.
-	 *
-	 * @return array{name: string, slug: string}|null
-	 */
-	public function org_type(): ?array {
-		$terms = $this->terms( Taxonomies::ORG_TYPE );
-		if ( array() === $terms ) {
-			return null;
-		}
-		return array(
-			'name' => self::term_name( $terms[0] ),
-			'slug' => $terms[0]->slug,
 		);
 	}
 
@@ -596,8 +580,7 @@ final class PublicProfile {
 	 * @return array<string, mixed>
 	 */
 	private static function share( self $profile ): array {
-		$type  = $profile->org_type();
-		$title = $profile->facts['current_title']['value'] ?? ( null === $type ? '' : $type['name'] );
+		$title = $profile->facts['current_title']['value'] ?? '';
 		$org   = $profile->facts['current_organisation']['value'] ?? '';
 		return array(
 			'name'         => $profile->name,

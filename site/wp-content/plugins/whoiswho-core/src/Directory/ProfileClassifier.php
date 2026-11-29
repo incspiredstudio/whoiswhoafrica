@@ -78,12 +78,20 @@ final class ProfileClassifier {
 		wp_set_object_terms( $profile_id, array_values( array_unique( $places ) ), Taxonomies::PLACE );
 		$this->meta( $profile_id, Classification::PRIMARY_COUNTRY_META, $country );
 
+		// Organisation type is hidden (owner, 2026-11-29; REQ-009): the staff forms send none, so a stored type is kept as it is
+		// (none stored: Other); an import that carries one still stores it (unknown: Other). A person never has one.
 		$org_type = null;
-		if ( in_array( $entity_type, self::ORG_ENTITY_TYPES, true ) ) {
-			$slug     = (string) ( $input['org_type'] ?? '' );
+		$slug     = (string) ( $input['org_type'] ?? '' );
+		$stored   = wp_get_object_terms( $profile_id, Taxonomies::ORG_TYPE, array( 'fields' => 'ids' ) );
+		$stored   = is_array( $stored ) && array() !== $stored ? (int) $stored[0] : null;
+		if ( ! in_array( $entity_type, self::ORG_ENTITY_TYPES, true ) ) {
+			wp_set_object_terms( $profile_id, array(), Taxonomies::ORG_TYPE );
+		} elseif ( '' === $slug && null !== $stored ) {
+			$org_type = $stored;
+		} else {
 			$org_type = Classification::term_id( Taxonomies::ORG_TYPE, '' !== $slug ? $slug : 'other' ) ?? Classification::term_id( Taxonomies::ORG_TYPE, 'other' );
+			wp_set_object_terms( $profile_id, null === $org_type ? array() : array( $org_type ), Taxonomies::ORG_TYPE );
 		}
-		wp_set_object_terms( $profile_id, null === $org_type ? array() : array( $org_type ), Taxonomies::ORG_TYPE );
 
 		$provenance = $input['provenance'] ?? null;
 		if ( is_array( $provenance ) ) {

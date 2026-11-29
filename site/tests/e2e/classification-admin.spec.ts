@@ -11,7 +11,7 @@ import {
 } from "./helpers/staff-users";
 
 // Classification admin (REQ-009, REQ-125, REQ-209, REQ-091): Add profile and Edit profile use the Industry picker (grouped by
-// sector, with a filter box and chips for the other industries), the Organisation type dropdown and the Country and City selects;
+// sector, with a filter box and chips for the other industries) and the Country, State and City selects (no Organisation type since 2026-11-29);
 // the place cascade is Country > State (optional) > City (REQ-009 as amended 2026-11-27);
 // the Profiles list has a "Needs classification" view with its count; the term screens refuse a city without a country, keep
 // Unclassified undeletable, and an old industry slug redirects to the new one. Fictional names only; seed-classification.php makes
@@ -96,7 +96,7 @@ test.describe("classification admin", () => {
         ),
       ).not.toHaveAttribute("hidden", /.*/);
       await page.selectOption("#wiw-f-city", String(tree.city));
-      await expect(page.locator("#wiw-f-org_type")).toBeVisible();
+      await expect(page.locator("#wiw-f-org_type")).toHaveCount(0);
       // The old text inputs are gone.
       for (const name of [
         "f_industry",
@@ -113,7 +113,6 @@ test.describe("classification admin", () => {
           "#wiw-f-industries_add",
           "#wiw-f-country",
           "#wiw-f-city",
-          "#wiw-f-org_type",
         ].filter((sel) => {
           const box = document.querySelector(sel)?.getBoundingClientRect();
           return !box || box.right > document.documentElement.clientWidth + 1;
@@ -195,7 +194,6 @@ test.describe("classification admin", () => {
     await loginAs(page, baseURL as string, "editor");
     await openOrganisationForm(page);
     await page.fill("#wiw-f-name", name);
-    await page.selectOption("#wiw-f-org_type", String(tree.company));
     await page.selectOption("#wiw-f-country", String(tree.nigeria));
     await page.selectOption("#wiw-f-state", `-${tree.nigeria}`);
     await page.selectOption("#wiw-f-city", String(tree.city));
@@ -213,9 +211,7 @@ test.describe("classification admin", () => {
     await expect(page.locator("#wiw-f-cls_primary_industry")).toHaveValue(
       String(tree.oil),
     );
-    await expect(page.locator("#wiw-f-cls_org_type")).toHaveValue(
-      String(tree.company),
-    );
+    await expect(page.locator("#wiw-f-cls_org_type")).toHaveCount(0);
     await expect(page.locator("#wiw-f-cls_city")).toHaveValue(
       String(tree.city),
     );

@@ -229,7 +229,7 @@ final class AddProfileScreen {
 			'state'            => $request->string( 'state' ),
 			'city'             => $request->string( 'city' ),
 			'primary_industry' => $request->string( 'primary_industry' ),
-			'org_type'         => $request->string( 'org_type' ),
+			'org_type'         => '',
 			'sources'          => $request->text( 'sources' ),
 			'wikidata_qid'     => strtoupper( $request->string( 'wikidata_qid' ) ),
 			'rc_number'        => $request->string( 'rc_number' ),
@@ -473,14 +473,8 @@ final class AddProfileScreen {
 			'city'             => (int) $value( 'city' ),
 		);
 		$classes = '';
-		$org_row = '';
 		foreach ( ( new ClassificationPicker( ClassificationPicker::ADD_NAMES ) )->rows( $current, 'organisation', true ) as $picker_row ) {
-			$markup = $this->row( $picker_row['name'], $picker_row['label'], $picker_row['html'], $errors );
-			if ( ClassificationPicker::ADD_NAMES['org_type'] === $picker_row['name'] ) {
-				$org_row = $markup;
-			} else {
-				$classes .= $markup;
-			}
+			$classes .= $this->row( $picker_row['name'], $picker_row['label'], $picker_row['html'], $errors );
 		}
 		foreach ( array_keys( AddProfileFields::KINDS ) as $each ) {
 			$sample = (string) array_key_first( AddProfileFields::KINDS[ $each ] );
@@ -495,9 +489,6 @@ final class AddProfileScreen {
 				$own .= $this->row( 'rc_number', __( 'Registration number (optional)', 'whoiswho' ), '<input type="text" id="wiw-f-rc_number" name="rc_number" maxlength="40" value="' . esc_attr( $value( 'rc_number' ) ) . '" />', $errors );
 			}
 			$main .= $this->kind_open( $each, $kind ) . $own . '</fieldset>';
-			if ( 'organisation' === $each ) {
-				$classes = $this->kind_open( $each, $kind ) . $org_row . '</fieldset>' . $classes;
-			}
 		}
 		$main    .= $this->row( 'wikidata_qid', __( 'Wikidata id (optional, for example Q42)', 'whoiswho' ), '<input type="text" id="wiw-f-wikidata_qid" name="wikidata_qid" maxlength="20" value="' . esc_attr( $value( 'wikidata_qid' ) ) . '" />', $errors );
 		$out     .= Form::section( __( 'Profile details', 'whoiswho' ), $main, array( 'id' => 'wiw-add-details' ) );

@@ -288,9 +288,10 @@ final class ClassificationEditTest extends TestCase {
 		( new ProfileEditor() )->edit( $id, array(), 'Set', $this->user( 'wiw_editor' ), 0, array(), $this->wanted() );
 		wp_set_current_user( $this->user( 'wiw_editor' ) );
 		$html = ( new ProfileEditScreen() )->html( new Request( array( 'profile_id' => (string) $id ) ) );
-		foreach ( array( 'cls_present', 'cls_primary_industry', 'cls_industries[]', 'cls_org_type', 'cls_country', 'cls_city' ) as $name ) {
+		foreach ( array( 'cls_present', 'cls_primary_industry', 'cls_industries[]', 'cls_country', 'cls_city' ) as $name ) {
 			$this->assertStringContainsString( 'name="' . $name . '"', $html, $name );
 		}
+		$this->assertStringNotContainsString( 'name="cls_org_type"', $html, 'Organisation type is off the form (owner, 2026-11-29)' );
 		foreach ( array( 'f_industry', 'f_sector', 'f_org_type', 'f_hq_city', 'terms_wiw_industry[]', 'terms_wiw_sector[]', 'terms_wiw_place[]', 'terms_wiw_org_type[]' ) as $name ) {
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $html, $name );
 		}
@@ -313,7 +314,7 @@ final class ClassificationEditTest extends TestCase {
 			array(
 				'primary_industry' => 7,
 				'industries'       => array( 8, 9 ),
-				'org_type'         => 3,
+				'org_type'         => 0,
 				'country'          => 2,
 				'state'            => 0,
 				'city'             => 0,
