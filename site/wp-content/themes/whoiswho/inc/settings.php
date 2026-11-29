@@ -1,7 +1,7 @@
 <?php
 /**
  * Theme settings screen (REQ-272, REQ-188, REQ-144, REQ-203): the Sprint tracking switch, which shows or hides the dashboard sprint
- * card and the Sprint thresholds screen, and the two profile page settings: how an image credit shows (profile_image_credit) and
+ * figures, and the two profile page settings: how an image credit shows (profile_image_credit) and
  * whether key facts and sources show (profile_key_facts). The value lives in the plugin's settings service (key sprint_tracking, default on), so the plugin reads it
  * without depending on the theme; only an Administrator changes it and every change is written to the audit log by the service.
  * Nothing is deleted when it is off. Brand values are not settings and never appear here.
@@ -41,7 +41,7 @@ if ( ! function_exists( 'wiw_theme_settings_html' ) ) {
 	function wiw_theme_settings_html( bool $on, bool $can_edit, string $nonce ): string {
 		$out  = '<div class="wrap"><h1>' . esc_html__( 'Theme settings', 'whoiswho' ) . '</h1>';
 		$out .= '<h2>' . esc_html__( 'Sprint tracking', 'whoiswho' ) . '</h2>';
-		$out .= '<p>' . esc_html__( 'Shows or hides the sprint card on the Administrator dashboard and the Sprint thresholds screen. Nothing is deleted: the thresholds are kept while it is off.', 'whoiswho' ) . '</p>';
+		$out .= '<p>' . esc_html__( 'Shows or hides the sprint figures (counted deals and confirmed revenue) on the Administrator dashboard.', 'whoiswho' ) . '</p>';
 		$out .= '<p>' . esc_html( $on ? __( 'Sprint tracking is on.', 'whoiswho' ) : __( 'Sprint tracking is off.', 'whoiswho' ) ) . '</p>';
 		if ( ! $can_edit ) {
 			return $out . '<p>' . esc_html__( 'Only an Administrator can change this.', 'whoiswho' ) . '</p></div>';

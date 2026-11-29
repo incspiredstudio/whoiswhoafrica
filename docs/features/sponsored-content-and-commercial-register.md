@@ -35,7 +35,7 @@ Staff record a sponsored story deal that was agreed and paid offline, and place 
 
 ### Pages and screens
 
-- Staff: Sponsored stories (list, deal page with the four steps, New sponsored story), Customers, Dashboard tiles and Sprint thresholds.
+- Staff: Sponsored stories (list, deal page with the four steps, New sponsored story), Customers, Dashboard tiles and Sprint thresholds (removed 2026-11-29, D-077).
 - Public: the Sponsored badge, notice and slot on stories only.
 
 ### Third-party plugins
@@ -45,7 +45,7 @@ None. There is no payment gateway or card data anywhere (REQ-073 withdrawn).
 ### Data
 
 - Customers, deals and placement tables. Money is integer minor units plus a currency code, default NGN (REQ-112).
-- Staff: Sprint thresholds (10 paid sponsored stories, NGN 5m); the only settings screen.
+- Staff: Sprint thresholds (removed 2026-11-29, D-077) (10 paid sponsored stories, NGN 5m); the only settings screen.
 
 ## Business rules
 

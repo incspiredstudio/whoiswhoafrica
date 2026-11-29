@@ -34,7 +34,7 @@ None for the public side. WordPress admin screens are used.
 
 ### Pages and screens
 
-- Staff: Dashboard (differs by role), Audit log (with a verify-chain action), Purge log, Email log, Sprint thresholds. Roles, per-user capability grants and exports are provided by WordPress and a role-editor plugin and are not drawn in the prototype (D-067).
+- Staff: Dashboard (differs by role), Audit log (with a verify-chain action), Purge log, Email log, Sprint thresholds (removed 2026-11-29, D-077). Roles, per-user capability grants and exports are provided by WordPress and a role-editor plugin and are not drawn in the prototype (D-067).
 - WordPress core: sign-in with a two-factor plugin, Users, password reset, session management.
 
 ### Third-party plugins

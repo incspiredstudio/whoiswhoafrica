@@ -14,7 +14,6 @@ namespace WhoIsWho\Core\Commerce;
 
 use WhoIsWho\Core\Platform\Dashboard\TileRegistry;
 use WhoIsWho\Core\Platform\Settings\SettingsService;
-use WhoIsWho\Core\Platform\Settings\SprintScreen;
 
 /**
  * Commercial dashboard tiles.
