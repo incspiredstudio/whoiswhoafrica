@@ -11,7 +11,7 @@
 declare(strict_types=1);
 
 use WhoIsWho\Core\Awards\AwardsRoutes;
-use WhoIsWho\Core\Awards\AwardsTables;
+use WhoIsWho\Core\Awards\AwardGroups;
 use WhoIsWho\Core\Awards\CategoryService;
 use WhoIsWho\Core\Awards\PublicNominee;
 use WhoIsWho\Core\Awards\PublicWinner;
@@ -154,7 +154,7 @@ if ( 'category' === $wiw_view ) {
 	);
 	wiw_page_band(
 		array(
-			'eyebrow' => AwardsTables::GROUPS[ $wiw_group_key ] ?? '',
+			'eyebrow' => AwardGroups::for_site()->title( $wiw_group_key ),
 			'title'   => (string) $wiw_category['title'],
 			'tone'    => 'purple',
 			'lede'    => wiw_award_group_text( $wiw_group_key ),
@@ -233,9 +233,11 @@ if ( 'winners' === $wiw_view ) {
 	return;
 }
 
-// The nominees list: public nominees grouped by award group, with group tabs and counts.
-$wiw_live   = PublicNominee::live();
-$wiw_groups = array();
+// The nominees list: public nominees grouped by award group, with group tabs and counts. The groups are the active award groups in
+// their sort order, read from the Award categories screen (REQ-266).
+$wiw_active_groups = AwardGroups::for_site()->active();
+$wiw_live          = PublicNominee::live();
+$wiw_groups        = array();
 foreach ( $wiw_live as $wiw_one ) {
 	$wiw_groups[ $wiw_one->group_key ][] = $wiw_one;
 }
@@ -284,7 +286,7 @@ foreach ( $wiw_live as $wiw_one ) {
 			?>
 			<div class="np-tabs" role="group" aria-label="<?php esc_attr_e( 'Show nominees by group', 'whoiswho' ); ?>" data-np-filter hidden>
 				<button type="button" class="np-tab" data-np-group="all" aria-pressed="true"><?php esc_html_e( 'All', 'whoiswho' ); ?> <span><?php echo esc_html( (string) count( $wiw_live ) ); ?></span></button>
-				<?php foreach ( AwardsTables::GROUPS as $wiw_key => $wiw_label ) : ?>
+				<?php foreach ( $wiw_active_groups as $wiw_key => $wiw_label ) : ?>
 					<?php if ( isset( $wiw_groups[ $wiw_key ] ) ) : ?>
 						<button type="button" class="np-tab" data-np-group="<?php echo esc_attr( $wiw_key ); ?>" aria-pressed="false"><?php echo esc_html( $wiw_label ); ?> <span><?php echo esc_html( (string) count( $wiw_groups[ $wiw_key ] ) ); ?></span></button>
 					<?php endif; ?>
@@ -292,13 +294,13 @@ foreach ( $wiw_live as $wiw_one ) {
 			</div>
 			<p class="sr" role="status" data-np-status></p>
 			<nav class="np-tabs" aria-label="<?php esc_attr_e( 'Jump to a group', 'whoiswho' ); ?>" data-np-jump>
-				<?php foreach ( AwardsTables::GROUPS as $wiw_key => $wiw_label ) : ?>
+				<?php foreach ( $wiw_active_groups as $wiw_key => $wiw_label ) : ?>
 					<?php if ( isset( $wiw_groups[ $wiw_key ] ) ) : ?>
 						<a class="np-tab" href="#group-<?php echo esc_attr( $wiw_key ); ?>"><?php echo esc_html( $wiw_label ); ?> <span><?php echo esc_html( (string) count( $wiw_groups[ $wiw_key ] ) ); ?></span></a>
 					<?php endif; ?>
 				<?php endforeach; ?>
 			</nav>
-			<?php foreach ( AwardsTables::GROUPS as $wiw_key => $wiw_label ) : ?>
+			<?php foreach ( $wiw_active_groups as $wiw_key => $wiw_label ) : ?>
 				<?php
 				if ( ! isset( $wiw_groups[ $wiw_key ] ) ) {
 					continue;
@@ -307,7 +309,7 @@ foreach ( $wiw_live as $wiw_one ) {
 				?>
 				<section class="np-group np-tone--<?php echo esc_attr( $wiw_style['tone'] ); ?> nom-group" id="group-<?php echo esc_attr( $wiw_key ); ?>" data-group="<?php echo esc_attr( $wiw_key ); ?>" aria-labelledby="ng-<?php echo esc_attr( $wiw_key ); ?>">
 					<header class="np-group-head">
-						<span class="np-num" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', (int) array_search( $wiw_key, array_keys( AwardsTables::GROUPS ), true ) + 1 ) ); ?></span>
+						<span class="np-num" aria-hidden="true"><?php echo esc_html( sprintf( '%02d', (int) array_search( $wiw_key, array_keys( $wiw_active_groups ), true ) + 1 ) ); ?></span>
 						<span class="np-mark poster-mark--<?php echo esc_attr( $wiw_style['mark'] ); ?>" aria-hidden="true"></span>
 						<div>
 							<h2 id="ng-<?php echo esc_attr( $wiw_key ); ?>"><?php echo esc_html( $wiw_label ); ?></h2>

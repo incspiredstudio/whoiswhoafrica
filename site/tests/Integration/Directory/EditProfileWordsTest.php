@@ -109,7 +109,7 @@ final class EditProfileWordsTest extends TestCase {
 		( new ProfileEditor() )->edit( $this->profile, array( 'current_title' => 'Composer' ), 'Fix', $this->user );
 
 		$html = ( new ProfileEditScreen() )->html( new Request( array( 'profile_id' => (string) $this->profile ) ) );
-		$this->assertStringContainsString( '<p>' . Labels::entity_type( 'individual' ) . ' · Imported, not public</p>', $html );
+		$this->assertStringContainsString( '<p>' . Labels::entity_type( 'individual' ) . ' · Draft</p>', $html );
 		$this->assertStringContainsString( '<td>Imported</td>', $html, 'the origin in words' );
 		$this->assertStringContainsString( '<th scope="row">Published awards</th>', $html, 'the field label in the sources table' );
 		$this->assertStringContainsString( '<td>Staff edit</td>', $html, 'the revision history says how' );
@@ -118,11 +118,11 @@ final class EditProfileWordsTest extends TestCase {
 		}
 	}
 
-	public function test_REQ_208_a_profile_added_by_hand_and_waiting_for_review_is_not_called_imported(): void {
-		$this->assertSame( 'Added by hand, not public yet', Labels::state( PubState::IMPORTED_NOT_PUBLIC, 'manual' ) );
-		$this->assertSame( 'Imported, not public', Labels::state( PubState::IMPORTED_NOT_PUBLIC, 'import' ) );
-		$this->assertSame( 'Imported, not public', Labels::state( PubState::IMPORTED_NOT_PUBLIC ) );
-		$this->assertSame( 'Published and reviewed', Labels::state( PubState::PUBLISHED_REVIEWED, 'manual' ), 'only the not-public state depends on the origin' );
+	public function test_REQ_208_every_not_public_profile_is_called_a_draft_like_a_post(): void {
+		$this->assertSame( 'Draft', Labels::state( PubState::IMPORTED_NOT_PUBLIC, 'manual' ) );
+		$this->assertSame( 'Draft', Labels::state( PubState::IMPORTED_NOT_PUBLIC, 'import' ) );
+		$this->assertSame( 'Live', Labels::state( PubState::PUBLISHED_REVIEWED, 'manual' ) );
+		$this->assertSame( 'Live, review pending', Labels::state( PubState::PUBLISHED_PENDING ) );
 
 		$this->user = (int) wp_insert_user(
 			array(
@@ -147,7 +147,7 @@ final class EditProfileWordsTest extends TestCase {
 			)
 		);
 		$html = ( new ProfileEditScreen() )->html( new Request( array( 'profile_id' => (string) $this->profile ) ) );
-		$this->assertStringContainsString( '<p>' . Labels::entity_type( 'individual' ) . ' · Added by hand, not public yet</p>', $html );
+		$this->assertStringContainsString( '<p>' . Labels::entity_type( 'individual' ) . ' · Draft</p>', $html );
 		$this->assertStringNotContainsString( 'Imported, not public', $html );
 	}
 }

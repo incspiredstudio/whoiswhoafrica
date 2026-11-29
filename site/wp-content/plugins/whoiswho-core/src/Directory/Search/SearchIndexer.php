@@ -119,8 +119,7 @@ final class SearchIndexer {
 		}
 		$facts = $profile->facts;
 		$org   = $this->text( $facts['current_organisation']['value'] ?? ( null !== $profile->organisation ? $profile->organisation['name'] : '' ) );
-		$type  = $profile->org_type();
-		$title = $this->text( $facts['current_title']['value'] ?? ( null === $type ? '' : $type['name'] ) );
+		$title = $this->text( $facts['current_title']['value'] ?? '' );
 		$tree  = $profile->classification();
 		$words = array();
 		foreach ( array_merge( array( $tree['sector'], $tree['industry'] ), $tree['extra'] ) as $entry ) {

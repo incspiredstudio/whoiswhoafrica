@@ -235,7 +235,8 @@ final class ReviewItemScreenTest extends TestCase {
 		$this->assertStringContainsString( '<option value="out_of_scope">Out of scope', $html, 'the reason code stays the value, the label is words' );
 		$this->assertStringNotContainsString( '>out_of_scope<', $html );
 
-		$this->assertSame( 'Imported, not public', \WhoIsWho\Core\Review\Admin\Labels::state( PubState::IMPORTED_NOT_PUBLIC ) );
+		$this->assertSame( 'Draft', \WhoIsWho\Core\Review\Admin\Labels::state( PubState::IMPORTED_NOT_PUBLIC ) );
+		$this->assertSame( 'Live', \WhoIsWho\Core\Review\Admin\Labels::state( PubState::PUBLISHED_REVIEWED ) );
 		$this->assertSame( 'Person', \WhoIsWho\Core\Review\Admin\Labels::entity_type( 'individual' ) );
 		$this->assertSame( 'Current title', \WhoIsWho\Core\Review\Admin\Labels::field( 'current_title' ) );
 		$this->assertSame( 'Some new key', \WhoIsWho\Core\Review\Admin\Labels::field( 'some_new_key' ) );

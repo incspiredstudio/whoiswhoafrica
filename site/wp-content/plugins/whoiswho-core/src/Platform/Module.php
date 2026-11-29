@@ -64,7 +64,6 @@ final class Module implements ModuleInterface {
 		Audit\Admin\AuditScreen::hooks();
 		Audit\AuditExport::for_site()->register( Jobs\JobRunner::for_site() );
 		require_once __DIR__ . '/Settings/functions.php';
-		Settings\SprintScreen::hooks();
 		Migrations\PendingNotice::register();
 		Setup\SetupScreen::hooks();
 		Plugins\RequiredPluginsScreen::hooks();

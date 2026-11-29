@@ -276,6 +276,39 @@ final class ProfileBreadcrumbCreditTest extends TestCase {
 		$this->assertStringContainsString( '<p class="pcard-kick">Banking</p>', $card );
 	}
 
+	public function test_REQ_009_the_profile_lists_its_industries_as_links_to_their_pages_like_categories(): void {
+		( new ClassificationSeeder() )->seed();
+		$profile = $this->profile( 'Crumbtest Tagged', array( 'current_title' => 'Founder' ) );
+		( new ProfileClassifier() )->assign(
+			$profile->id,
+			'individual',
+			array(
+				'primary_industry' => 'banking',
+				'industries'       => array( 'fintech' ),
+				'country'          => 'NG',
+			)
+		);
+		$fresh = PublicProfile::find_by_id( $profile->id );
+		$this->assertNotNull( $fresh );
+		$this->assertSame(
+			array(
+				array(
+					'name' => 'Banking',
+					'url'  => home_url( '/industries/banking/' ),
+				),
+				array(
+					'name' => 'Fintech',
+					'url'  => home_url( '/industries/fintech/' ),
+				),
+			),
+			wiw_profile_industry_links( $fresh ),
+			'the main industry first, then the extra ones'
+		);
+		$head = $this->render( 'template-parts/profile-head', $fresh );
+		$this->assertStringContainsString( '<ul class="profile-industries" aria-label="Industries">', $head );
+		$this->assertStringContainsString( '<a class="industry-tag" href="' . esc_url( home_url( '/industries/fintech/' ) ) . '">Fintech</a>', $head );
+	}
+
 	public function test_REQ_009_unclassified_profile_shows_country_then_name_and_an_organisation_type_role(): void {
 		( new ClassificationSeeder() )->seed();
 		$id            = (int) wp_insert_post(
@@ -303,12 +336,11 @@ final class ProfileBreadcrumbCreditTest extends TestCase {
 		$this->assertMatchesRegularExpression( '/>Ghana<\/a><\/li><li><svg class="crumbs-sep"[^>]*>.*?<\/svg><span aria-current="page">Crumbtest Unclassified Org</s', $head );
 		$this->assertStringNotContainsString( 'crumbs-fold', $head );
 		$this->assertStringNotContainsString( 'Unclassified<', $head, 'unclassified is never shown as an industry' );
-		$type = $profile->org_type();
-		$this->assertNotNull( $type );
-		$this->assertStringContainsString( '<p class="profile-role">' . esc_html( $type['name'] ), $head );
+		$this->assertStringNotContainsString( 'profile-role', $head, 'no organisation type under the name (owner, 2026-11-29)' );
+		$this->assertStringNotContainsString( 'profile-industries', $head, 'an unclassified profile lists no industry' );
 		$card = $this->render( 'template-parts/profile-card', $profile );
 		$this->assertStringNotContainsString( 'pcard-kick', $card );
-		$this->assertStringContainsString( esc_html( $type['name'] ), $card );
+		$this->assertStringNotContainsString( 'pcard-sub', $card );
 	}
 
 	public function test_REQ_009_the_directory_industry_filter_groups_industries_under_selectable_sectors_without_unclassified(): void {
@@ -411,14 +443,13 @@ final class ProfileBreadcrumbCreditTest extends TestCase {
 		$rows   = wiw_key_fact_rows(
 			$facts,
 			$this->classified(),
-			'Public company',
 			array(
 				'city'    => 'Lagos',
 				'country' => 'Nigeria',
 			)
 		);
-		$this->assertSame( array( 'Sector', 'Industry', 'Organisation type', 'City', 'Regulator' ), array_column( $rows, 'label' ) );
-		$this->assertSame( array( 'Financial services', 'Banking', 'Public company', 'Lagos', 'Central Bank' ), array_column( $rows, 'value' ) );
+		$this->assertSame( array( 'Sector', 'Industry', 'City', 'Regulator' ), array_column( $rows, 'label' ) );
+		$this->assertSame( array( 'Financial services', 'Banking', 'Lagos', 'Central Bank' ), array_column( $rows, 'value' ) );
 		$this->assertSame( 'example.org', $rows[0]['source_host'] );
 		$bare = wiw_key_fact_rows(
 			$facts,
@@ -427,7 +458,6 @@ final class ProfileBreadcrumbCreditTest extends TestCase {
 				'sector'   => null,
 				'industry' => null,
 			),
-			'',
 			array(
 				'city'    => '',
 				'country' => '',
@@ -452,7 +482,6 @@ final class ProfileBreadcrumbCreditTest extends TestCase {
 		$rows  = wiw_key_fact_rows(
 			$facts,
 			array(),
-			'',
 			array(
 				'city'    => '',
 				'country' => '',
@@ -486,7 +515,7 @@ final class ProfileBreadcrumbCreditTest extends TestCase {
 	// ---------- key facts setting ----------
 
 	public function test_REQ_144_key_facts_are_hidden_by_default_with_no_heading_or_anchor(): void {
-		$profile = $this->profile( 'Factsmode Hidden', array( 'current_organisation' => 'Central Bank' ) );
+		$profile = $this->profile( 'Factsmode Hidden', array( 'current_title' => 'Central Bank' ) );
 		$this->assertSame( 'hidden', wiw_profile_key_facts_mode() );
 		$this->assertSame( '', trim( $this->render( 'template-parts/profile-facts', $profile ) ) );
 		ob_start();
@@ -499,7 +528,7 @@ final class ProfileBreadcrumbCreditTest extends TestCase {
 	}
 
 	public function test_REQ_144_show_renders_the_section_and_collapsed_renders_a_closed_details_at_the_foot(): void {
-		$profile = $this->profile( 'Factsmode Shown', array( 'current_organisation' => 'Central Bank' ) );
+		$profile = $this->profile( 'Factsmode Shown', array( 'current_title' => 'Central Bank' ) );
 		$this->setting( 'profile_key_facts', 'show' );
 		$shown = $this->render( 'template-parts/profile-facts', $profile );
 		$this->assertStringContainsString( '<section id="key-facts" aria-labelledby="key-facts-h">', $shown );

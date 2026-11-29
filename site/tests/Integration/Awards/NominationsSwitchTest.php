@@ -107,18 +107,20 @@ final class NominationsSwitchTest extends TestCase {
 		$this->assertTrue( current_user_can( NominationsSwitch::TOGGLE_CAP ) );
 	}
 
-	public function test_REQ_267_editor_sees_the_toggle_read_only(): void {
+	public function test_REQ_267_the_toggle_is_a_switch_read_only_for_an_editor(): void {
 		$editor = $this->user( 'wiw_editor' );
 		$html   = $this->switch_for( $editor )->html( false );
-		$this->assertStringContainsString( 'Nominations are off', $html );
+		$this->assertStringContainsString( 'Off: the public Nominate page is closed.', $html );
+		$this->assertStringContainsString( 'role="switch" aria-checked="false" aria-readonly="true"', $html );
 		$this->assertStringNotContainsString( '<form', $html );
 		$this->assertStringNotContainsString( 'type="submit"', $html );
 
 		$admin = $this->user( 'administrator' );
 		$html  = $this->switch_for( $admin )->html( true );
-		$this->assertStringContainsString( 'Nominations are on', $html );
-		$this->assertStringContainsString( '<form', $html );
-		$this->assertStringContainsString( 'name="reason"', $html );
+		$this->assertStringContainsString( 'On: the public Nominate page takes nominations.', $html );
+		$this->assertMatchesRegularExpression( '#<button type="submit" name="state" value="0"[^>]*role="switch" aria-checked="true"#', $html, 'one click turns it off' );
+		$this->assertStringNotContainsString( 'name="reason"', $html, 'no reason is asked' );
+		$this->assertMatchesRegularExpression( '#name="state" value="1"[^>]*aria-checked="false"#', $this->switch_for( $admin )->html( false ) );
 	}
 
 	public function test_REQ_194_nominations_is_the_only_feature_flag(): void {

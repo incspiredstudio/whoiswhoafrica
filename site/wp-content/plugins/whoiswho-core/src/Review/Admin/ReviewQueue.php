@@ -49,28 +49,24 @@ final class ReviewQueue {
 		$states = StateRepository::table();
 		$vers   = VersionRepository::table();
 		$prov   = ProvenanceRepository::table();
-		$in     = "'" . PubState::IMPORTED_NOT_PUBLIC . "','" . PubState::PUBLISHED_PENDING . "'";
 		$rank   = "CASE WHEN s.tier = 'T1' THEN 0 ELSE 1 END AS pilot, CASE WHEN s.entity_type IN ('organisation','institution') THEN 0 ELSE 1 END AS grp";
 		$ai     = "EXISTS (SELECT 1 FROM {$prov} f WHERE f.profile_id = s.profile_id AND f.method = 'ai') AS ai";
 		$edited = "EXISTS (SELECT 1 FROM {$vers} e WHERE e.profile_id = s.profile_id AND e.created_via = 'edit') AS edited";
 
-		$union = "SELECT s.profile_id, 0 AS version_id, CASE WHEN s.claimed = 1 THEN 'claim' WHEN s.origin = 'customer' THEN 'submission' ELSE 'new_profile' END AS kind,
-				CASE WHEN s.claimed = 1 OR s.origin = 'customer' THEN 0 ELSE 1 END AS prio, {$rank}, s.updated_at AS ts, {$ai}, {$edited}
-			FROM {$states} s INNER JOIN {$wpdb->posts} p ON p.ID = s.profile_id
-			WHERE p.post_type = %s AND p.post_status NOT IN ('trash','auto-draft') AND s.pub_state IN ({$in})
-			UNION ALL
-			SELECT s.profile_id, v.id AS version_id, CASE WHEN v.created_via = 'import' THEN 'flagged_change' ELSE 'pending_revision' END AS kind,
+		// Drafts are no longer here: they sit in the Profiles list with the other profiles and are published from there (D-076).
+		// This lists only changes waiting for approval: owners' revisions and import changes to reviewed profiles.
+		$union = "SELECT s.profile_id, v.id AS version_id, CASE WHEN v.created_via = 'import' THEN 'flagged_change' ELSE 'pending_revision' END AS kind,
 				0 AS prio, {$rank}, v.created_at AS ts, {$ai}, {$edited}
 			FROM {$vers} v INNER JOIN {$states} s ON s.profile_id = v.profile_id INNER JOIN {$wpdb->posts} p ON p.ID = s.profile_id
 			WHERE p.post_type = %s AND p.post_status NOT IN ('trash','auto-draft') AND v.approval_status = 'pending'
 				AND NOT EXISTS (SELECT 1 FROM {$vers} d WHERE d.revision_of = v.id)";
 
 		$type  = ProfileType::POST_TYPE;
-		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM ({$union}) q", $type, $type ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- fixed names; values prepared.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM ({$union}) q", $type ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- fixed names; values prepared.
 		$pages = max( 1, (int) ceil( $total / $per_page ) );
 		$page  = max( 1, min( $page, $pages ) );
 		$found = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare( "SELECT q.*, p.post_title, st.entity_type, st.pub_state, st.origin FROM ({$union}) q INNER JOIN {$wpdb->posts} p ON p.ID = q.profile_id INNER JOIN {$states} st ON st.profile_id = q.profile_id ORDER BY q.prio ASC, q.pilot ASC, q.grp ASC, q.ts ASC, q.profile_id ASC, q.version_id ASC LIMIT %d OFFSET %d", $type, $type, $per_page, ( $page - 1 ) * $per_page ), // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed names; values prepared.
+			$wpdb->prepare( "SELECT q.*, p.post_title, st.entity_type, st.pub_state, st.origin FROM ({$union}) q INNER JOIN {$wpdb->posts} p ON p.ID = q.profile_id INNER JOIN {$states} st ON st.profile_id = q.profile_id ORDER BY q.prio ASC, q.pilot ASC, q.grp ASC, q.ts ASC, q.profile_id ASC, q.version_id ASC LIMIT %d OFFSET %d", $type, $per_page, ( $page - 1 ) * $per_page ), // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed names; values prepared.
 			ARRAY_A
 		);
 		$items = array();

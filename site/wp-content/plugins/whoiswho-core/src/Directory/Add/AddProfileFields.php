@@ -37,6 +37,42 @@ final class AddProfileFields {
 	private const NOT_ON_FORM = array( 'name', 'current_organisation_ref', 'industry', 'sector', 'org_type', 'hq_city', 'field' );
 
 	/**
+	 * Allowlisted keys the staff forms (Add profile and Edit profile) no longer offer, at the owner's request (licence, regulator
+	 * and mandate 2026-11-27; the current organisation, its import reference and the summary 2026-11-29). They stay allowlisted, so an import
+	 * may still carry them and a stored value is kept (REQ-003, REQ-004, REQ-005).
+	 */
+	public const OFF_STAFF_FORMS = array( 'licence_category', 'regulator', 'mandate', 'current_organisation', 'current_organisation_ref', 'summary' );
+
+	/**
+	 * The two kinds of profile staff choose between, each with its labels: stored entity type => label (REQ-004, REQ-005,
+	 * REQ-139). The first label of each kind is its default.
+	 */
+	public const KINDS = array(
+		'person'       => array(
+			'individual'   => 'None',
+			'entrepreneur' => 'Entrepreneur',
+		),
+		'organisation' => array(
+			'organisation' => 'Business',
+			'institution'  => 'Institution',
+		),
+	);
+
+	/**
+	 * The kind (person or organisation) of a stored entity type; null for an unknown type.
+	 *
+	 * @param string $type Entity type.
+	 */
+	public static function kind_of( string $type ): ?string {
+		foreach ( self::KINDS as $kind => $labels ) {
+			if ( isset( $labels[ $type ] ) ) {
+				return $kind;
+			}
+		}
+		return null;
+	}
+
+	/**
 	 * Fields rendered as a paragraph box.
 	 */
 	private const LONG_TEXT = array( 'summary', 'mandate' );
@@ -86,6 +122,16 @@ final class AddProfileFields {
 	}
 
 	/**
+	 * A field's help line, from config/profile-fields.php through the allowlist; empty when it has none.
+	 *
+	 * @param string $type Entity type.
+	 * @param string $key  Field key.
+	 */
+	public function help( string $type, string $key ): string {
+		return $this->allowlist->help( $type, $key );
+	}
+
+	/**
 	 * The form fields of a type: key => rule (type, required, max, long). Sections come last, in page order.
 	 *
 	 * @param string $type Entity type.
@@ -99,7 +145,7 @@ final class AddProfileFields {
 		$out      = array();
 		$sections = array();
 		foreach ( $rules as $key => $rule ) {
-			if ( in_array( $key, self::NOT_ON_FORM, true ) || in_array( $key, self::SECTIONS, true ) ) {
+			if ( in_array( $key, self::NOT_ON_FORM, true ) || in_array( $key, self::OFF_STAFF_FORMS, true ) || in_array( $key, self::SECTIONS, true ) ) {
 				continue;
 			}
 			$out[ (string) $key ] = $this->rule( (string) $key, $rule );

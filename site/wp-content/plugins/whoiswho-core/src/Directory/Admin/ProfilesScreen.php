@@ -19,6 +19,7 @@ use WhoIsWho\Core\Directory\State\PubState;
 use WhoIsWho\Core\Directory\State\StateRepository;
 use WhoIsWho\Core\Platform\Admin\Request;
 use WhoIsWho\Core\Platform\Admin\ScreenRegistry;
+use WhoIsWho\Core\Review\Admin\PublishDraft;
 
 /**
  * Profiles screen.
@@ -79,6 +80,7 @@ final class ProfilesScreen {
 		$result  = ( new ProfilesQuery() )->run( $filters, 1, 1 );
 
 		echo '<div class="wrap wiw-staff"><h1 class="wp-heading-inline">' . esc_html__( 'Profiles', 'whoiswho' ) . '</h1>' . ( current_user_can( AddProfileScreen::CAPABILITY ) ? ' <a class="page-title-action" href="' . esc_url( AddProfileScreen::url() ) . '">' . esc_html__( 'Add profile', 'whoiswho' ) . '</a>' : '' ) . '<hr class="wp-header-end" />'; // phpcs:ignore WordPress.WP.Capabilities.Unknown -- listed in config/capabilities.php.
+		echo PublishDraft::notice(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in notice().
 		$this->views( $filters );
 		$this->filter_form( $filters );
 		/* translators: %d: number of profiles. */
@@ -94,20 +96,32 @@ final class ProfilesScreen {
 	}
 
 	/**
-	 * The view links: All and Needs classification, with counts.
+	 * The view links, like the status links on Posts (D-076): All, Live, Live review pending (only when there are some), Drafts,
+	 * Unpublished, then Needs classification, each with its count.
 	 *
 	 * @param array<string, string> $filters Filters.
 	 */
 	private function views( array $filters ): void {
 		$query = new ProfilesQuery();
 		$needs = ProfilesQuery::NEEDS === ( $filters[ ProfilesQuery::CLASSIFICATION ] ?? '' );
+		$state = (string) ( $filters['state'] ?? '' );
 		$all   = add_query_arg( 'page', self::SCREEN, admin_url( 'admin.php' ) );
-		$views = array(
-			array( __( 'All', 'whoiswho' ), $query->count( array() ), $all, ! $needs ),
-			array( __( 'Needs classification', 'whoiswho' ), $query->count( array( ProfilesQuery::CLASSIFICATION => ProfilesQuery::NEEDS ) ), add_query_arg( ProfilesQuery::CLASSIFICATION, ProfilesQuery::NEEDS, $all ), $needs ),
-		);
-		$items = array();
-		$last  = count( $views ) - 1;
+		$views = array( array( __( 'All', 'whoiswho' ), $query->count( array() ), $all, ! $needs && '' === $state ) );
+		foreach ( array(
+			PubState::PUBLISHED_REVIEWED  => __( 'Live', 'whoiswho' ),
+			PubState::PUBLISHED_PENDING   => __( 'Live, review pending', 'whoiswho' ),
+			PubState::IMPORTED_NOT_PUBLIC => __( 'Drafts', 'whoiswho' ),
+			PubState::UNPUBLISHED         => __( 'Unpublished', 'whoiswho' ),
+		) as $code => $label ) {
+			$count = $query->count( array( 'state' => $code ) );
+			if ( 0 === $count && PubState::PUBLISHED_PENDING === $code ) {
+				continue;
+			}
+			$views[] = array( $label, $count, add_query_arg( 'state', $code, $all ), ! $needs && $code === $state );
+		}
+		$views[] = array( __( 'Needs classification', 'whoiswho' ), $query->count( array( ProfilesQuery::CLASSIFICATION => ProfilesQuery::NEEDS ) ), add_query_arg( ProfilesQuery::CLASSIFICATION, ProfilesQuery::NEEDS, $all ), $needs );
+		$items   = array();
+		$last    = count( $views ) - 1;
 		foreach ( $views as $i => list( $label, $count, $url, $current ) ) {
 			// The separator sits inside the item, as in WordPress's own view links, so the list holds only list items.
 			$items[] = '<li><a href="' . esc_url( $url ) . '"' . ( $current ? ' class="current" aria-current="page"' : '' ) . '>' . esc_html( $label ) . ' <span class="count">(' . esc_html( (string) $count ) . ')</span></a>' . ( $i < $last ? ' |' : '' ) . '</li>';

@@ -1,6 +1,6 @@
 <?php
 /**
- * Menu entries for the classification lists (REQ-009, REQ-240): Directory > Industries, Directory > Countries & cities and
+ * Menu entries for the classification lists (REQ-009, REQ-240): Directory > Industries, Directory > Countries, states & cities and
  * Directory > Organisation types, each opening the native term screen of its list for profiles
  * (edit-tags.php?taxonomy=…&post_type=wiw_profile). While a term screen of these lists is open, the Directory group is open and
  * the list's own item is current (see ProfileType::menu_current). Stories and events share the industry list, so WordPress also
@@ -35,8 +35,7 @@ final class TermMenus {
 	public static function labels(): array {
 		return array(
 			Taxonomies::INDUSTRY => __( 'Industries', 'whoiswho' ),
-			Taxonomies::PLACE    => __( 'Countries & cities', 'whoiswho' ),
-			Taxonomies::ORG_TYPE => __( 'Organisation types', 'whoiswho' ),
+			Taxonomies::PLACE    => __( 'Countries, states & cities', 'whoiswho' ),
 		);
 	}
 

@@ -15,6 +15,13 @@ namespace WhoIsWho\Core\Import;
  */
 final class BatchRepository {
 
+	/**
+	 * Snapshot key and values of the per-import choice (D-075): publish the profiles now, or keep them as drafts.
+	 */
+	public const PUBLISH_KEY   = 'publish_mode';
+	public const PUBLISH_LIVE  = 'live';
+	public const PUBLISH_DRAFT = 'draft';
+
 	public const TABLE = 'wiw_import_batches';
 
 	public const TABLE_DEFINITION = 'id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -138,6 +145,33 @@ final class BatchRepository {
 			array(
 				'settings_snapshot' => wp_json_encode( $snapshot ),
 				'status'            => 'dry_run',
+				'updated_at'        => gmdate( 'Y-m-d H:i:s' ),
+			),
+			array( 'batch_id' => $batch_id )
+		);
+	}
+
+	/**
+	 * Store how the batch's profiles go public, chosen when the import is confirmed (D-075): live or draft.
+	 *
+	 * @param string $batch_id Batch id.
+	 * @param string $mode     PUBLISH_LIVE or PUBLISH_DRAFT.
+	 * @throws \InvalidArgumentException For an unknown mode.
+	 */
+	public function set_publish_mode( string $batch_id, string $mode ): void {
+		global $wpdb;
+		if ( ! in_array( $mode, array( self::PUBLISH_LIVE, self::PUBLISH_DRAFT ), true ) ) {
+			throw new \InvalidArgumentException( 'Unknown publish mode.' );
+		}
+		$batch    = $this->get( $batch_id );
+		$snapshot = null === $batch ? array() : json_decode( (string) $batch['settings_snapshot'], true );
+		$snapshot = is_array( $snapshot ) ? $snapshot : array();
+
+		$snapshot[ self::PUBLISH_KEY ] = $mode;
+		$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			self::table(),
+			array(
+				'settings_snapshot' => wp_json_encode( $snapshot ),
 				'updated_at'        => gmdate( 'Y-m-d H:i:s' ),
 			),
 			array( 'batch_id' => $batch_id )

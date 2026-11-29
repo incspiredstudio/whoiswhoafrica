@@ -27,9 +27,11 @@ Nomination data is private while a nomination is Not live, and public pages are 
 
 | Screen | What it does |
 |---|---|
-| Nominations | The "Nominations page: Open / Closed" toggle, the list, filter, "Add profile to nominations", the stage control (Nominated or Winner), the status control (Live or Not live), Remove, "Send nomination email" and the winner email (both to the staff-only Contact email). This replaces the old Shortlist and winners page and the Feature flag screen (D-065, D-066) |
+| Nominations | The "Nominations page" switch (one click, no reason asked), the list, filter, an "Add to nominations" button to its own screen, the stage control (Nominated or Winner), the status control (Live or Not live), Remove, "Send nomination email" and the winner email (both to the staff-only Contact email). This replaces the old Shortlist and winners page and the Feature flag screen (D-065, D-066) |
 | Nomination detail | Nominator, nominee, evidence, change history, duplicate warnings, internal notes |
-| Award categories | Add, rename, reorder and remove categories under the five award groups. Removal is blocked while a category has nominations (REQ-266) |
+| Add to nominations | Its own screen: the type-ahead profile search, the category, an optional note and Contact email (REQ-267) |
+| Award categories | One list of every category with an Award group column and a tab per group; one Add a category form with a group choice; rename, reorder, archive and remove. Removal is blocked while a category has nominations (REQ-266) |
+| Award groups | Administrator only: add, rename, reorder, archive and restore the award groups (REQ-266) |
 
 ## Capabilities
 
@@ -59,7 +61,7 @@ Public pages say "nominees" and "winners". There are no shortlist or finalist st
 | Nomination submitted | Throttle per IP and email; duplicate check on normalised nominee name, organisation and category; email the nominator a verification link |
 | Nominator verified | The nomination is created Nominated and Not live |
 | Removal request upheld for a nominee | Hide the nomination and add the name to the suppression list |
-| Toggle changed | Audit with the actor, the time and the optional reason |
+| Toggle changed | Audit with the actor and the time (no reason is asked) |
 | Status set Live | Build the public nominee page from the reviewed profile; purge cache. A pending-review profile is refused |
 | Profile added to nominations | Create a nomination linked to the profile and category, Nominated and Not live, source staff-added; audit with the actor |
 | Stage or status set | Record the change with the staff member; audit. Live and Winner together put the nomination on the Winners page |
@@ -69,14 +71,14 @@ Public pages say "nominees" and "winners". There are no shortlist or finalist st
 
 ## Business rules
 
-- **One switch.** Whether nominations are open is the Nominations flag in settings, and nothing else. It defaults to off. An Administrator changes it from the toggle on the Nominations screen, and each change is an audit row with the actor, the time and an optional reason. Later stages are run outside the site, and only their published results appear.
+- **One switch.** Whether nominations are open is the Nominations flag in settings, and nothing else. It defaults to off. An Administrator changes it with one click on the "Nominations page" switch on the Nominations screen, and each change is an audit row with the actor and the time. Later stages are run outside the site, and only their published results appear.
 - **Anyone may nominate.** It is free, needs no account, and the nominator's email is verified. The nominator's name is never shown to the nominee or the public.
 - **No nominee workflow.** The site does not email nominees or collect their acceptance. A nominee who objects uses the normal removal request, which suppresses.
 - **Offline judging.** Judging and scoring happen outside the site. Staff only record the outcome: who won.
 - **No money path.** Payment never creates a nomination or affects a stage or status. The module has no reference to Commerce.
 - **Contact email.** Optional, staff-only. It is never public, never in an export and never in a log or error message, and it is listed in the PII catalogue (`whoiswho-core/config/pii.php`). Retention and erasure remove it.
 - **Two settings.** Stage is Nominated or Winner; status is Live or Not live. A new nomination starts Nominated and Not live. Each change stores the staff member who made it and is written to the audit log. No setting depends on a score.
-- **Add by profile only.** "Add profile to nominations" offers existing profiles that are reviewed, pending review or in the review queue (Imported not public). There is no free-text name, so a person or organisation must have a profile first. A staff member with `wiw_add_profile` gets a "Create profile" shortcut that opens Directory > Add profile with the searched name filled in and returns to the Nominations screen after saving. A nomination of a profile that is not reviewed stays Not live (REQ-226).
+- **Add by profile only.** "Add to nominations" (its own screen under Awards) offers existing profiles that are reviewed, pending review or in the review queue (Imported not public). There is no free-text name, so a person or organisation must have a profile first. A staff member with `wiw_add_profile` gets a "Create profile" shortcut that opens Directory > Add profile with the searched name filled in and returns to Add to nominations after saving. A profile created by staff is live and reviewed at once (D-074), so it can go Live; a nomination of an imported profile that is not reviewed stays Not live (REQ-226).
 - **Categories are data, criteria are copy.** Categories live on the Award categories screen. Eligibility and judging-criteria text are page copy.
 - **The programme details are still being settled.** Judging detail is handled offline and may change; the current rules are the defaults.
 

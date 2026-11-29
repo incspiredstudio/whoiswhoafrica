@@ -39,7 +39,7 @@ R is Reviewer, E is Editor, A is Administrator.
 | Suppression | Change the suppression list (`wiw_edit_suppression`) | no | no | yes |
 | Dashboard | Commercial widgets on the WordPress Dashboard (`wiw_view_dashboard_commercial`); review widgets need `wiw_view_dashboard_review` | no | no | yes |
 | Nominations switch | Turn the Nominations flag on or off from the Nominations screen (`wiw_toggle_nominations`); Editors see it read-only | no | no | yes |
-| Users and settings | Users, roles, capabilities, settings (including Sprint thresholds), plugins | no | no | yes |
+| Users and settings | Users, roles, capabilities, settings (including Sprint thresholds (removed 2026-11-29, D-077)), plugins | no | no | yes |
 
 Capabilities in the code that the table above does not name (all from `config/capabilities.php`, catalogue version 4):
 

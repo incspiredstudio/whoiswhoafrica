@@ -110,7 +110,7 @@ final class StructuredDataTest extends TestCase {
 		$this->assertSame( 'Person', $data['@type'] );
 		$this->assertSame( 'Ada Schema Qwv', $data['name'] );
 		$this->assertSame( 'Chief Economist', $data['jobTitle'] );
-		$this->assertSame( 'Qwv Bank', $data['worksFor']['name'] );
+		$this->assertArrayNotHasKey( 'worksFor', $data, 'the current organisation is not public (owner, 2026-11-29)' );
 		$this->assertSame( array( 'Award One' ), $data['award'] );
 		$this->assertSame( array( 'https://ada.example.org' ), $data['sameAs'] );
 		$this->assertSame( $person->url, $data['url'] );

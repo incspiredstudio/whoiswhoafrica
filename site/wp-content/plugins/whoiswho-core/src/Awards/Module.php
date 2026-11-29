@@ -36,6 +36,7 @@ final class Module implements ModuleInterface {
 		NominationsScreen::hooks();
 		NominationDetailScreen::hooks();
 		Admin\AddProfileForm::hooks();
+		Admin\ProfileSearch::hooks();
 		NominationExport::hooks();
 		NominationPrivacy::hooks();
 		NomineeRemoval::hooks();

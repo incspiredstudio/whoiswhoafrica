@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace WhoIsWho\Core\Directory\Add;
 
 use WhoIsWho\Core\Directory\Edit\ClassificationInput;
+use WhoIsWho\Core\Directory\Places;
 use WhoIsWho\Core\Directory\Taxonomies;
 use WhoIsWho\Core\Import\Images\ImagePolicy;
 use WhoIsWho\Core\Platform\Forms\FormInput;
@@ -89,6 +90,10 @@ final class AddProfileValidator extends Validator {
 				'required' => true,
 				'max'      => 10,
 			),
+			'state'            => array(
+				'type' => self::TYPE_TEXT,
+				'max'  => 10,
+			),
 			'city'             => array(
 				'type' => self::TYPE_TEXT,
 				'max'  => 10,
@@ -99,7 +104,7 @@ final class AddProfileValidator extends Validator {
 			),
 			'org_type'         => array(
 				'type'     => self::TYPE_TEXT,
-				'required' => in_array( $this->type, self::ORG_TYPES, true ),
+				'required' => false,
 				'max'      => 10,
 			),
 		);
@@ -110,32 +115,44 @@ final class AddProfileValidator extends Validator {
 				'max'      => $rule['max'],
 			);
 		}
-		$out['sources']       = array(
+		$out['sources']         = array(
 			'type'     => self::TYPE_TEXTAREA,
 			'required' => true,
 			'max'      => 5000,
 		);
-		$out['wikidata_qid']  = array(
+		$out['contact_email']   = array(
+			'type' => self::TYPE_EMAIL,
+			'max'  => 254,
+		);
+		$out['contact_phone']   = array(
+			'type' => self::TYPE_TEXT,
+			'max'  => 40,
+		);
+		$out['contact_address'] = array(
+			'type' => self::TYPE_TEXTAREA,
+			'max'  => 300,
+		);
+		$out['wikidata_qid']    = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 20,
 		);
-		$out['rc_number']     = array(
+		$out['rc_number']       = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 40,
 		);
-		$out['image_id']      = array(
+		$out['image_id']        = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 12,
 		);
-		$out['image_licence'] = array(
+		$out['image_licence']   = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 40,
 		);
-		$out['image_credit']  = array(
+		$out['image_credit']    = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 300,
 		);
-		$out['image_source']  = array(
+		$out['image_source']    = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 2000,
 		);
@@ -225,17 +242,31 @@ final class AddProfileValidator extends Validator {
 	}
 
 	/**
-	 * The city (in the chosen country), the main industry (an industry under a sector, or Unclassified) and the organisation type.
+	 * The state (in the chosen country), the city (in the chosen country, through its state or directly, and in the chosen state
+	 * when there is one; REQ-009 as amended 2026-11-27), the main industry (an industry under a sector, or Unclassified) and the
+	 * organisation type.
 	 *
 	 * @param array<string, string> $values Values.
 	 * @param callable              $flag   Error recorder.
 	 */
 	private function check_classification( array $values, callable $flag ): void {
 		$classifier = new ClassificationInput();
+		$country    = ctype_digit( $values['country'] ) ? (int) $values['country'] : 0;
+		$state      = 0;
+		if ( '' !== $values['state'] && '0' !== $values['state'] ) {
+			$term = ctype_digit( $values['state'] ) ? get_term( (int) $values['state'], Taxonomies::PLACE ) : null;
+			if ( ! $term instanceof \WP_Term || Taxonomies::KIND_STATE !== Places::kind( (int) $term->term_id ) || ! Places::in_country( (int) $term->term_id, $country ) ) {
+				$flag( 'state', 'invalid' );
+			} else {
+				$state = (int) $term->term_id;
+			}
+		}
 		if ( '' !== $values['city'] && '0' !== $values['city'] ) {
 			$city = ctype_digit( $values['city'] ) ? get_term( (int) $values['city'], Taxonomies::PLACE ) : null;
-			if ( ! $city instanceof \WP_Term || Taxonomies::KIND_CITY !== ClassificationInput::place_kind( (int) $city->term_id ) || (string) $city->parent !== $values['country'] ) {
+			if ( ! $city instanceof \WP_Term || Taxonomies::KIND_CITY !== Places::kind( (int) $city->term_id ) || ! Places::in_country( (int) $city->term_id, $country ) ) {
 				$flag( 'city', 'invalid' );
+			} elseif ( $state > 0 && (int) Places::state_of( (int) $city->term_id ) !== $state ) {
+				$flag( 'city', 'not_in_state' );
 			}
 		}
 		$industry = $values['primary_industry'];
@@ -290,7 +321,6 @@ final class AddProfileValidator extends Validator {
 		if ( ! self::is_term( $value, Taxonomies::PLACE ) ) {
 			return false;
 		}
-		$kind = (string) get_term_meta( (int) $value, Taxonomies::META_KIND, true );
-		return in_array( $kind, array( Taxonomies::KIND_COUNTRY, Taxonomies::KIND_BODY ), true );
+		return Places::is_top_kind( (string) get_term_meta( (int) $value, Taxonomies::META_KIND, true ) );
 	}
 }

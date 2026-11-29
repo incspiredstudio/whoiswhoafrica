@@ -41,7 +41,7 @@ final class ProfileType {
 
 	/**
 	 * The submenu item to mark current on those screens. Hooked to submenu_file. On the term screens of the classification lists
-	 * (edit-tags.php and term.php with post_type=wiw_profile) it is the list's own item: Directory > Industries, Countries & cities
+	 * (edit-tags.php and term.php with post_type=wiw_profile) it is the list's own item: Directory > Industries, Countries, states & cities
 	 * or Organisation types.
 	 *
 	 * @param string|null $submenu_file Submenu file.

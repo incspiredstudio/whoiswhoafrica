@@ -12,7 +12,7 @@ The directory is the core of the platform: public profiles of people (including 
 
 ## Who uses it and how
 
-- As a visitor, I can browse the directory by industry, country, city, profession or organisation type and share a filtered view by its address.
+- As a visitor, I can browse the directory by industry, country, city, or profession and share a filtered view by its address.
 - As a visitor, I can open a profile and see where each fact came from.
 - As a visitor, I can send an enquiry to a profile owner without seeing their email or phone.
 - As a Reviewer, I can see which profiles are public and what visitors would see for a profile that is not.
@@ -49,11 +49,12 @@ None for the directory itself. There is no SEO plugin; the guard plugin writes a
 
 ### Data
 
-- Profile content type, with taxonomies for industry, sector, profession, organisation type and place (countries with cities beneath).
+- Profile content type, with taxonomies for industry, sector, profession, organisation type and place: Country > State > City (REQ-009 as amended 2026-11-27). States (also regions, provinces, governorates or counties) are optional; a city sits under its state or directly under its country.
 - Tables for state, versions, field provenance and view counts. See the build data model.
 
 ## Business rules
 
+- Staff add a profile on one page. They choose the type, Person or Organisation, and a label within it: Entrepreneur for a person, or Business or Institution for an organisation. The label can be changed later on Edit profile; the type cannot. Licence category, regulator and mandate are not on the staff forms; imports may still carry them (REQ-004, REQ-005).
 - A profile has exactly one publication state: Imported (not public), Published (review pending), Published (reviewed), Unpublished, Rejected, Removed and suppressed. Only the two Published states are public (REQ-208, 210).
 - Individuals and entrepreneurs are public only after a human approves them. Organisations can be public on import with the label "Compiled automatically from public sources. Human review pending." and a noindex rule (REQ-216, 217).
 - Lists, the home page and industry pages show reviewed profiles only, so a pending name cannot be indexed through a list. Pending profiles can be found by direct URL and on-site search, always with the label (REQ-218).
@@ -63,11 +64,14 @@ None for the directory itself. There is no SEO plugin; the guard plugin writes a
 - A profile's contact details are private by default; nothing public beyond the enquiry form unless staff switch it on at the owner's request (REQ-060).
 - Stub profiles show no photograph unless owner-supplied or licensed (REQ-162).
 - Changing a slug creates a redirect from the old URL.
+- Places are Country > State > City. A city belongs to its country whether or not it is filed under a state, so a country's lists include every city in it. The breadcrumb stays Country > Sector > Industry > Name; the profile's place line reads "City, State, Country" when there is a state. Staff choose Country, then an optional State, then City; each field shows once the one above it is chosen, and "Not in a state" reaches a city filed directly under its country. A city implies its state (REQ-009). Staff add industries and places on Directory > Industries and Countries, states & cities; the profile forms link to them. Organisation type is hidden (2026-11-29): the industry says what an organisation is, and a profile page lists its industries as links to their industry pages.
+- Add profile and Edit profile give every field a plain-English help line, say which fields are required, and show an error summary at the top, with links to the fields, when a save comes back invalid. Add profile says by its Save button that the profile goes to the Review queue and someone else must approve it (REQ-209, REQ-275).
 
 ## Acceptance criteria
 
 - [ ] Each of the four lists loads, shows 16 profiles per page, and applies filters from the URL.
-- [ ] Filters offered: industry, country, city on all lists; profession on People and Entrepreneurs; organisation type on Businesses and Institutions.
+- [ ] Filters offered: industry, country, city on all lists; profession on People and Entrepreneurs.
+- [ ] A country filter lists profiles in cities filed under the country's states as well as those directly under it.
 - [ ] A filtered list URL, opened in a new browser, shows the same filtered result.
 - [ ] A profile in every one of the six states, requested on the page, lists, search, sitemap, feed, REST, oEmbed and previews, returns the response the state table says (200, 404 or 410) and appears only where allowed.
 - [ ] A Published (review pending) profile returns 200 with an `X-Robots-Tag: noindex` header and a robots meta tag, shows the label, and has no sitemap, feed or structured-data entry.

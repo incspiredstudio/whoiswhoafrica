@@ -86,7 +86,7 @@ test.describe("review flows", () => {
 
   test("bulk unpublish shows the count and names, answers 410 for each, then Restore this batch returns 200 (REQ-193)", async ({ page, request, baseURL }) => {
     await loginAs(page, baseURL as string, "reviewer_b");
-    await page.goto(adminUrl("admin.php?page=wiw-profiles&source=e2e-bulk"));
+    await page.goto(adminUrl("admin.php?page=wiw-profiles&source=e2e-bulk&bulk=1"));
     await expect(page.locator(".wiw-bulk-count")).toContainText("3 published profiles match the filter");
     const sentence = page.locator(".wiw-bulk-confirmation");
     await expect(sentence).toContainText("You are about to unpublish 3 profiles");
@@ -98,7 +98,7 @@ test.describe("review flows", () => {
     runJobs();
     for (const slug of fixture.bulk) expect((await request.get(`/profile/${slug}/`)).status(), slug).toBe(410);
 
-    await page.goto(adminUrl("admin.php?page=wiw-profiles&source=e2e-bulk"));
+    await page.goto(adminUrl("admin.php?page=wiw-profiles&source=e2e-bulk&bulk=1"));
     await page.getByRole("link", { name: "Restore this batch" }).first().click();
     await expect(page.locator(".wiw-bulk-unpublish .notice-info")).toContainText("Restore started");
     runJobs();

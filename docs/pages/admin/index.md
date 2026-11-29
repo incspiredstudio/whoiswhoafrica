@@ -52,7 +52,7 @@ The menu is split into top-level groups by job. The default WHOISWHO group (slug
 | Awards | Nominations, Nomination (detail), Award categories | `wiw_manage_awards` | no | yes | yes |
 | Compliance | Suppression list | `wiw_view_suppression` | yes (read-only) | yes (read-only) | yes |
 | Compliance | Audit log, Purge log | `wiw_view_audit` | no | no | yes |
-| Settings | Sprint thresholds | `manage_options` | no | no | yes |
+| Settings | Sprint thresholds (removed 2026-11-29, D-077) | `manage_options` | no | no | yes |
 | Events (own menu, the `wiw_event` post type) | Events | `wiw_manage_events` | no | yes | yes |
 
 Notes. Bulk unpublish by filter sits on the Profiles screen and needs `wiw_bulk_unpublish` (Reviewer and Administrator). The Nominations open or closed switch is on the Nominations screen and needs `wiw_toggle_nominations` (Administrator). Stories, Pages and Comments are core WordPress menus, gated by core capabilities (Editors hold `moderate_comments`).

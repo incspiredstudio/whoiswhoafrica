@@ -101,7 +101,7 @@ final class CustomersScreenTest extends TestCase {
 		$this->assertStringContainsString( 'wiw-enquiries', $html );
 	}
 
-	public function test_REQ_205_customers_list_shows_external_id_name_and_segment_and_searches(): void {
+	public function test_REQ_205_customers_list_shows_external_id_and_name_and_searches(): void {
 		$screen = $this->screen();
 		$repo   = new CustomerRepository();
 		$at     = new \DateTimeImmutable( '2026-11-13 10:00:00', new \DateTimeZone( 'UTC' ) );
@@ -124,7 +124,8 @@ final class CustomersScreenTest extends TestCase {
 		$html = $screen->html( new Request( array() ) );
 		$this->assertStringContainsString( 'External ID', $html );
 		$this->assertStringContainsString( 'Alpha Bank', $html );
-		$this->assertStringContainsString( 'finance', $html );
+		$this->assertStringNotContainsString( '>Segment<', $html, 'no Segment column (owner, 2026-11-29)' );
+		$this->assertStringNotContainsString( 'name="segment"', $screen->html( new Request( array( 'customer' => 'new' ) ) ), 'and no Segment field' );
 		$this->assertStringContainsString( (string) ( $repo->get( $a )['external_id'] ?? 'x' ), $html );
 		$found = $screen->rows( 'media' );
 		$this->assertCount( 1, $found );

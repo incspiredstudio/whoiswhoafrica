@@ -387,7 +387,7 @@ final class TermFieldsTest extends TestCase {
 			Taxonomies::PLACE
 		);
 		$this->assertSame( array( 'cb', 'name', 'slug', 'wiw_kind', 'wiw_code', 'wiw_country', 'posts' ), array_keys( $columns ) );
-		$this->assertSame( 'Country code', $columns['wiw_code'] );
+		$this->assertSame( 'Code', $columns['wiw_code'] );
 		$this->assertSame( 'Profiles', $columns['posts'] );
 		$this->assertArrayHasKey( 'wiw_sector', $fields->columns( array(), Taxonomies::INDUSTRY ) );
 		$this->assertArrayHasKey( 'wiw_alias', $fields->columns( array(), Taxonomies::ORG_TYPE ) );

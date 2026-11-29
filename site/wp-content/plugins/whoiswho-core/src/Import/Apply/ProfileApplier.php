@@ -93,6 +93,13 @@ final class ProfileApplier {
 	private ScanBlock $block;
 
 	/**
+	 * Whether the batch publishes its profiles now (D-075).
+	 *
+	 * @var bool
+	 */
+	private bool $publish_live = false;
+
+	/**
 	 * The bundle folder images are read from, or null.
 	 *
 	 * @var string|null
@@ -209,6 +216,26 @@ final class ProfileApplier {
 	}
 
 	/**
+	 * Whether the batch was confirmed as "publish them now" (D-075). A record the free-text scan flags, or a probable duplicate,
+	 * still stays a draft for someone to look at.
+	 *
+	 * @param bool $live Publish the batch's profiles.
+	 */
+	public function set_publish_live( bool $live ): void {
+		$this->publish_live = $live;
+	}
+
+	/**
+	 * Whether a record may be published at once in a live batch.
+	 *
+	 * @param array<string, mixed> $record Record.
+	 * @param array<int, mixed>    $flags  Free-text scan flags.
+	 */
+	private function may_publish( array $record, array $flags ): bool {
+		return $this->publish_live && array() === $flags && empty( $record['flags']['probable_duplicate'] );
+	}
+
+	/**
 	 * Import the record's images after its profile was created or updated (outside the record's transaction, so a slow or
 	 * failing image never undoes the profile). Each image is accepted or refused on its own.
 	 *
@@ -298,6 +325,9 @@ final class ProfileApplier {
 		$this->assigner->assign( $profile_id, $record, $import_all || array() !== $flags, $importer_id, $batch_id, $this->source_of( $record ) );
 		$this->write_fields( $profile_id, $record );
 		$this->block->set( $profile_id, $flags );
+		if ( ! $import_all && $this->may_publish( $record, $flags ) ) {
+			$this->assigner->publish( $profile_id, $importer_id, $batch_id );
+		}
 		return $this->result( self::CREATED, $profile_id );
 	}
 
@@ -322,7 +352,8 @@ final class ProfileApplier {
 			self::new_values( $record )
 		);
 		$this->write_fields( $profile_id, $record );
-		$this->block->set( $profile_id, $this->scanner->scan( (array) $record['fields'] ) );
+		$scan = $this->scanner->scan( (array) $record['fields'] );
+		$this->block->set( $profile_id, $scan );
 		$hash = (string) preg_replace( '/^sha256:/', '', (string) $record['content_hash'] );
 		( new StateRepository() )->update(
 			$profile_id,
@@ -334,6 +365,10 @@ final class ProfileApplier {
 				'importer_id'  => $importer_id,
 			)
 		);
+		if ( ! $import_all && $this->may_publish( $record, $scan ) ) {
+			$this->assigner->publish( $profile_id, $importer_id, $batch_id );
+			return $this->result( self::UPDATED, $profile_id );
+		}
 		$target = StateAssigner::decide( $record, $import_all );
 		if ( $target !== $row['pub_state'] && StateMachine::can_move( (string) $row['pub_state'], $target ) ) {
 			( new StateMachine() )->transition( $profile_id, $target, 'Re-set by import batch ' . $batch_id );

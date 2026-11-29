@@ -85,99 +85,87 @@ final class SettingsService {
 	 */
 	public static function default_registry(): array {
 		return array(
-			self::NOMINATIONS_ENABLED        => array(
+			self::NOMINATIONS_ENABLED  => array(
 				'type'       => 'bool',
 				'default'    => false,
 				'capability' => 'wiw_toggle_nominations',
 				'audited'    => true,
 			),
-			self::NOMINATIONS_REASON         => array(
+			self::NOMINATIONS_REASON   => array(
 				'type'       => 'string',
 				'default'    => '',
 				'capability' => 'wiw_toggle_nominations',
 				'audited'    => true,
 				'max'        => 300,
 			),
-			self::POLICY_VERSION             => array(
+			self::POLICY_VERSION       => array(
 				'type'       => 'string',
 				'default'    => '1',
 				'capability' => 'manage_options',
 				'audited'    => true,
 				'max'        => 40,
 			),
-			self::PENDING_REVIEW_LABEL       => array(
+			self::PENDING_REVIEW_LABEL => array(
 				'type'       => 'string',
 				'default'    => 'Compiled automatically from public sources. Human review pending.',
 				'capability' => 'manage_options',
 				'audited'    => true,
 				'max'        => 300,
 			),
-			self::SPRINT_TRACKING            => array(
+			self::SPRINT_TRACKING      => array(
 				'type'       => 'bool',
 				'default'    => true,
 				'capability' => 'manage_options',
 				'audited'    => true,
 			),
-			self::PROFILE_IMAGE_CREDIT       => array(
+			self::PROFILE_IMAGE_CREDIT => array(
 				'type'       => 'string',
 				'default'    => 'compact',
 				'capability' => 'manage_options',
 				'audited'    => true,
 				'choices'    => array( 'full', 'compact', 'hidden_when_not_required' ),
 			),
-			self::PROFILE_KEY_FACTS          => array(
+			self::PROFILE_KEY_FACTS    => array(
 				'type'       => 'string',
 				'default'    => 'hidden',
 				'capability' => 'manage_options',
 				'audited'    => true,
 				'choices'    => array( 'show', 'collapsed', 'hidden' ),
 			),
-			'sprint_count_threshold'         => array(
-				'type'       => 'int',
-				'default'    => 10,
-				'capability' => 'manage_options',
-				'audited'    => true,
-			),
-			'sprint_revenue_threshold_minor' => array(
-				'type'       => 'int',
-				'default'    => 500000000,
-				'capability' => 'manage_options',
-				'audited'    => true,
-			),
-			'sprint_target_profiles'         => array(
+			'sprint_target_profiles'   => array(
 				'type'       => 'int',
 				'default'    => 0,
 				'capability' => 'manage_options',
 				'audited'    => true,
 			),
-			'sprint_target_verified'         => array(
+			'sprint_target_verified'   => array(
 				'type'       => 'int',
 				'default'    => 0,
 				'capability' => 'manage_options',
 				'audited'    => true,
 			),
-			'mail_reply_to'                  => array(
+			'mail_reply_to'            => array(
 				'type'       => 'string',
 				'default'    => '',
 				'capability' => 'manage_options',
 				'audited'    => true,
 				'max'        => 190,
 			),
-			'contact_email'                  => array(
+			'contact_email'            => array(
 				'type'       => 'string',
 				'default'    => '',
 				'capability' => 'manage_options',
 				'audited'    => true,
 				'max'        => 190,
 			),
-			'enquiry_response_window'        => array(
+			'enquiry_response_window'  => array(
 				'type'       => 'string',
 				'default'    => '',
 				'capability' => 'manage_options',
 				'audited'    => true,
 				'max'        => 80,
 			),
-			'import_all_not_public'          => array(
+			'import_all_not_public'    => array(
 				'type'       => 'bool',
 				'default'    => true,
 				'capability' => 'wiw_run_imports',
@@ -201,7 +189,7 @@ final class SettingsService {
 	}
 
 	/**
-	 * Whether sprint tracking is on (REQ-272): the dashboard sprint card and the Sprint thresholds screen show only while it is.
+	 * Whether sprint tracking is on (REQ-272): the dashboard sprint figures show only while it is (the Sprint thresholds screen was removed on 2026-11-29).
 	 */
 	public function sprint_tracking_enabled(): bool {
 		return (bool) $this->get( self::SPRINT_TRACKING );

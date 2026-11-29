@@ -18,6 +18,7 @@ use WhoIsWho\Core\Directory\Admin\AddProfileScreen;
 
 use WhoIsWho\Core\Directory\ImageMeta;
 use WhoIsWho\Core\Import\Images\ImagePolicy;
+use WhoIsWho\Core\Directory\Contact\ContactSwitches;
 use WhoIsWho\Core\Directory\ProfileType;
 use WhoIsWho\Core\Directory\PublicProfile;
 use WhoIsWho\Core\Directory\State\ProvenanceRepository;
@@ -269,7 +270,7 @@ final class AddProfileTest extends TestCase {
 			)
 		);
 		$this->assertSame( 'invalid', $result['status'] );
-		$this->assertArrayHasKey( 'org_type', $result['errors'] );
+		$this->assertArrayNotHasKey( 'org_type', $result['errors'], 'the type is no longer asked (owner, 2026-11-29)' );
 		$this->assertArrayHasKey( 'f_website', $result['errors'] );
 	}
 
@@ -295,22 +296,21 @@ final class AddProfileTest extends TestCase {
 		$this->assertArrayNotHasKey( 'image_credit', $result['errors'] );
 	}
 
-	public function test_REQ_208_a_new_profile_starts_in_the_review_queue_and_is_not_public(): void {
+	public function test_REQ_209_a_profile_staff_add_goes_live_at_once_with_them_as_reviewer(): void {
 		$actor  = $this->as_editor();
 		$result = $this->submit( $this->person() );
 		$this->assertSame( 'created', $result['status'], (string) wp_json_encode( $result ) );
 		$id  = (int) $result['profile_id'];
 		$row = ( new StateRepository() )->get( $id );
-		$this->assertSame( PubState::IMPORTED_NOT_PUBLIC, $row['pub_state'] );
+		$this->assertSame( PubState::PUBLISHED_REVIEWED, $row['pub_state'], 'D-074: no second approval for staff-added profiles' );
 		$this->assertSame( 'manual', $row['origin'] );
 		$this->assertSame( 'individual', $row['entity_type'] );
-		$this->assertSame( $actor, (int) $row['importer_id'], 'The creator may not approve their own profile.' );
-		$this->assertSame( ProfileType::STATUS_HIDDEN, get_post_status( $id ) );
-		$this->assertNull( PublicProfile::find_by_id( $id ) );
-		$slug = (string) get_post_field( 'post_name', $id );
-		if ( '' !== $slug ) {
-			$this->assertNull( PublicProfile::find( $slug ) );
-		}
+		$this->assertSame( $actor, (int) $row['importer_id'] );
+		$this->assertSame( $actor, (int) $row['reviewer_id'], 'the staff member who added it is its reviewer' );
+		$this->assertNotEmpty( $row['reviewed_at'] );
+		$this->assertNotNull( PublicProfile::find_by_id( $id ), 'it is public' );
+		$this->assertStringContainsString( 'is live on the public site', ( new AddProfileScreen() )->html( new Request( array( 'created' => (string) $id ) ) ) );
+		$this->assertStringContainsString( 'it goes live on the public site straight away', ( new AddProfileScreen() )->html( new Request( array() ) ) );
 	}
 
 	public function test_REQ_143_fields_terms_sections_and_manual_provenance_are_stored(): void {
@@ -407,7 +407,7 @@ final class AddProfileTest extends TestCase {
 	}
 
 	public function test_REQ_244_the_service_refuses_a_user_without_the_capability(): void {
-		wp_set_current_user( $this->user( 'wiw_reviewer' ) );
+		wp_set_current_user( $this->user( 'wiw_profile_owner' ) );
 		$this->expectException( \DomainException::class );
 		( new AddProfileService() )->create( 'individual', array( 'name' => 'Nobody' ), array( 'https://example.org/x' ), $this->country );
 	}
@@ -441,40 +441,152 @@ final class AddProfileTest extends TestCase {
 		$result = $this->submit( $values );
 		$this->assertSame( 'created', $result['status'] );
 		$url = AddProfileScreen::after_create_url( $result, 'nominations', (string) $values['name'] );
-		$this->assertStringContainsString( 'page=wiw-nominations', $url );
+		$this->assertStringContainsString( 'page=wiw-nomination-add', $url );
 		$this->assertStringContainsString( 'profile_q=', $url );
 	}
 
-	public function test_REQ_209_the_form_lists_the_fields_of_the_chosen_type_from_the_config(): void {
+	/**
+	 * The markup inside one kind's fieldsets (person or organisation), joined.
+	 *
+	 * @param string $html Page.
+	 * @param string $kind person or organisation.
+	 */
+	private function kind_fields( string $html, string $kind ): string {
+		$this->assertGreaterThan( 0, preg_match_all( '#<fieldset[^>]*data-wiw-kind="' . $kind . '"[^>]*>(.*?)</fieldset>#s', $html, $m ), $kind . ' fieldset' );
+		return implode( '', $m[1] );
+	}
+
+	/**
+	 * The opening tag of one kind's fieldsets, which all share one state.
+	 *
+	 * @param string $html Page.
+	 * @param string $kind person or organisation.
+	 */
+	private function kind_tag( string $html, string $kind ): string {
+		$this->assertGreaterThan( 0, preg_match_all( '#<fieldset[^>]*data-wiw-kind="' . $kind . '"[^>]*>#', $html, $m ), $kind . ' fieldset' );
+		$this->assertCount( 1, array_unique( $m[0] ), 'every ' . $kind . ' fieldset is in the same state' );
+		return $m[0][0];
+	}
+
+	public function test_REQ_209_one_page_offers_person_or_organisation_with_a_label(): void {
 		$this->as_editor();
-		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'individual' ) ) );
-		foreach ( array( 'f_current_title', 'f_current_organisation', 'f_bio', 'f_achievement', 'f_influence', 'f_legacy', 'f_lifespan', 'sources', 'country', 'city', 'primary_industry', 'industries[]' ) as $name ) {
-			$this->assertStringContainsString( 'name="' . $name . '"', $html, $name );
+		$html = ( new AddProfileScreen() )->html( new Request( array() ) );
+		$this->assertStringNotContainsString( 'What are you adding?', $html, 'no separate first step' );
+		$this->assertStringNotContainsString( 'Change type', $html );
+		$this->assertStringNotContainsString( '>Continue<', $html );
+		$this->assertMatchesRegularExpression( '#<input[^>]*type="radio"[^>]*name="wiw_kind"[^>]*value="person"#', $html );
+		$this->assertMatchesRegularExpression( '#<input[^>]*type="radio"[^>]*name="wiw_kind"[^>]*value="organisation"[^>]*checked#', $html, 'Organisation is the default' );
+		$person = $this->kind_fields( $html, 'person' );
+		$org    = $this->kind_fields( $html, 'organisation' );
+		$this->assertMatchesRegularExpression( '#<select[^>]*name="entity_type"#', $person );
+		$this->assertMatchesRegularExpression( '#<select[^>]*name="entity_type"#', $org );
+		$this->assertStringContainsString( 'value="individual"', $person );
+		$this->assertStringContainsString( 'value="entrepreneur"', $person );
+		$this->assertStringContainsString( 'value="organisation"', $org );
+		$this->assertStringContainsString( 'value="institution"', $org );
+		$this->assertStringContainsString( '>Business<', $org );
+		$this->assertStringContainsString( '>Institution<', $org );
+		$this->assertStringContainsString( '>Entrepreneur<', $person );
+		$this->assertStringContainsString( 'disabled', $this->kind_tag( $html, 'person' ), 'the other kind is not submitted' );
+		$this->assertStringNotContainsString( 'disabled', $this->kind_tag( $html, 'organisation' ) );
+		// Each kind's own fields sit in its fieldset; the shared ones once, outside.
+		foreach ( array( 'f_current_title', 'f_lifespan' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $person, $name );
+			$this->assertStringNotContainsString( 'name="' . $name . '"', $org, $name );
 		}
-		foreach ( array( 'f_org_type', 'org_type', 'f_field', 'f_industry' ) as $name ) {
+		$this->assertStringNotContainsString( 'name="f_current_organisation"', $html, 'Current organisation is off the form (owner, 2026-11-29)' );
+		$this->assertStringNotContainsString( 'name="f_summary"', $html, 'Summary is off the form (owner, 2026-11-29)' );
+		$this->assertStringNotContainsString( 'name="org_type"', $html, 'Organisation type is off the form (owner, 2026-11-29)' );
+		foreach ( array( 'f_website', 'f_year_founded', 'rc_number' ) as $name ) {
+			$this->assertStringContainsString( 'name="' . $name . '"', $org, $name );
+			$this->assertStringNotContainsString( 'name="' . $name . '"', $person, $name );
+		}
+		foreach ( array( 'name', 'f_bio', 'f_achievement', 'f_influence', 'f_legacy', 'sources', 'country', 'city', 'primary_industry', 'industries[]', 'image_id', 'wikidata_qid' ) as $name ) {
+			$this->assertSame( 1, substr_count( $html, 'name="' . $name . '"' ), $name . ' appears once' );
+		}
+		foreach ( array( 'f_org_type', 'f_field', 'f_industry', 'f_sector', 'f_hq_city' ) as $name ) {
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $html, $name );
 		}
-		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'organisation' ) ) );
-		foreach ( array( 'org_type', 'f_website', 'f_bio', 'f_legacy', 'primary_industry', 'country', 'city' ) as $name ) {
-			$this->assertStringContainsString( 'name="' . $name . '"', $html, $name );
-		}
-		foreach ( array( 'f_org_type', 'f_industry', 'f_sector', 'f_hq_city' ) as $name ) {
+	}
+
+	public function test_REQ_005_an_old_link_preselects_the_kind_and_the_label(): void {
+		$this->as_editor();
+		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'entrepreneur' ) ) );
+		$this->assertMatchesRegularExpression( '#<input[^>]*name="wiw_kind"[^>]*value="person"[^>]*checked#', $html );
+		$this->assertMatchesRegularExpression( '#<option value="entrepreneur"[^>]*selected#', $this->kind_fields( $html, 'person' ) );
+		$this->assertStringContainsString( 'disabled', $this->kind_tag( $html, 'organisation' ) );
+		$this->assertStringNotContainsString( 'disabled', $this->kind_tag( $html, 'person' ) );
+		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'institution' ) ) );
+		$this->assertMatchesRegularExpression( '#<option value="institution"[^>]*selected#', $this->kind_fields( $html, 'organisation' ) );
+		$this->assertStringContainsString( 'disabled', $this->kind_tag( $html, 'person' ) );
+	}
+
+	public function test_REQ_004_licence_category_regulator_and_mandate_are_not_on_the_form(): void {
+		$this->as_editor();
+		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'institution' ) ) );
+		foreach ( array( 'f_licence_category', 'f_regulator', 'f_mandate' ) as $name ) {
 			$this->assertStringNotContainsString( 'name="' . $name . '"', $html, $name );
 		}
-		$this->assertStringNotContainsString( 'name="f_current_title"', $html );
-		$this->assertStringNotContainsString( 'name="f_lifespan"', $html );
+		$this->assertStringNotContainsString( 'Licence category', $html );
+	}
+
+	public function test_REQ_209_the_image_is_chosen_with_the_button_and_shown_as_a_preview_with_no_number_to_type(): void {
+		$this->as_editor();
+		$html = ( new AddProfileScreen() )->html( new Request( array() ) );
+		$this->assertMatchesRegularExpression( '#<input type="hidden" name="image_id" value=""#', $html );
+		$this->assertDoesNotMatchRegularExpression( '#<input type="number"[^>]*name="image_id"#', $html );
+		$this->assertMatchesRegularExpression( '#<button type="button" id="wiw-f-image_id" class="button wiw-add-image-pick"#', $html, 'the label points at the button' );
+		$this->assertStringContainsString( 'class="wiw-image-preview-slot"', $html );
+		$this->assertStringNotContainsString( 'media library item id', $html );
+	}
+
+	public function test_REQ_005_each_label_creates_its_stored_type(): void {
+		$this->as_editor();
+		$result = $this->submit( $this->person( array( 'entity_type' => 'entrepreneur' ) ) );
+		$this->assertSame( 'created', $result['status'] );
+		$this->assertSame( 'entrepreneur', ( new StateRepository() )->get( (int) $result['profile_id'] )['entity_type'] );
+	}
+
+	public function test_REQ_060_add_profile_takes_private_contact_details(): void {
+		$this->as_editor();
+		$html = ( new AddProfileScreen() )->html( new Request( array() ) );
+		foreach ( array( 'contact_email', 'contact_phone', 'contact_address' ) as $name ) {
+			$this->assertSame( 1, substr_count( $html, 'name="' . $name . '"' ), $name );
+		}
+		$this->assertStringContainsString( 'Contact details (private, optional)', $html );
+
+		$bad = $this->submit( $this->person( array( 'contact_email' => 'not an email' ) ) );
+		$this->assertSame( 'invalid', $bad['status'] );
+		$this->assertArrayHasKey( 'contact_email', $bad['errors'] );
+
+		$result = $this->submit(
+			$this->person(
+				array(
+					'contact_email'   => 'press@example.org',
+					'contact_phone'   => '+234 800 000 0000',
+					'contact_address' => '1 Fictional Road, Lagos',
+				)
+			)
+		);
+		$this->assertSame( 'created', $result['status'], (string) wp_json_encode( $result ) );
+		$details = ( new ContactSwitches() )->all( (int) $result['profile_id'] );
+		$this->assertSame( 'press@example.org', $details['email']['value'] );
+		$this->assertSame( '+234 800 000 0000', $details['phone']['value'] );
+		$this->assertFalse( $details['email']['public'], 'contact details start private' );
+		$this->assertSame( array(), ( new ContactSwitches() )->public_details( (int) $result['profile_id'] ) );
+
+		$this->expectException( \RuntimeException::class );
+		( new ContactSwitches() )->set_on_create( (int) $result['profile_id'], array( 'email' => 'other@example.org' ) );
 	}
 
 	public function test_REQ_209_labels_come_from_the_config_and_long_boxes_have_a_counter(): void {
 		$this->as_editor();
 		$html = ( new AddProfileScreen() )->html( new Request( array( 'entity_type' => 'organisation' ) ) );
-		$this->assertStringContainsString( '>Licence category<', $html, 'the label is the config label' );
-		$this->assertStringContainsString( '>Organisation type *<', $html );
+		$this->assertStringContainsString( '>Year founded<', $html, 'the label is the config label' );
+		$this->assertStringNotContainsString( '>Organisation type', $html );
 		$this->assertStringContainsString( '>City (optional)<', $html );
 		foreach ( array(
-			'f_mandate' => 2000,
-			'f_summary' => 2000,
-			'f_bio'     => 6000,
+			'f_bio' => 6000,
 		) as $name => $max ) {
 			$this->assertMatchesRegularExpression( '#<textarea[^>]*name="' . $name . '"[^>]*maxlength="' . $max . '"[^>]*data-wiw-count="wiw-count-' . $name . '"#', $html, $name );
 			$this->assertStringContainsString( 'id="wiw-count-' . $name . '"', $html, $name . ' counter' );
@@ -502,7 +614,7 @@ final class AddProfileTest extends TestCase {
 		$id = (int) $result['profile_id'];
 		$this->assertEqualsCanonicalizing( array( $this->industry, $this->other_industry ), $this->term_ids( $id, Taxonomies::INDUSTRY ) );
 		$this->assertEqualsCanonicalizing( array( $this->country, $this->city ), $this->term_ids( $id, Taxonomies::PLACE ) );
-		$this->assertSame( array( $this->org_type ), $this->term_ids( $id, Taxonomies::ORG_TYPE ) );
+		$this->assertNotContains( $this->org_type, $this->term_ids( $id, Taxonomies::ORG_TYPE ), 'a posted type is ignored (owner, 2026-11-29)' );
 		$this->assertSame( (string) $this->industry, get_post_meta( $id, Classification::PRIMARY_INDUSTRY_META, true ) );
 		$this->assertSame( '', get_post_meta( $id, 'wiw_org_type', true ), 'no duplicate text field is written' );
 	}

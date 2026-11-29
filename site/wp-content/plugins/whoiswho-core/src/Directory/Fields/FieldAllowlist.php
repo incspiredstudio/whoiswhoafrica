@@ -70,6 +70,17 @@ final class FieldAllowlist {
 	}
 
 	/**
+	 * The plain-English help line staff screens show under a field (REQ-209, REQ-275): the config's help, or empty.
+	 *
+	 * @param string $entity_type Entity type.
+	 * @param string $key         Field key.
+	 */
+	public function help( string $entity_type, string $key ): string {
+		$help = $this->for_type( $entity_type )[ $key ]['help'] ?? '';
+		return is_string( $help ) ? trim( $help ) : '';
+	}
+
+	/**
 	 * Whether a key is allowed for an entity type.
 	 *
 	 * @param string $entity_type Entity type.

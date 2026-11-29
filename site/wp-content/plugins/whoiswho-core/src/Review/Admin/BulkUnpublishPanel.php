@@ -4,7 +4,9 @@
  * "Needs classification" view included, and its count is the list's count of published profiles. The live match count, a
  * mandatory reason, a confirmation that shows the count and the first five names, and a Recent bulk actions list with Restore
  * this batch. It plugs into the
- * `wiw_profiles_bulk_host` slot of the Profiles screen and is visible only with wiw_bulk_unpublish. The single-profile Unpublish
+ * `wiw_profiles_bulk_host` slot of the Profiles screen and is visible only with wiw_bulk_unpublish. It stays out of the way
+ * (owner, 2026-11-29): the screen shows only a small "Bulk unpublish…" link, and the panel opens when that link is followed
+ * (bulk=1, keeping the list's filters) or right after a bulk action, so its notice and Restore this batch are in view. The single-profile Unpublish
  * row action of the same screen is handled here too, with wiw_unpublish_profiles. The panel is a staff kit card; Recent bulk
  * actions is a read-only shared staff list table (BulkBatchesTable, REQ-275) whose one row action is Restore this batch.
  *
@@ -38,7 +40,7 @@ final class BulkUnpublishPanel {
 	 * Hook the panel into the Profiles screen and register the actions.
 	 */
 	public static function hooks(): void {
-		add_action( 'wiw_profiles_bulk_host', array( new self(), 'render' ), 10, 1 );
+		add_action( 'wiw_profiles_bulk_host', array( new self(), 'host' ), 10, 1 );
 		add_action(
 			'init',
 			static function (): void {
@@ -163,6 +165,43 @@ final class BulkUnpublishPanel {
 			$raw[ $key ] = $request->string( 'f_' . $key );
 		}
 		return BulkFilter::clean( $raw );
+	}
+
+	/**
+	 * What the Profiles screen shows: the panel when it was asked for (bulk=1) or a bulk action has just run, otherwise one small
+	 * link that opens it for the same filters. Nothing without wiw_bulk_unpublish.
+	 *
+	 * @param array<string, string> $filters The Profiles screen's sanitised filters.
+	 */
+	public function host( array $filters ): void {
+		if ( ! current_user_can( BulkUnpublish::CAPABILITY ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- listed in config/capabilities.php.
+			return;
+		}
+		$request = Request::from_globals();
+		if ( '1' === $request->string( 'bulk' ) || '' !== $request->string( self::NOTICE_VAR ) ) {
+			$this->render( $filters );
+			return;
+		}
+		echo self::open_link( $filters ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in open_link().
+	}
+
+	/**
+	 * The small link that opens the panel for the list's current filters.
+	 *
+	 * @param array<string, string> $filters Filters.
+	 */
+	public static function open_link( array $filters ): string {
+		$url = add_query_arg(
+			array_merge(
+				$filters,
+				array(
+					'page' => ProfilesScreen::SCREEN,
+					'bulk' => '1',
+				)
+			),
+			admin_url( 'admin.php' )
+		) . '#wiw-bulk-unpublish';
+		return '<p class="wiw-bulk-open"><a href="' . esc_url( $url ) . '">' . esc_html__( 'Bulk unpublish…', 'whoiswho' ) . '</a></p>';
 	}
 
 	/**

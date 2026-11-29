@@ -32,7 +32,7 @@ The module everything else stands on: capabilities and roles, the audit log, set
 | Audit log | Read and verify the chain |
 | Sprint thresholds | The two sprint targets. Administrator only, audited. Shown only while the `sprint_tracking` theme setting is on (REQ-272) |
 | Roles, per-user grants and exports | Provided by WordPress and a role-editor plugin, not drawn in the prototype; the module registers the capabilities, audits grants and checks `wiw_export_data` |
-| Nominations switch | On or off, with an optional reason; changed from the Nominations screen |
+| Nominations switch | On or off; changed with one click from the Nominations screen (no reason asked) |
 | Email log | Every message sent, with status |
 | Purge log | Cache purges and unpublish events |
 | Exports | CSV exports of sponsored story deals, nominations and personal data. Each is logged |

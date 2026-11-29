@@ -1,7 +1,7 @@
 <?php
 /**
  * Loads the Platform screens' small stylesheet (assets/admin/platform/screens.css, REQ-275) on the screens it serves, after the
- * staff UI kit: the Audit, Email and Purge logs, Required plugins and Sprint thresholds.
+ * staff UI kit: the Audit, Email and Purge logs and Required plugins.
  *
  * @package WhoIsWho
  */
@@ -20,7 +20,7 @@ final class PlatformScreenStyles {
 	/**
 	 * The screens, by page slug.
 	 */
-	public const SCREENS = array( 'wiw-audit-log', 'wiw-email-log', 'wiw-purge-log', 'wiw-required-plugins', 'wiw-sprint-thresholds' );
+	public const SCREENS = array( 'wiw-audit-log', 'wiw-email-log', 'wiw-purge-log', 'wiw-required-plugins' );
 
 	/**
 	 * Attach hooks.

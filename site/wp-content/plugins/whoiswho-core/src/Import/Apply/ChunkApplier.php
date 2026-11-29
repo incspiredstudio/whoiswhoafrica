@@ -140,6 +140,14 @@ final class ChunkApplier {
 		$import_all = is_array( $snapshot ) && array_key_exists( StateAssigner::SETTING, $snapshot )
 			? (bool) $snapshot[ StateAssigner::SETTING ]
 			: StateAssigner::import_all_is_on( SettingsService::for_site() );
+		// The choice made when the import was confirmed (D-075) wins over the old site-wide switch.
+		$mode = is_array( $snapshot ) ? (string) ( $snapshot[ BatchRepository::PUBLISH_KEY ] ?? '' ) : '';
+		if ( BatchRepository::PUBLISH_DRAFT === $mode ) {
+			$import_all = true;
+		} elseif ( BatchRepository::PUBLISH_LIVE === $mode ) {
+			$import_all = false;
+		}
+		$this->applier->set_publish_live( BatchRepository::PUBLISH_LIVE === $mode );
 		if ( 'applying' !== $batch['status'] ) {
 			$this->batches->advance( $batch_id, $cursor, 'applying' );
 		}

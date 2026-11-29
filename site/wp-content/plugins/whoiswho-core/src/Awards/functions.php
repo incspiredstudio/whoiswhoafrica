@@ -71,7 +71,7 @@ if ( ! function_exists( 'wiw_awards_categories' ) ) {
 	/**
 	 * The current award categories by group, for the Nominate page guidance and the form's category select (REQ-250).
 	 *
-	 * @return array<string, array{label: string, categories: array<int, array<string, mixed>>}>
+	 * @return array<string, array{label: string, archived: bool, categories: array<int, array<string, mixed>>}>
 	 */
 	function wiw_awards_categories(): array {
 		return \WhoIsWho\Core\Awards\CategoryService::for_site()->grouped();

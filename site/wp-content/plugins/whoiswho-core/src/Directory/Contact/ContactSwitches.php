@@ -90,6 +90,31 @@ final class ContactSwitches {
 	}
 
 	/**
+	 * Store the details typed on Add profile for a profile just created (owner, 2026-11-29; REQ-060, REQ-209). Anyone who may add
+	 * a profile (wiw_add_profile, which Reviewers hold) may give its first contact details, so only a profile with none yet is
+	 * written; changing them later needs the profile-edit capability (set_value). They stay private, like every detail.
+	 *
+	 * @param int                   $profile_id Profile.
+	 * @param array<string, string> $values     kind => value (email, phone, address); empty values are skipped.
+	 * @throws \RuntimeException When refused.
+	 */
+	public function set_on_create( int $profile_id, array $values ): void {
+		if ( ! current_user_can( 'wiw_add_profile' ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- listed in config/capabilities.php.
+			throw new \RuntimeException( 'You are not allowed to add contact details.' );
+		}
+		foreach ( $this->all( $profile_id ) as $detail ) {
+			if ( '' !== $detail['value'] ) {
+				throw new \RuntimeException( 'This profile already has contact details.' );
+			}
+		}
+		foreach ( self::KINDS as $kind ) {
+			if ( '' !== trim( (string) ( $values[ $kind ] ?? '' ) ) ) {
+				$this->write_value( $profile_id, $kind, (string) $values[ $kind ] );
+			}
+		}
+	}
+
+	/**
 	 * Store a detail that a Reviewer has just approved as part of a pending revision (REQ-253). The approval service has already
 	 * checked wiw_review_records and that the approver is not the author, so the profile-edit capability, which a Reviewer does not
 	 * hold, is not asked for again; the same checks on the value apply.

@@ -24,6 +24,7 @@ use WhoIsWho\Core\Directory\State\ProvenanceRepository;
 use WhoIsWho\Core\Directory\State\PubState;
 use WhoIsWho\Core\Directory\State\StateRepository;
 use WhoIsWho\Core\Directory\Taxonomies;
+use WhoIsWho\Core\Platform\Migrations\MigrationInterface;
 use WhoIsWho\Core\Platform\Migrations\Runner;
 use WhoIsWho\Core\Review\StateMachine;
 use WhoIsWho\Tests\TestCase;
@@ -255,20 +256,89 @@ final class ClassificationTest extends TestCase {
 		$this->assertSame( 'construction-cement', $tree['industry']['slug'] );
 		$this->assertSame( home_url( '/directory/?country=nigeria&industry=construction-cement' ), $tree['industry']['url'] );
 		$this->assertEqualsCanonicalizing( array( 'food-beverage', 'oil-gas' ), array_column( $tree['extra'], 'slug' ), 'A sector is never an extra.' );
-		$this->assertSame(
-			array(
-				'name' => 'Listed company',
-				'slug' => 'listed-company',
-			),
-			$profile->org_type()
-		);
+		$this->assertSame( array( (int) Classification::term_id( Taxonomies::ORG_TYPE, 'listed-company' ) ), wp_get_object_terms( $profile->id, Taxonomies::ORG_TYPE, array( 'fields' => 'ids' ) ), 'the type is stored, though never shown' );
 		$this->assertSame(
 			array(
 				'city'    => null,
+				'state'   => null,
 				'country' => 'Nigeria',
 			),
 			$profile->place()
 		);
+	}
+
+	public function test_REQ_009_the_hidden_type_is_kept_when_the_staff_forms_send_none_and_never_public(): void {
+		$id = $this->profile( 'Kept Type Body Qwv', 'organisation' );
+		( new ProfileClassifier() )->assign(
+			$id,
+			'organisation',
+			array(
+				'primary_industry' => 'banking',
+				'country'          => 'NG',
+				'org_type'         => 'listed-company',
+			)
+		);
+		$listed = (int) Classification::term_id( Taxonomies::ORG_TYPE, 'listed-company' );
+		( new ProfileClassifier() )->assign(
+			$id,
+			'organisation',
+			array(
+				'primary_industry' => 'oil-gas',
+				'country'          => 'NG',
+				'org_type'         => '',
+			)
+		);
+		$this->assertSame( array( $listed ), wp_get_object_terms( $id, Taxonomies::ORG_TYPE, array( 'fields' => 'ids' ) ), 'a save with no type keeps the stored one' );
+		( new ProfileFields() )->set( $id, 'org_type', 'Public limited company' );
+		$profile = PublicProfile::find_by_id( $id );
+		$this->assertNotNull( $profile );
+		$this->assertArrayNotHasKey( 'org_type', $profile->facts, 'the imported type text is not public' );
+	}
+
+	public function test_REQ_009_the_migration_fills_an_unclassified_industry_from_the_type_once(): void {
+		$migration = require dirname( __DIR__, 3 ) . '/wp-content/plugins/whoiswho-core/migrations/2026112910_org_type_to_industry.php';
+		$this->assertInstanceOf( MigrationInterface::class, $migration );
+		$this->assertSame( '2026112910', $migration->version() );
+		$this->assertFalse( $migration->is_contract() );
+		$this->assertSame( array(), $migration->pii_columns() );
+
+		$loose = $this->profile( 'Loose University Qwv', 'organisation' );
+		( new ProfileClassifier() )->assign(
+			$loose,
+			'organisation',
+			array(
+				'primary_industry' => '',
+				'country'          => 'NG',
+				'org_type'         => 'university',
+			)
+		);
+		$placed = $this->profile( 'Placed University Qwv', 'organisation' );
+		( new ProfileClassifier() )->assign(
+			$placed,
+			'organisation',
+			array(
+				'primary_industry' => 'banking',
+				'country'          => 'NG',
+				'org_type'         => 'university',
+			)
+		);
+		$company = $this->profile( 'Loose Company Qwv', 'organisation' );
+		( new ProfileClassifier() )->assign(
+			$company,
+			'organisation',
+			array(
+				'primary_industry' => '',
+				'country'          => 'NG',
+				'org_type'         => 'company',
+			)
+		);
+		$migration->up();
+		$migration->up();
+		$universities = (int) Classification::term_id( Taxonomies::INDUSTRY, 'universities' );
+		$this->assertSame( $universities, (int) get_post_meta( $loose, Classification::PRIMARY_INDUSTRY_META, true ) );
+		$this->assertSame( array( $universities ), wp_get_object_terms( $loose, Taxonomies::INDUSTRY, array( 'fields' => 'ids' ) ), 'Unclassified is replaced' );
+		$this->assertSame( (int) Classification::term_id( Taxonomies::INDUSTRY, 'banking' ), (int) get_post_meta( $placed, Classification::PRIMARY_INDUSTRY_META, true ), 'a profile with an industry is never touched' );
+		$this->assertSame( Classification::unclassified_id(), (int) get_post_meta( $company, Classification::PRIMARY_INDUSTRY_META, true ), 'Company names no field' );
 	}
 
 	public function test_REQ_009_an_unclassified_profile_has_no_sector_or_industry_and_a_person_no_org_type(): void {
@@ -290,7 +360,7 @@ final class ClassificationTest extends TestCase {
 		$this->assertNull( $tree['industry'] );
 		$this->assertNull( $tree['country'] );
 		$this->assertSame( array(), $tree['extra'] );
-		$this->assertNull( $profile->org_type() );
+		$this->assertSame( array(), wp_get_object_terms( $id, Taxonomies::ORG_TYPE, array( 'fields' => 'ids' ) ), 'a person never has a type' );
 		$this->assertNull( $profile->place() );
 	}
 

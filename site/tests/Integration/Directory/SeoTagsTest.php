@@ -120,7 +120,8 @@ final class SeoTagsTest extends TestCase {
 
 		$this->assertSame( 'Ada Seo Qwv, Chief Executive | WHOISWHO', $one['title'] );
 		$this->assertSame( 'Ada leads Qwv Holdings.', $one['description'], 'The first sentence of the biography.' );
-		$this->assertStringContainsString( 'Chair at Qwv Bank', $two['description'], 'Else a line built from title and organisation.' );
+		$this->assertStringContainsString( 'is Chair.', $two['description'], 'Else a line built from the title.' );
+		$this->assertStringNotContainsString( 'Qwv Bank', $two['description'], 'the current organisation is not public (owner, 2026-11-29)' );
 		$this->assertNotSame( $one['title'], $two['title'] );
 		$this->assertNotSame( $one['canonical'], $two['canonical'] );
 		$this->assertSame( $a->url, $one['canonical'] );

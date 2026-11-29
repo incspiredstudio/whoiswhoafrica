@@ -102,9 +102,9 @@ final class DashboardScreen {
 	public static function default_tiles(): TileRegistry {
 		$tiles = new TileRegistry();
 		foreach ( array(
-			PubState::PUBLISHED_PENDING   => __( 'Published, waiting for review', 'whoiswho' ),
-			PubState::IMPORTED_NOT_PUBLIC => __( 'Imported, not public', 'whoiswho' ),
-			PubState::PUBLISHED_REVIEWED  => __( 'Published and reviewed', 'whoiswho' ),
+			PubState::PUBLISHED_PENDING   => __( 'Live, review pending', 'whoiswho' ),
+			PubState::IMPORTED_NOT_PUBLIC => __( 'Drafts', 'whoiswho' ),
+			PubState::PUBLISHED_REVIEWED  => __( 'Live', 'whoiswho' ),
 		) as $state => $title ) {
 			$tiles->register(
 				'profiles_' . $state,

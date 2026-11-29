@@ -113,7 +113,7 @@ These are allowlists. The pipeline MUST NOT export any other field, and WordPres
 | `licence_category` | string | No | T1 |
 | `regulator` | string | No | T1 |
 | `mandate` | string | No | Institutions (REQ-005) |
-| `hq_city` | string | No | Place list. An unknown city is added under the record's country (3.1); never a refusal. |
+| `hq_city` | string | No | Place list. An unknown city is added under the record's country (3.1); never a refusal. The website may file cities under a state (Country > State > City); a known city is matched anywhere under the record's country, and the record never names a state. |
 | `website` | URL | No | |
 | `year_founded` | integer | No | |
 | `summary` | string | T2 | AI-drafted; each sentence backed by a claim. Whether it shows before review is Q46. |

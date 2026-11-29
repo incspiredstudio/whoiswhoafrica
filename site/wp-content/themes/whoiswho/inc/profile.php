@@ -112,7 +112,7 @@ if ( ! function_exists( 'wiw_profile_key_facts' ) ) {
 	 * @return array<int, array{label: string, value: string, source_url: string, source_host: string, source_label: string, retrieved: string, retrieved_iso: string}>
 	 */
 	function wiw_profile_key_facts( PublicProfile $profile ): array {
-		return wiw_key_fact_rows( $profile->facts, wiw_profile_classification( $profile ), wiw_profile_org_type( $profile ), wiw_profile_place( $profile ) );
+		return wiw_key_fact_rows( $profile->facts, wiw_profile_classification( $profile ), wiw_profile_place( $profile ) );
 	}
 }//end if
 
@@ -123,13 +123,12 @@ if ( ! function_exists( 'wiw_key_fact_rows' ) ) {
 	 * (an unclassified profile, an unknown city) is left out. A source that is not an http(s) address, such as "Staff edit" on a
 	 * staff-edited fact, is kept as plain text in source_label and never linked; source_url and source_host are then empty.
 	 *
-	 * @param array<string, array<string, mixed>>  $facts          Sourced facts from the read model.
-	 * @param array<string, mixed>                 $classification From wiw_profile_classification().
-	 * @param string                               $org_type       Organisation type name.
-	 * @param array{city: string, country: string} $place         From wiw_profile_place().
+	 * @param array<string, array<string, mixed>>                  $facts          Sourced facts from the read model.
+	 * @param array<string, mixed>                                 $classification From wiw_profile_classification().
+	 * @param array{city: string, state?: string, country: string} $place From wiw_profile_place().
 	 * @return array<int, array{label: string, value: string, source_url: string, source_host: string, source_label: string, retrieved: string, retrieved_iso: string}>
 	 */
-	function wiw_key_fact_rows( array $facts, array $classification, string $org_type, array $place ): array {
+	function wiw_key_fact_rows( array $facts, array $classification, array $place ): array {
 		$name       = static fn ( $part ): string => is_array( $part ) ? (string) ( $part['name'] ?? '' ) : '';
 		$classified = array(
 			'industry' => array(
@@ -137,13 +136,13 @@ if ( ! function_exists( 'wiw_key_fact_rows' ) ) {
 				array( __( 'Industry', 'whoiswho' ), $name( $classification['industry'] ?? null ) ),
 			),
 			'sector'   => array( array( __( 'Sector', 'whoiswho' ), $name( $classification['sector'] ?? null ) ) ),
-			'org_type' => array( array( __( 'Organisation type', 'whoiswho' ), $org_type ) ),
 			'hq_city'  => array( array( __( 'City', 'whoiswho' ), $place['city'] ) ),
 		);
 		$rows       = array();
 		$shown      = array();
 		foreach ( $facts as $key => $fact ) {
-			if ( in_array( $key, array( 'bio', 'summary', 'achievement', 'influence', 'legacy' ), true ) ) {
+			// The narrative sections are drawn elsewhere; the organisation type is hidden (owner, 2026-11-29; REQ-009).
+			if ( in_array( $key, array( 'bio', 'summary', 'achievement', 'influence', 'legacy', 'org_type' ), true ) ) {
 				continue;
 			}
 			$raw    = trim( (string) ( $fact['source_url'] ?? '' ) );
@@ -305,29 +304,43 @@ if ( ! function_exists( 'wiw_profile_classification' ) ) {
 	}
 }//end if
 
-if ( ! function_exists( 'wiw_profile_org_type' ) ) {
+if ( ! function_exists( 'wiw_profile_industry_links' ) ) {
 	/**
-	 * The organisation type's display name, or an empty string (REQ-009). Read through PublicProfile::org_type().
+	 * The profile's industries as links to their public industry pages, like a post's categories (owner, 2026-11-29; REQ-009):
+	 * the main industry first, then the extra ones. Unclassified is not public navigation and is left out.
 	 *
 	 * @param PublicProfile $profile Profile.
+	 * @return list<array{name: string, url: string}>
 	 */
-	function wiw_profile_org_type( PublicProfile $profile ): string {
-		$type = $profile->org_type();
-		return null === $type ? '' : $type['name'];
+	function wiw_profile_industry_links( PublicProfile $profile ): array {
+		$class = wiw_profile_classification( $profile );
+		$out   = array();
+		foreach ( array_merge( is_array( $class['industry'] ) ? array( $class['industry'] ) : array(), $class['extra'] ) as $industry ) {
+			if ( wiw_is_unclassified_industry( $industry['slug'] ) ) {
+				continue;
+			}
+			$out[] = array(
+				'name' => $industry['name'],
+				'url'  => home_url( '/industries/' . $industry['slug'] . '/' ),
+			);
+		}
+		return $out;
 	}
-}
+}//end if
 
 if ( ! function_exists( 'wiw_profile_place' ) ) {
 	/**
-	 * The profile's city and country names (REQ-009), each an empty string when unknown. Read through PublicProfile::place().
+	 * The profile's city, state and country names (REQ-009 as amended 2026-11-27), each an empty string when unknown. Read
+	 * through PublicProfile::place().
 	 *
 	 * @param PublicProfile $profile Profile.
-	 * @return array{city: string, country: string}
+	 * @return array{city: string, state: string, country: string}
 	 */
 	function wiw_profile_place( PublicProfile $profile ): array {
 		$place = $profile->place();
 		return array(
 			'city'    => (string) ( $place['city'] ?? '' ),
+			'state'   => (string) ( $place['state'] ?? '' ),
 			'country' => (string) ( $place['country'] ?? '' ),
 		);
 	}
@@ -615,7 +628,8 @@ if ( ! function_exists( 'wiw_profile_foot_credit' ) ) {
 
 if ( ! function_exists( 'wiw_profile_where' ) ) {
 	/**
-	 * The header's place line (REQ-009, REQ-003): city and country, industry, then the kind of profile. Read through place() and
+	 * The header's place line (REQ-009, REQ-003): "City, State, Country" (the state only when there is one), industry, then the
+	 * kind of profile. The breadcrumb stays Country > Sector > Industry > Name; only this line names the state. Read through place() and
 	 * classification(), never the old text fields.
 	 *
 	 * @param PublicProfile $profile Profile.
@@ -631,7 +645,7 @@ if ( ! function_exists( 'wiw_profile_where' ) ) {
 		return array_values(
 			array_filter(
 				array(
-					implode( ', ', array_filter( array( $place['city'], $country ) ) ),
+					implode( ', ', array_filter( array( $place['city'], $place['state'], $country ) ) ),
 					$industry !== $skip ? $industry : '',
 					$kind['label'],
 				)
@@ -647,7 +661,7 @@ if ( ! function_exists( 'wiw_profile_role' ) ) {
 	 * @param PublicProfile $profile Profile.
 	 */
 	function wiw_profile_role( PublicProfile $profile ): string {
-		foreach ( array( wiw_profile_fact( $profile, 'current_title' ), wiw_profile_org_type( $profile ), wiw_profile_fact( $profile, 'field' ) ) as $value ) {
+		foreach ( array( wiw_profile_fact( $profile, 'current_title' ), wiw_profile_fact( $profile, 'field' ) ) as $value ) {
 			if ( '' !== $value ) {
 				return $value;
 			}

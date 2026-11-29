@@ -19,11 +19,13 @@ namespace WhoIsWho\Core\Directory\Edit;
 use WhoIsWho\Core\Compliance\Support\ItemStatus;
 use WhoIsWho\Core\Compliance\Support\ItemType;
 use WhoIsWho\Core\Compliance\Support\SupportItems;
+use WhoIsWho\Core\Directory\Add\AddProfileFields;
 use WhoIsWho\Core\Directory\Fields\FieldAllowlist;
 use WhoIsWho\Core\Directory\Fields\FieldValidator;
 use WhoIsWho\Core\Directory\Fields\ProfileFields;
 use WhoIsWho\Core\Directory\ProfileType;
 use WhoIsWho\Core\Directory\Purge\PurgeQueue;
+use WhoIsWho\Core\Directory\Search\SearchIndexer;
 use WhoIsWho\Core\Directory\State\ProvenanceRepository;
 use WhoIsWho\Core\Directory\State\PubState;
 use WhoIsWho\Core\Directory\State\StateRepository;
@@ -49,6 +51,11 @@ final class ProfileEditor {
 	 * Version and audit key of a classification change.
 	 */
 	public const CLASSIFICATION_KEY = 'classification';
+
+	/**
+	 * The version and audit key of a label change (the stored entity type).
+	 */
+	public const ENTITY_TYPE_KEY = 'entity_type';
 
 	/**
 	 * Allowlist.
@@ -105,21 +112,23 @@ final class ProfileEditor {
 	 * @param array<string, int[]>      $terms      Taxonomy => the full set of term ids to assign.
 	 * @param array<string, mixed>|null $classification The wanted classification (see ClassificationInput::normalise()), or null to
 	 *                                                  leave it alone.
+	 * @param string|null               $entity_type The wanted label as a stored entity type, within the profile's kind (person or
+	 *                                                organisation), or null to leave it alone (REQ-005).
 	 * @return array{version_id: int, applied: bool, changed: string[]}
 	 * @throws EditRefused With a message fit to show.
 	 */
-	public function edit( int $profile_id, array $changes, string $reason, int $actor_id, int $resolves = 0, array $terms = array(), ?array $classification = null ): array {
+	public function edit( int $profile_id, array $changes, string $reason, int $actor_id, int $resolves = 0, array $terms = array(), ?array $classification = null, ?string $entity_type = null ): array {
 		$assigned = new AssignedProfiles();
 		$limited  = $assigned->is_limited( $actor_id );
 		if ( $limited ? ! $assigned->is_assigned( $actor_id, $profile_id ) : ! user_can( $actor_id, self::EDIT_CAPABILITY ) ) { // phpcs:ignore WordPress.WP.Capabilities.Unknown -- generated for the profile type, listed in config/capabilities.php.
 			throw EditRefused::because( 'You are not allowed to edit profiles.' );
 		}
-		if ( $limited && ( 0 !== $resolves || array() !== $terms || null !== $classification ) ) {
+		if ( $limited && ( 0 !== $resolves || array() !== $terms || null !== $classification || null !== $entity_type ) ) {
 			throw EditRefused::because( 'You can change only the descriptive text and links of your profiles.' );
 		}
 		$reason = trim( $reason );
 		if ( '' === $reason ) {
-			throw EditRefused::because( 'A reason or request reference is required to edit a profile.' );
+			throw EditRefused::because( 'A reason or request reference is required to edit a profile.', 'reason' );
 		}
 		$state = ( new StateRepository() )->get( $profile_id );
 		if ( null === $state || ProfileType::POST_TYPE !== get_post_type( $profile_id ) ) {
@@ -162,7 +171,7 @@ final class ProfileEditor {
 			$empty = null === $value || '' === $value || array() === $value;
 			if ( $empty ) {
 				if ( ! empty( $rule['required'] ) ) {
-					throw EditRefused::because( 'A required field cannot be left empty.' );
+					throw EditRefused::because( 'A required field cannot be left empty.', $key ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- an allowlisted field key for the form's link, never printed raw.
 				}
 				$was = $current[ $key ];
 				if ( is_array( $was ) ? array() !== $was : '' !== (string) $was ) {
@@ -173,7 +182,7 @@ final class ProfileEditor {
 				continue;
 			}
 			if ( ! $validator->value_acceptable( $type, $key, $value ) ) {
-				throw EditRefused::because( 'That value is not acceptable for the field.' );
+				throw EditRefused::because( 'That value is not acceptable for the field.', $key ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- an allowlisted field key for the form's link, never printed raw.
 			}
 			if ( wp_json_encode( $current[ $key ] ) !== wp_json_encode( $value ) ) {
 				$old[ $key ] = $current[ $key ];
@@ -197,6 +206,14 @@ final class ProfileEditor {
 				$new[ self::CLASSIFICATION_KEY ] = $wanted;
 			}
 		}
+		if ( null !== $entity_type && $entity_type !== $type ) {
+			$kind = AddProfileFields::kind_of( $type );
+			if ( null === $kind || AddProfileFields::kind_of( $entity_type ) !== $kind ) {
+				throw EditRefused::because( 'The label must stay within the same kind of profile.' );
+			}
+			$old[ self::ENTITY_TYPE_KEY ] = $type;
+			$new[ self::ENTITY_TYPE_KEY ] = $entity_type;
+		}
 		if ( array() === $new ) {
 			throw EditRefused::because( 'Nothing changed.' );
 		}
@@ -209,7 +226,7 @@ final class ProfileEditor {
 			$prov   = new ProvenanceRepository();
 			$now    = gmdate( 'Y-m-d H:i:s' );
 			foreach ( $new as $key => $value ) {
-				if ( 0 === strpos( $key, 'terms:' ) || self::CLASSIFICATION_KEY === $key ) {
+				if ( 0 === strpos( $key, 'terms:' ) || self::CLASSIFICATION_KEY === $key || self::ENTITY_TYPE_KEY === $key ) {
 					continue;
 				}
 				$fields->set( $profile_id, $key, isset( $clear[ $key ] ) ? '' : $value );
@@ -231,6 +248,10 @@ final class ProfileEditor {
 			}
 			if ( isset( $new[ self::CLASSIFICATION_KEY ] ) ) {
 				$classifier->assign( $profile_id, $type, $new[ self::CLASSIFICATION_KEY ] );
+			}
+			if ( isset( $new[ self::ENTITY_TYPE_KEY ] ) ) {
+				( new StateRepository() )->update( $profile_id, array( 'entity_type' => $new[ self::ENTITY_TYPE_KEY ] ) );
+				( new SearchIndexer() )->upsert( $profile_id );
 			}
 		}//end if
 		// The audit trail names a contact detail that changed but never holds its value; the pending revision does.

@@ -61,14 +61,13 @@ test.describe("edit a profile's sections and photo", () => {
 
   async function addProfile(page: Page): Promise<void> {
     await page.goto(adminUrl("admin.php?page=wiw-profile-add"));
-    await page.selectOption("#wiw-add-type", "individual");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.check("#wiw-kind-person");
     await page.fill("#wiw-f-name", name);
     const country = page.locator("#wiw-f-country");
     await country.selectOption((await country.locator("option").nth(1).getAttribute("value")) as string);
     await page.fill("#wiw-f-sources", "https://example.org/fictional-source");
     await page.getByRole("button", { name: "Save profile" }).click();
-    await expect(page.locator(".notice-success")).toContainText("review queue");
+    await expect(page.locator(".notice-success")).toContainText("is live");
     await page.getByRole("link", { name: "Open the profile" }).click();
     await expect(page.getByRole("heading", { name: "Edit profile", level: 1 })).toBeVisible();
   }
@@ -109,7 +108,7 @@ test.describe("edit a profile's sections and photo", () => {
     await modal.locator('input[type="file"]').setInputFiles({ name: "e2e-edit-portrait.png", mimeType: "image/png", buffer: PNG });
     await expect(modal.locator(".attachment.selected.save-ready, .attachment.details.selected")).toHaveCount(1, { timeout: 30_000 });
     await modal.locator(".media-button-select").click();
-    await expect(page.locator("#wiw-f-image_id")).not.toHaveValue("");
+    await expect(page.locator('input[name="image_id"]')).not.toHaveValue("");
     await expect(page.locator("#wiw-image-name")).toContainText("e2e-edit-portrait");
     await page.selectOption("#wiw-f-image_licence", "CC-BY-4.0");
     await page.fill("#wiw-f-image_credit", "Fictional Photographer");

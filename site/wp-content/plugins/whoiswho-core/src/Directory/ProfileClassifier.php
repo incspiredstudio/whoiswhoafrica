@@ -30,7 +30,9 @@ final class ProfileClassifier {
 	 * @param string               $entity_type Entity type.
 	 * @param array<string, mixed> $input       primary_industry (slug or empty), industries (extra slugs), country (ISO alpha-2,
 	 *                                          PAN or empty), country_id (a place term id, used when country is empty), city_id
-	 *                                          (a city term id or 0), org_type (slug or empty), provenance (array or null).
+	 *                                          (a city term id or 0), state_id (a state term id or 0, kept only when there is no
+	 *                                          city: a city implies its state), org_type (slug or empty), provenance (array or
+	 *                                          null).
 	 * @return array{primary_industry: int|null, primary_country: int|null, org_type: int|null}
 	 */
 	public function assign( int $profile_id, string $entity_type, array $input ): array {
@@ -51,13 +53,23 @@ final class ProfileClassifier {
 			$country = $this->country_of( (int) $input['country_id'] );
 		}
 		$city   = (int) ( $input['city_id'] ?? 0 );
+		$state  = (int) ( $input['state_id'] ?? 0 );
 		$places = array();
 		if ( $city > 0 ) {
+			// A city sits under its state or its country: it belongs to the country-kind ancestor (REQ-009 as amended 2026-11-27).
 			$city_term = get_term( $city, Taxonomies::PLACE );
 			$kind      = $city_term instanceof \WP_Term ? (string) get_term_meta( $city, Taxonomies::META_KIND, true ) : '';
-			if ( $city_term instanceof \WP_Term && Taxonomies::KIND_CITY === $kind && ( null === $country || (int) $city_term->parent === $country ) ) {
+			$home      = $city_term instanceof \WP_Term && 0 !== (int) $city_term->parent ? Places::country_of( $city ) : null;
+			if ( $city_term instanceof \WP_Term && Taxonomies::KIND_CITY === $kind && null !== $home && ( null === $country || $home === $country ) ) {
 				$places[] = $city;
-				$country  = $country ?? ( (int) $city_term->parent > 0 ? (int) $city_term->parent : null );
+				$country  = $country ?? $home;
+			}
+		}
+		if ( array() === $places && $state > 0 && Taxonomies::KIND_STATE === Places::kind( $state ) && get_term( $state, Taxonomies::PLACE ) instanceof \WP_Term ) {
+			$home = Places::country_of( $state );
+			if ( null !== $home && ( null === $country || $home === $country ) ) {
+				$places[] = $state;
+				$country  = $country ?? $home;
 			}
 		}
 		if ( null !== $country ) {
@@ -66,12 +78,20 @@ final class ProfileClassifier {
 		wp_set_object_terms( $profile_id, array_values( array_unique( $places ) ), Taxonomies::PLACE );
 		$this->meta( $profile_id, Classification::PRIMARY_COUNTRY_META, $country );
 
+		// Organisation type is hidden (owner, 2026-11-29; REQ-009): the staff forms send none, so a stored type is kept as it is
+		// (none stored: Other); an import that carries one still stores it (unknown: Other). A person never has one.
 		$org_type = null;
-		if ( in_array( $entity_type, self::ORG_ENTITY_TYPES, true ) ) {
-			$slug     = (string) ( $input['org_type'] ?? '' );
+		$slug     = (string) ( $input['org_type'] ?? '' );
+		$stored   = wp_get_object_terms( $profile_id, Taxonomies::ORG_TYPE, array( 'fields' => 'ids' ) );
+		$stored   = is_array( $stored ) && array() !== $stored ? (int) $stored[0] : null;
+		if ( ! in_array( $entity_type, self::ORG_ENTITY_TYPES, true ) ) {
+			wp_set_object_terms( $profile_id, array(), Taxonomies::ORG_TYPE );
+		} elseif ( '' === $slug && null !== $stored ) {
+			$org_type = $stored;
+		} else {
 			$org_type = Classification::term_id( Taxonomies::ORG_TYPE, '' !== $slug ? $slug : 'other' ) ?? Classification::term_id( Taxonomies::ORG_TYPE, 'other' );
+			wp_set_object_terms( $profile_id, null === $org_type ? array() : array( $org_type ), Taxonomies::ORG_TYPE );
 		}
-		wp_set_object_terms( $profile_id, null === $org_type ? array() : array( $org_type ), Taxonomies::ORG_TYPE );
 
 		$provenance = $input['provenance'] ?? null;
 		if ( is_array( $provenance ) ) {
@@ -101,18 +121,12 @@ final class ProfileClassifier {
 	}
 
 	/**
-	 * The top-level country (or body) of a place term: itself when top level, else its top ancestor.
+	 * The country (or body) of a place term: itself when it is one, else its country-kind ancestor (through its state, if any).
 	 *
 	 * @param int $term_id Place term.
 	 */
 	public function country_of( int $term_id ): ?int {
-		$term = get_term( $term_id, Taxonomies::PLACE );
-		$seen = 0;
-		while ( $term instanceof \WP_Term && 0 !== (int) $term->parent && $seen < 5 ) {
-			$term = get_term( (int) $term->parent, Taxonomies::PLACE );
-			++$seen;
-		}
-		return $term instanceof \WP_Term && 0 === (int) $term->parent ? (int) $term->term_id : null;
+		return Places::country_of( $term_id );
 	}
 
 	/**

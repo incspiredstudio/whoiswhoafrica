@@ -46,7 +46,7 @@ Sources:
 | G24 | Turnstile is not on the two-step nomination form. | Add the widget, verified on step one. |
 | G25 | Sites built from the repo's wp-config template have DISALLOW_FILE_MODS on, so Required plugins cannot install there. | Add FluentSMTP and wpDiscuz through wpackagist to composer for template-built deploys. |
 | G26 | The privacy link in the comment consent tick depends on the Privacy Policy page being set. Demo Pages set it; a site without demo pages must set it in Settings > Privacy. | Add a Setup checklist line. |
-| G27 | "Import everything as not public" defaults to on, so no organisation is public until an Administrator switches it off. | Say so on the Setup checklist and in the handbook. |
+| G27 | "Import everything as not public" defaults to on, so no organisation is public until an Administrator switches it off. | Say so on the Setup checklist and in the handbook. **Closed 2026-11-29 (D-075):** the switch is gone from the Import screen; each import chooses "publish now" or "keep as drafts". |
 | G30 | A pending image change shows `image_credit` as raw JSON in the review queue. | A friendly display. |
 | G31 | No alias-name duplicate check. | An alias field later. |
 | G33 | List values the demo adds remain after demo removal. With a bundle shipped, 8 invented stand-in profiles (used by demo awards) appear in the directory next to the 50 real ones. | Remove demo-added terms that nothing uses. Label the stand-ins "(sample)". |

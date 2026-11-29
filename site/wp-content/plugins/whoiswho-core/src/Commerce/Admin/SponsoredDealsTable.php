@@ -181,7 +181,7 @@ final class SponsoredDealsTable extends ListTable {
 	protected function column_html( array $item, string $column ): string {
 		switch ( $column ) {
 			case 'sponsor':
-				return '<strong class="row-title">' . esc_html( (string) $item['sponsor'] ) . '</strong>';
+				return '<a class="row-title" href="' . esc_url( SponsoredStoriesScreen::deal_url( (int) $item['id'] ) ) . '">' . esc_html( '' === (string) $item['sponsor'] ? __( '(no sponsor)', 'whoiswho' ) : (string) $item['sponsor'] ) . '</a>';
 			case 'progress':
 				$dots = '';
 				foreach ( (array) $item['steps'] as $done ) {
@@ -208,17 +208,22 @@ final class SponsoredDealsTable extends ListTable {
 	 * @param array<string, mixed> $item Item.
 	 */
 	protected function row_actions_for( array $item ): array {
-		$story = (int) $item['story_id'];
-		if ( $story <= 0 || ! current_user_can( 'edit_post', $story ) ) {
-			return array();
-		}
-		return array(
-			'edit' => array(
-				'label'      => __( 'Open story', 'whoiswho' ),
-				'url'        => (string) get_edit_post_link( $story, 'raw' ),
+		$actions = array(
+			'open' => array(
+				'label'      => __( 'Open', 'whoiswho' ),
+				'url'        => SponsoredStoriesScreen::deal_url( (int) $item['id'] ),
 				'capability' => SponsoredStoriesScreen::CAP,
 			),
 		);
+		$story   = (int) $item['story_id'];
+		if ( $story > 0 && current_user_can( 'edit_post', $story ) ) {
+			$actions['edit'] = array(
+				'label'      => __( 'Edit story', 'whoiswho' ),
+				'url'        => (string) get_edit_post_link( $story, 'raw' ),
+				'capability' => SponsoredStoriesScreen::CAP,
+			);
+		}
+		return $actions;
 	}
 
 	/**

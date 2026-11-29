@@ -83,7 +83,7 @@ final class DynamicBlocksTest extends TestCase {
 		$id = (int) $wpdb->insert_id;
 		try {
 			$out = $this->render( 'wiw/awards-categories', array(), '<p>wiw-typed</p>' );
-			foreach ( \WhoIsWho\Core\Awards\AwardsTables::GROUPS as $label ) {
+			foreach ( \WhoIsWho\Core\Awards\AwardGroups::for_site()->active() as $label ) {
 				$this->assertStringContainsString( esc_html( $label ), $out );
 			}
 			$this->assertStringContainsString( 'Block Test Category', $out );

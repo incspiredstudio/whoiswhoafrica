@@ -2,7 +2,8 @@
 /**
  * The classification controls of Edit profile and Add profile, as term ids (REQ-009, REQ-125): read a profile's current choice,
  * check a wanted one (one primary industry under a sector or Unclassified, extra industries, one organisation type for
- * organisations and institutions, a country or the Pan-African body, and an optional city in that country), list the choices for
+ * organisations and institutions, a country or the Pan-African body, an optional state in that country and an optional city in that
+ * country and state; REQ-009 as amended 2026-11-27), list the choices for
  * the pickers, and hand a checked choice to Directory\ProfileClassifier::assign(), the only writer of _wiw_primary_industry and
  * _wiw_primary_country. ProfileEditor and AddProfileService call it, so every save keeps a version and an audit row.
  *
@@ -14,6 +15,7 @@ declare(strict_types=1);
 namespace WhoIsWho\Core\Directory\Edit;
 
 use WhoIsWho\Core\Directory\Classification;
+use WhoIsWho\Core\Directory\Places;
 use WhoIsWho\Core\Directory\ProfileClassifier;
 use WhoIsWho\Core\Directory\Taxonomies;
 
@@ -30,7 +32,7 @@ final class ClassificationInput {
 	/**
 	 * The empty classification.
 	 *
-	 * @return array{primary_industry: int, industries: int[], org_type: int, country: int, city: int}
+	 * @return array{primary_industry: int, industries: int[], org_type: int, country: int, state: int, city: int}
 	 */
 	public static function blank(): array {
 		return array(
@@ -38,6 +40,7 @@ final class ClassificationInput {
 			'industries'       => array(),
 			'org_type'         => 0,
 			'country'          => 0,
+			'state'            => 0,
 			'city'             => 0,
 		);
 	}
@@ -53,7 +56,7 @@ final class ClassificationInput {
 	 * A profile's current classification. Extras are its other industry terms that are industries (never sectors).
 	 *
 	 * @param int $profile_id Profile.
-	 * @return array{primary_industry: int, industries: int[], org_type: int, country: int, city: int}
+	 * @return array{primary_industry: int, industries: int[], org_type: int, country: int, state: int, city: int}
 	 */
 	public function current( int $profile_id ): array {
 		$out                     = self::blank();
@@ -67,21 +70,28 @@ final class ClassificationInput {
 		sort( $out['industries'] );
 		$org             = $this->terms_of( $profile_id, Taxonomies::ORG_TYPE );
 		$out['org_type'] = array() === $org ? 0 : (int) $org[0]->term_id;
+		$state           = 0;
 		foreach ( $this->terms_of( $profile_id, Taxonomies::PLACE ) as $term ) {
-			if ( Taxonomies::KIND_CITY === self::place_kind( (int) $term->term_id ) && ( 0 === $out['country'] || (int) $term->parent === $out['country'] ) ) {
-				$out['city'] = (int) $term->term_id;
-				break;
+			$id   = (int) $term->term_id;
+			$kind = self::place_kind( $id );
+			$mine = 0 === $out['country'] || Places::in_country( $id, $out['country'] );
+			if ( Taxonomies::KIND_CITY === $kind && $mine && 0 === $out['city'] ) {
+				$out['city'] = $id;
+			} elseif ( Taxonomies::KIND_STATE === $kind && $mine && 0 === $state ) {
+				$state = $id;
 			}
 		}
+		// A city implies its state; a state term on the profile counts only when there is no city.
+		$out['state'] = $out['city'] > 0 ? (int) Places::state_of( $out['city'] ) : $state;
 		return $out;
 	}
 
 	/**
 	 * Check and clean a wanted classification.
 	 *
-	 * @param array<string, mixed> $wanted      primary_industry, industries, org_type, country, city (term ids).
+	 * @param array<string, mixed> $wanted      primary_industry, industries, org_type, country, state, city (term ids).
 	 * @param string               $entity_type Entity type of the profile.
-	 * @return array{primary_industry: int, industries: int[], org_type: int, country: int, city: int}
+	 * @return array{primary_industry: int, industries: int[], org_type: int, country: int, state: int, city: int}
 	 * @throws EditRefused With a message fit to show.
 	 */
 	public function normalise( array $wanted, string $entity_type ): array {
@@ -89,7 +99,7 @@ final class ClassificationInput {
 		$primary = (int) ( $wanted['primary_industry'] ?? 0 );
 		if ( $primary > 0 ) {
 			if ( ! $this->is_industry( $primary ) && self::unclassified_id() !== $primary ) {
-				throw EditRefused::because( 'Choose an industry under a sector, or Unclassified, as the main industry.' );
+				throw EditRefused::because( 'Choose an industry under a sector, or Unclassified, as the main industry.', 'primary_industry' );
 			}
 			$out['primary_industry'] = $primary;
 		}
@@ -100,7 +110,7 @@ final class ClassificationInput {
 				continue;
 			}
 			if ( ! $this->is_industry( $id ) ) {
-				throw EditRefused::because( 'Other industries must be industries under a sector.' );
+				throw EditRefused::because( 'Other industries must be industries under a sector.', 'industries' );
 			}
 			$extras[] = $id;
 		}
@@ -110,27 +120,42 @@ final class ClassificationInput {
 		$org               = (int) ( $wanted['org_type'] ?? 0 );
 		if ( $org > 0 && in_array( $entity_type, self::ORG_ENTITY_TYPES, true ) ) {
 			if ( ! self::term_in( $org, Taxonomies::ORG_TYPE ) ) {
-				throw EditRefused::because( 'Choose an organisation type from the list.' );
+				throw EditRefused::because( 'Choose an organisation type from the list.', 'org_type' );
 			}
 			$out['org_type'] = $org;
 		}
 		$country = (int) ( $wanted['country'] ?? 0 );
 		if ( $country > 0 ) {
 			if ( ! self::term_in( $country, Taxonomies::PLACE ) || ! in_array( self::place_kind( $country ), array( Taxonomies::KIND_COUNTRY, Taxonomies::KIND_BODY ), true ) ) {
-				throw EditRefused::because( 'Choose a country, or Pan-African, as the main country.' );
+				throw EditRefused::because( 'Choose a country, or Pan-African, as the main country.', 'country' );
 			}
 			$out['country'] = $country;
 		}
+		$state = (int) ( $wanted['state'] ?? 0 );
+		if ( $state > 0 ) {
+			if ( ! self::term_in( $state, Taxonomies::PLACE ) || Taxonomies::KIND_STATE !== self::place_kind( $state ) ) {
+				throw EditRefused::because( 'Choose a state from the list.', 'state' );
+			}
+			if ( ! Places::in_country( $state, $country ) ) {
+				throw EditRefused::because( 'The state must be in the chosen country.', 'state' );
+			}
+			$out['state'] = $state;
+		}
 		$city = (int) ( $wanted['city'] ?? 0 );
 		if ( $city > 0 ) {
-			$term = get_term( $city, Taxonomies::PLACE );
-			if ( ! $term instanceof \WP_Term || Taxonomies::KIND_CITY !== self::place_kind( $city ) ) {
-				throw EditRefused::because( 'Choose a city from the list.' );
+			if ( ! self::term_in( $city, Taxonomies::PLACE ) || Taxonomies::KIND_CITY !== self::place_kind( $city ) ) {
+				throw EditRefused::because( 'Choose a city from the list.', 'city' );
 			}
-			if ( 0 === $country || (int) $term->parent !== $country ) {
-				throw EditRefused::because( 'The city must be in the chosen country.' );
+			if ( ! Places::in_country( $city, $country ) ) {
+				throw EditRefused::because( 'The city must be in the chosen country.', 'city' );
+			}
+			$city_state = (int) Places::state_of( $city );
+			if ( $state > 0 && $city_state !== $state ) {
+				throw EditRefused::because( 'The city must be in the chosen state. Choose another city, or leave State empty.', 'city' );
 			}
 			$out['city'] = $city;
+			// Saving a city implies its state (and its country).
+			$out['state'] = $city_state;
 		}
 		return $out;
 	}
@@ -139,9 +164,10 @@ final class ClassificationInput {
 	 * Write a checked classification through Directory\ProfileClassifier::assign() (the meta keys and the industry, place and
 	 * organisation type terms), recording that staff chose it.
 	 *
-	 * @param int                                                                                     $profile_id     Profile.
-	 * @param string                                                                                  $entity_type    Entity type.
-	 * @param array{primary_industry: int, industries: int[], org_type: int, country: int, city: int} $classification Output of normalise().
+	 * @param int                                                                                                  $profile_id     Profile.
+	 * @param string                                                                                               $entity_type    Entity type.
+	 * @param array{primary_industry: int, industries: int[], org_type: int, country: int, state?: int, city: int} $classification Output of normalise(); a
+	 *                                                                                                             revision saved before states existed has no state.
 	 */
 	public function assign( int $profile_id, string $entity_type, array $classification ): void {
 		$slug = static function ( int $term_id, string $taxonomy ): string {
@@ -155,6 +181,7 @@ final class ClassificationInput {
 				'primary_industry' => $slug( $classification['primary_industry'], Taxonomies::INDUSTRY ),
 				'industries'       => array_values( array_filter( array_map( static fn ( int $id ): string => $slug( $id, Taxonomies::INDUSTRY ), $classification['industries'] ) ) ),
 				'country_id'       => $classification['country'],
+				'state_id'         => (int) ( $classification['state'] ?? 0 ),
 				'city_id'          => $classification['city'],
 				'org_type'         => $slug( $classification['org_type'], Taxonomies::ORG_TYPE ),
 				'provenance'       => array(
@@ -228,12 +255,14 @@ final class ClassificationInput {
 	}
 
 	/**
-	 * Places for the pickers: countries and the Pan-African body (id => name, by name) and cities grouped by their country id.
+	 * Places for the pickers, each by name: countries and the Pan-African body (id => name), states grouped by their country id,
+	 * cities grouped by their country id (whether filed under a state or directly under the country), and each city's state id
+	 * (0 for none).
 	 *
-	 * @return array{countries: array<int, string>, cities: array<int, array<int, string>>}
+	 * @return array{countries: array<int, string>, states: array<int, array<int, string>>, cities: array<int, array<int, string>>, city_state: array<int, int>}
 	 */
 	public static function places(): array {
-		$terms     = get_terms(
+		$terms      = get_terms(
 			array(
 				'taxonomy'   => Taxonomies::PLACE,
 				'hide_empty' => false,
@@ -241,33 +270,63 @@ final class ClassificationInput {
 				'number'     => 5000,
 			)
 		);
-		$countries = array();
-		$cities    = array();
+		$countries  = array();
+		$states     = array();
+		$cities     = array();
+		$city_state = array();
+		$all        = array();
 		foreach ( is_array( $terms ) ? $terms : array() as $term ) {
-			if ( ! $term instanceof \WP_Term ) {
+			if ( $term instanceof \WP_Term ) {
+				$all[ (int) $term->term_id ] = $term;
+			}
+		}
+		$kinds = array();
+		foreach ( $all as $id => $term ) {
+			$kinds[ $id ] = self::place_kind( $id );
+		}
+		// Walk up in memory: the parent of a city is its state or its country; a state's parent is its country.
+		$country_of = static function ( int $id ) use ( $all, $kinds ): int {
+			for ( $seen = 0; $seen < 6 && isset( $all[ $id ] ); ++$seen ) {
+				if ( Places::is_top_kind( $kinds[ $id ] ) ) {
+					return $id;
+				}
+				$id = (int) $all[ $id ]->parent;
+			}
+			return 0;
+		};
+		foreach ( $all as $id => $term ) {
+			$kind = $kinds[ $id ];
+			if ( Places::is_top_kind( $kind ) ) {
+				$countries[ $id ] = $term->name;
 				continue;
 			}
-			$kind = self::place_kind( (int) $term->term_id );
-			if ( Taxonomies::KIND_CITY === $kind && $term->parent > 0 ) {
-				$cities[ (int) $term->parent ][ (int) $term->term_id ] = $term->name;
-			} elseif ( in_array( $kind, array( Taxonomies::KIND_COUNTRY, Taxonomies::KIND_BODY ), true ) ) {
-				$countries[ (int) $term->term_id ] = $term->name;
+			$country = $term->parent > 0 ? $country_of( (int) $term->parent ) : 0;
+			if ( 0 === $country ) {
+				continue;
+			}
+			if ( Taxonomies::KIND_STATE === $kind ) {
+				$states[ $country ][ $id ] = $term->name;
+			} elseif ( Taxonomies::KIND_CITY === $kind ) {
+				$cities[ $country ][ $id ] = $term->name;
+				$parent                    = (int) $term->parent;
+				$city_state[ $id ]         = isset( $kinds[ $parent ] ) && Taxonomies::KIND_STATE === $kinds[ $parent ] ? $parent : 0;
 			}
 		}
 		return array(
-			'countries' => $countries,
-			'cities'    => $cities,
+			'countries'  => $countries,
+			'states'     => $states,
+			'cities'     => $cities,
+			'city_state' => $city_state,
 		);
 	}
 
 	/**
-	 * A place term's kind (country, city or body); a term with no kind counts as a city.
+	 * A place term's kind (country, state, city or body); a term with no kind counts as a city. See Directory\Places.
 	 *
 	 * @param int $term_id Place term.
 	 */
 	public static function place_kind( int $term_id ): string {
-		$kind = (string) get_term_meta( $term_id, Taxonomies::META_KIND, true );
-		return '' === $kind ? Taxonomies::KIND_CITY : $kind;
+		return Places::kind( $term_id );
 	}
 
 	/**

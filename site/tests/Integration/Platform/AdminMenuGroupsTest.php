@@ -160,6 +160,8 @@ final class AdminMenuGroupsTest extends WpTestCase {
 		$this->assertSame( \WhoIsWho\Core\Directory\Admin\AddProfileScreen::url(), \WhoIsWho\Core\Directory\Admin\AddProfileScreen::core_add_new_target( 'wiw_profile' ) );
 		$this->assertNull( \WhoIsWho\Core\Directory\Admin\AddProfileScreen::core_add_new_target( 'post' ), 'other types are untouched' );
 		wp_set_current_user( $this->users['reviewer'] );
+		$this->assertSame( \WhoIsWho\Core\Directory\Admin\AddProfileScreen::url(), \WhoIsWho\Core\Directory\Admin\AddProfileScreen::core_add_new_target( 'wiw_profile' ), 'a reviewer may add a profile (owner, 2026-11-27)' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'wiw_profile_owner' ) ) );
 		$this->assertNull( \WhoIsWho\Core\Directory\Admin\AddProfileScreen::core_add_new_target( 'wiw_profile' ), 'without the capability WordPress answers as before' );
 		wp_set_current_user( 0 );
 	}

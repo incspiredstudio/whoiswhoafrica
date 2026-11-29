@@ -5,7 +5,7 @@
  * query on the profile type. Only profiles whose state allows lists (StatePolicy::in_lists, read from the state table on every
  * call) and whose post is published are returned; a pending-review profile never appears. Sorting never uses a commercial signal.
  *
- * Filters arrive as slugs of the controlled-list terms (industry, country, city, profession, org_type). A filter that does not
+ * Filters arrive as slugs of the controlled-list terms (industry, country, city, profession; organisation type is hidden since 2026-11-29). A filter that does not
  * apply to the list (profession on Businesses, organisation type on People) is ignored, so a shared URL never errors.
  *
  * People holds individuals and entrepreneurs (D-072): the data keeps both entity types, the public site shows one group. The old
@@ -63,7 +63,6 @@ final class ProfileList {
 		'country'    => array( Taxonomies::PLACE, array() ),
 		'city'       => array( Taxonomies::PLACE, array() ),
 		'profession' => array( Taxonomies::PROFESSION, array( 'people' ) ),
-		'org_type'   => array( Taxonomies::ORG_TYPE, array( 'businesses', 'institutions' ) ),
 	);
 
 	/**
@@ -236,8 +235,9 @@ final class ProfileList {
 	}
 
 	/**
-	 * Term taxonomy ids for a filter slug. A country includes its cities and a sector its industries; the city filter takes only
-	 * city terms and the country filter only country or body terms.
+	 * Term taxonomy ids for a filter slug. A country includes every place under it (its states and their cities, and the cities
+	 * filed directly under it; REQ-009 as amended 2026-11-27) and a sector its industries; the city filter takes only city terms
+	 * and the country filter only country or body terms.
 	 *
 	 * @param string $filter Filter name.
 	 * @param string $slug   Term slug.
@@ -252,12 +252,14 @@ final class ProfileList {
 		}
 		if ( Taxonomies::PLACE === $taxonomy ) {
 			$kind = (string) get_term_meta( $term->term_id, Taxonomies::META_KIND, true );
-			if ( ( 'country' === $filter ) === ( Taxonomies::KIND_CITY === $kind ) ) {
+			$top  = Places::is_top_kind( $kind ) || ( '' === $kind && 0 === (int) $term->parent );
+			if ( 'country' === $filter ? ! $top : Taxonomies::KIND_CITY !== $kind ) {
 				return array();
 			}
 		}
 		$ids = array( (int) $term->term_taxonomy_id );
 		if ( 'country' === $filter || 'industry' === $filter ) {
+			// get_term_children() walks every level, so a city under a state under the country is included.
 			$children = get_term_children( $term->term_id, $taxonomy );
 			foreach ( is_array( $children ) ? $children : array() as $child_id ) {
 				$child = get_term( (int) $child_id, $taxonomy );

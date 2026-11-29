@@ -59,11 +59,73 @@ final class SponsoredStoriesScreenTest extends WpTestCase {
 
 	public function test_REQ_179_deal_form_has_no_type_choice(): void {
 		$this->as_role( 'administrator' );
-		$html = ( new SponsoredStoriesScreen() )->html();
+		$list = ( new SponsoredStoriesScreen() )->html();
+		$this->assertStringContainsString( 'page=wiw-sponsored-new', $list, 'New sponsored story is a button to its own page' );
+		$this->assertStringNotContainsString( 'name="amount"', $list, 'the form is not on the list' );
+		$html = ( new SponsoredStoriesScreen() )->new_page_html();
 		$this->assertStringContainsString( 'New sponsored story', $html );
 		$this->assertStringContainsString( 'name="amount"', $html );
 		$this->assertStringNotContainsStringIgnoringCase( 'name="type"', $html );
 		$this->assertStringNotContainsStringIgnoringCase( 'deal type', $html );
+	}
+
+	public function test_REQ_269_the_deal_page_walks_payment_story_and_slot(): void {
+		$this->as_role( 'administrator' );
+		$screen = new SponsoredStoriesScreen();
+		$screen->handle(
+			new Request(
+				array(
+					'op'            => 'create',
+					'customer_name' => 'Walk Sponsor Ltd',
+					'amount'        => '250000',
+				)
+			)
+		);
+		$deal = $screen->last_deal();
+		$this->assertGreaterThan( 0, $deal, 'after creating, the deal page opens' );
+		$page = $screen->deal_html( $deal );
+		foreach ( array( '1. Deal agreed', '2. Payment received', '3. Story ready', '4. Placement' ) as $step ) {
+			$this->assertStringContainsString( $step, $page );
+		}
+		$this->assertStringContainsString( 'Choose a published story first', $page );
+
+		$story = self::factory()->post->create(
+			array(
+				'post_title'  => 'Walk Sponsored Story',
+				'post_status' => 'publish',
+			)
+		);
+		$this->assertStringContainsString( 'Walk Sponsored Story', $screen->deal_html( $deal ), 'the story picker lists stories' );
+		$this->assertStringStartsWith(
+			'Story chosen.',
+			$screen->handle(
+				new Request(
+					array(
+						'op'       => 'story',
+						'deal_id'  => (string) $deal,
+						'story_id' => (string) $story,
+					)
+				)
+			)
+		);
+		$this->assertStringContainsString( 'Schedule the slot', $screen->deal_html( $deal ) );
+		$this->assertStringStartsWith(
+			'Slot scheduled.',
+			$screen->handle(
+				new Request(
+					array(
+						'op'        => 'schedule',
+						'deal_id'   => (string) $deal,
+						'slot'      => 'home',
+						'starts_on' => gmdate( 'Y-m-d' ),
+						'ends_on'   => gmdate( 'Y-m-d', strtotime( '+7 days' ) ),
+					)
+				)
+			)
+		);
+		$after = $screen->deal_html( $deal );
+		$this->assertStringContainsString( 'live now', $after );
+		$this->assertStringContainsString( 'End now', $after );
 	}
 
 	public function test_REQ_269_new_deal_requires_customer_and_amount(): void {
@@ -91,8 +153,21 @@ final class SponsoredStoriesScreenTest extends WpTestCase {
 			)
 		);
 		$this->assertSame( array(), ( new ArrangementRepository() )->all() );
+		$this->assertSame( array(), ( new CustomerRepository() )->search( 'Obi Holdings' ), 'a refused deal saves no customer' );
+		$this->assertStringContainsString(
+			'email',
+			$this->post(
+				array(
+					'op'             => 'create',
+					'customer_mode'  => 'new',
+					'customer_name'  => 'Bad Email Ltd',
+					'customer_email' => 'not-an-email',
+					'amount'         => '1000',
+				)
+			)
+		);
 		$this->assertSame(
-			'Sponsored story deal created.',
+			'Sponsored story deal created. Next: choose the story.',
 			$this->post(
 				array(
 					'op'            => 'create',
@@ -140,8 +215,8 @@ final class SponsoredStoriesScreenTest extends WpTestCase {
 		$this->assertStringContainsString( 'Choose the story', $all );
 		$only = $screen->html( '', 'needs_payment' );
 		// The sponsor is the list table's primary column (REQ-275): its cell holds the name as the row title.
-		$this->assertStringContainsString( '<strong class="row-title">Unpaid Ltd</strong>', $only );
-		$this->assertStringNotContainsString( '<strong class="row-title">Paid Ltd</strong>', $only );
+		$this->assertStringContainsString( '">Unpaid Ltd</a>', $only );
+		$this->assertStringNotContainsString( '">Paid Ltd</a>', $only );
 	}
 
 	public function test_REQ_269_editor_list_has_no_amounts(): void {

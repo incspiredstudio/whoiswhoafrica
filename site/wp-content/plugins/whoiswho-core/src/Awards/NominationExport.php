@@ -143,18 +143,19 @@ final class NominationExport {
 	 */
 	private function rows(): array {
 		global $wpdb;
-		$n    = AwardsTables::table( AwardsTables::NOMINATIONS );
-		$c    = AwardsTables::table( AwardsTables::CATEGORIES );
-		$rows = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$n      = AwardsTables::table( AwardsTables::NOMINATIONS );
+		$c      = AwardsTables::table( AwardsTables::CATEGORIES );
+		$rows   = (array) $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
 				'SELECT n.reference, n.profile_id, n.nominee_name, n.nominee_org, c.title AS category, c.group_key, n.stage, n.status, n.source, n.evidence, n.nominator_name, n.nominator_email, n.relationship_declared, n.created_at FROM ' . $n . ' n INNER JOIN ' . $c . ' c ON c.id = n.category_id ORDER BY n.id LIMIT %d', // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed table names.
 				self::MAX_ROWS
 			),
 			ARRAY_A
 		);
+		$groups = AwardGroups::for_site();
 		foreach ( $rows as &$row ) {
 			$row['nominee']               = (int) $row['profile_id'] > 0 ? (string) get_the_title( (int) $row['profile_id'] ) : (string) $row['nominee_name'];
-			$row['group']                 = AwardsTables::GROUPS[ $row['group_key'] ] ?? (string) $row['group_key'];
+			$row['group']                 = '' !== $groups->title( (string) $row['group_key'] ) ? $groups->title( (string) $row['group_key'] ) : (string) $row['group_key'];
 			$row['relationship_declared'] = '1' === (string) $row['relationship_declared'] ? 'Yes' : 'No';
 		}
 		unset( $row );

@@ -96,6 +96,26 @@ final class BulkUnpublishPanelTest extends WpTestCase {
 		$this->assertStringContainsString( 'required="required"', $html, 'The reason is mandatory.' );
 	}
 
+	public function test_REQ_193_the_profiles_screen_shows_only_a_link_until_the_panel_is_asked_for(): void {
+		$this->profile( 'Panel Qwv Hidden', 'panel-qwv-closed' );
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'wiw_reviewer' ) ) );
+		$_GET = array();
+		ob_start();
+		( new BulkUnpublishPanel() )->host( array( 'source' => 'panel-qwv-closed' ) );
+		$closed = (string) ob_get_clean();
+		$this->assertStringContainsString( 'class="wiw-bulk-open"', $closed );
+		$this->assertStringContainsString( 'bulk=1', $closed );
+		$this->assertStringContainsString( 'source=panel-qwv-closed', $closed, 'the link keeps the list filters' );
+		$this->assertStringNotContainsString( 'Recent bulk actions', $closed, 'the panel stays closed (owner, 2026-11-29)' );
+		$_GET = array( 'bulk' => '1' );
+		ob_start();
+		( new BulkUnpublishPanel() )->host( array( 'source' => 'panel-qwv-closed' ) );
+		$open = (string) ob_get_clean();
+		$_GET = array();
+		$this->assertStringContainsString( 'id="wiw-bulk-unpublish"', $open );
+		$this->assertStringContainsString( '1 published profile matches the filter.', $open );
+	}
+
 	public function test_REQ_193_recent_actions_list_offers_restore_this_batch(): void {
 		( new BulkRepository() )->create( 'recentqwv0001', array( 'source' => 'x' ), 'Source withdrawn', 3, 1 );
 		$html = $this->render_as( 'wiw_reviewer', array() );

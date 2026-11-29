@@ -1,6 +1,7 @@
 <?php
 /**
- * The Customers screen (REQ-205, REQ-177, REQ-187): the staff list of customers with their external id, name and segment, a search,
+ * The Customers screen (REQ-205, REQ-177, REQ-187), under Commercial (owner, 2026-11-29): the staff list of customers with their
+ * external id and name, a search,
  * an add and edit form, internal notes and the enquiry each customer came from. A customer can be created from an Enquiry item,
  * which copies the name, organisation and contact and links the two. Held by the customer service's capability (wiw_manage_register,
  * Administrator only: customers belong to the commercial register); a user without it gets a 403 and no menu entry. Every write goes through CustomerService, which audits field names only.
@@ -104,7 +105,7 @@ final class CustomersScreen {
 				echo self::for_site()->html( Request::from_globals() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- every value is escaped while the markup is built.
 			},
 			false,
-			'audience'
+			'commercial'
 		);
 		$registry->hook();
 		ActionGuard::register(
@@ -180,7 +181,6 @@ final class CustomersScreen {
 		$id     = $request->int( 'customer' );
 		$fields = array(
 			'name'          => $request->text( 'name' ),
-			'segment'       => $request->text( 'segment' ),
 			'contact_email' => sanitize_email( $request->string( 'contact_email' ) ),
 			'contact_phone' => $request->text( 'contact_phone' ),
 			'notes'         => $request->text( 'notes' ),
@@ -343,7 +343,6 @@ final class CustomersScreen {
 		$hidden = '<input type="hidden" name="action" value="' . esc_attr( self::SAVE_ACTION ) . '" /><input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( self::SAVE_ACTION ) ) . '" /><input type="hidden" name="customer" value="' . esc_attr( (string) $id ) . '" />';
 		$fields = '<div class="wiw-field-grid">'
 			. Form::text( 'name', __( 'Name', 'whoiswho' ), $value( 'name' ), array( 'id' => 'wiw-c-name' ) )
-			. Form::text( 'segment', __( 'Segment', 'whoiswho' ), $value( 'segment' ), array( 'id' => 'wiw-c-segment' ) )
 			. Form::email( 'contact_email', __( 'Contact email', 'whoiswho' ), $value( 'contact_email' ), array( 'id' => 'wiw-c-contact_email' ) )
 			. Form::text( 'contact_phone', __( 'Contact phone', 'whoiswho' ), $value( 'contact_phone' ), array( 'id' => 'wiw-c-contact_phone' ) )
 			. '</div>';

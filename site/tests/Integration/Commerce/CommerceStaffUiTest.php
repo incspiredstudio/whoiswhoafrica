@@ -92,11 +92,12 @@ final class CommerceStaffUiTest extends WpTestCase {
 		$wpdb->query( $wpdb->prepare( 'UPDATE ' . ArrangementRepository::table() . ' SET story_id = %d', $story ) ); // phpcs:ignore WordPress.DB, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- fixed name.
 		$html = ( new SponsoredDealsTable() )->html( new Request( array() ) );
 		$this->assertStringContainsString( 'Ui Sponsor Ltd', $html );
-		$this->assertStringContainsString( '>Open story<', $html );
+		$this->assertStringContainsString( 'page=wiw-sponsored-deal', $html, 'the sponsor opens the deal page' );
+		$this->assertStringContainsString( '>Edit story<', $html );
 		$this->assertStringNotContainsString( 'type="checkbox"', $html );
 
 		$this->as_role( 'wiw_reviewer' );
-		$this->assertStringNotContainsString( '>Open story<', ( new SponsoredDealsTable() )->html( new Request( array() ) ), 'no row action for a user who may not edit the story' );
+		$this->assertStringNotContainsString( '>Edit story<', ( new SponsoredDealsTable() )->html( new Request( array() ) ), 'no Edit story for a user who may not edit the story' );
 	}
 
 	public function test_REQ_275_subscribers_list_is_read_only_with_no_checkboxes_or_row_actions(): void {

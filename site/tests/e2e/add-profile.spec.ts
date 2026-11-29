@@ -1,8 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
+import { expectNoA11yViolations } from "./helpers/a11y";
 import { adminUrl, loginAs, removeStaff, runHelper, seedStaff, staffReady, STAFF_SKIP_REASON } from "./helpers/staff-users";
 
 // Issue 798 (REQ-209, REQ-208, REQ-145, REQ-267): an editor adds a profile by hand from Directory > Add profile. The new profile is
-// in the review queue and not public; adding the same name again shows the possible duplicate first; and the Nominations
+// live at once (D-074); adding the same name again shows the possible duplicate first; and the Nominations
 // "Create profile" shortcut comes back to the Nominations screen with the new profile offered. Fictional names only. Needs
 // WIW_THEME_READY=1, WIW_SECRETS_FILE, WIW_E2E_TEST_MODE=1 and E2E_STAFF_PASS; skips without them.
 test.describe("add a profile by hand", () => {
@@ -25,26 +26,46 @@ test.describe("add a profile by hand", () => {
 
   async function fill(page: Page, name: string | null): Promise<void> {
     await expect(page.getByRole("heading", { name: "Add profile", level: 1 })).toBeVisible();
-    await page.selectOption("#wiw-add-type", "individual");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.check("#wiw-kind-person");
     if (name !== null) await page.fill("#wiw-f-name", name);
     const country = page.locator("#wiw-f-country");
     const first = await country.locator("option").nth(1).getAttribute("value");
     await country.selectOption(first as string);
     await page.fill("#wiw-f-f_current_title", "Composer");
-    await page.fill("#wiw-f-f_current_organisation", "Fictional Orchestra");
+    await expect(page.locator("#wiw-f-f_current_organisation")).toHaveCount(0);
     await page.fill("#wiw-f-f_bio", "A fictional composer.\n\nSecond paragraph.");
     await page.fill("#wiw-f-f_legacy", "A fictional school of music.");
     await page.fill("#wiw-f-sources", "https://example.org/fictional-source");
     await page.getByRole("button", { name: "Save profile" }).click();
   }
 
+  test("Person and Organisation switch in place, with no second page (REQ-004, REQ-005)", async ({ page, baseURL }) => {
+    await loginAs(page, baseURL as string, "editor");
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(adminUrl("admin.php?page=wiw-profile-add"));
+      await expect(page.getByRole("button", { name: "Continue" })).toHaveCount(0);
+      await expect(page.locator("#wiw-kind-organisation")).toBeChecked();
+      await expect(page.locator("#wiw-f-f_website")).toBeVisible();
+      await expect(page.locator("#wiw-f-f_current_title")).toBeHidden();
+      await expect(page.locator("#wiw-f-f_mandate")).toHaveCount(0);
+      const url = page.url();
+      await page.check("#wiw-kind-person");
+      expect(page.url()).toBe(url);
+      await expect(page.locator("#wiw-f-f_current_title")).toBeVisible();
+      await expect(page.locator("#wiw-f-f_website")).toBeHidden();
+      await expect(page.locator("#wiw-f-label-person")).toBeEnabled();
+      await expect(page.locator("#wiw-f-label-organisation")).toBeDisabled();
+      await expectNoA11yViolations(page);
+    }
+  });
+
   test("an editor adds a profile; it is not public and a second copy is flagged", async ({ page, baseURL }) => {
     const name = `E2E Addp Composer ${stamp}`;
     await loginAs(page, baseURL as string, "editor");
     await page.goto(adminUrl("admin.php?page=wiw-profile-add"));
     await fill(page, name);
-    await expect(page.locator(".notice-success")).toContainText("review queue");
+    await expect(page.locator(".notice-success")).toContainText("is live");
 
     // It is listed for staff, not public.
     await page.goto(adminUrl(`admin.php?page=wiw-profiles&name=${encodeURIComponent(name)}`));
@@ -63,6 +84,32 @@ test.describe("add a profile by hand", () => {
     await expect(page.getByRole("link", { name })).toHaveCount(0);
   });
 
+  test("an invalid save comes back with an error summary that links each field (REQ-275)", async ({ page, baseURL }) => {
+    await loginAs(page, baseURL as string, "editor");
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(adminUrl("admin.php?page=wiw-profile-add"));
+      await expect(page.locator(".wiw-required-note")).toContainText("Fields marked * are required");
+      await expect(page.locator("#wiw-add-next")).toContainText("goes live");
+      // Skip the browser's own required checks so the server answers.
+      await page.locator("form.wiw-add-profile-form").evaluate((form) => form.setAttribute("novalidate", "novalidate"));
+      await page.fill("#wiw-f-f_website", "not a web address");
+      await page.getByRole("button", { name: "Save profile" }).click();
+      const summary = page.locator("[data-wiw-error-summary]");
+      await expect(summary).toBeVisible();
+      await expect(summary).toBeFocused();
+      await expect(summary.getByRole("heading", { name: "The profile was not saved" })).toBeVisible();
+      await expect(summary.getByRole("link", { name: /^Website:/ })).toBeVisible();
+      const link = summary.getByRole("link", { name: /^Name:/ });
+      await link.click();
+      await expect(page.locator("#wiw-f-name")).toBeFocused();
+      await expect(page.locator("#wiw-f-name")).toHaveAttribute("aria-invalid", "true");
+      // Help lines sit under the fields.
+      await expect(page.locator("#wiw-f-f_website-help")).toContainText("main site");
+      await expectNoA11yViolations(page);
+    }
+  });
+
   test("the Nominations shortcut creates the nominee and comes back", async ({ page, baseURL }) => {
     const name = `E2E Addp Nominee ${stamp}`;
     await loginAs(page, baseURL as string, "editor");
@@ -71,6 +118,9 @@ test.describe("add a profile by hand", () => {
     await fill(page, null);
     await expect(page).toHaveURL(/page=wiw-nominations/);
     await expect(page.locator("body")).toContainText("Choose it below to add it to the nominations");
-    await expect(page.locator('select[name="profile_id"]')).toContainText(name);
+    // The one match is picked at once: its card shows, with the not-reviewed warning, and the form carries its id.
+    await expect(page.locator("[data-wiw-picked-name]")).toHaveText(name);
+    await expect(page.locator("[data-wiw-unreviewed]")).toBeVisible();
+    await expect(page.locator('input[name="profile_id"]')).not.toHaveValue("");
   });
 });

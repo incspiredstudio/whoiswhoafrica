@@ -306,13 +306,22 @@ final class ImportService {
 	 *
 	 * @param string $batch_id Batch id.
 	 * @param int    $actor_id The Administrator.
-	 * @throws StateException When not allowed or the batch is not previewed.
+	 * @param string $mode     How the profiles go public (D-075): BatchRepository::PUBLISH_LIVE or PUBLISH_DRAFT. The import
+	 *                         screen always sends one; empty keeps the contract rules (the command line and older callers),
+	 *                         and a resume keeps the choice already made.
+	 * @throws StateException When not allowed, the batch is not previewed, or no choice was made.
 	 */
-	public function confirm( string $batch_id, int $actor_id ): void {
+	public function confirm( string $batch_id, int $actor_id, string $mode = '' ): void {
 		$this->allow( $actor_id );
 		$batch = $this->batches->get( $batch_id );
 		if ( null === $batch || ! in_array( (string) $batch['status'], array( 'dry_run', 'applying' ), true ) ) {
 			throw StateException::refuse( 'Run the dry run first: only a previewed batch can be confirmed.' );
+		}
+		if ( 'dry_run' === (string) $batch['status'] && '' !== $mode ) {
+			if ( ! in_array( $mode, array( BatchRepository::PUBLISH_LIVE, BatchRepository::PUBLISH_DRAFT ), true ) ) {
+				throw StateException::refuse( 'Choose whether the imported profiles go live now or stay as drafts.' );
+			}
+			$this->batches->set_publish_mode( $batch_id, $mode );
 		}
 		AuditLogger::for_site()->log(
 			'import.confirm',
@@ -321,7 +330,10 @@ final class ImportService {
 				'id'   => $batch_id,
 			),
 			null,
-			array( 'status' => (string) $batch['status'] ),
+			array(
+				'status'       => (string) $batch['status'],
+				'publish_mode' => $mode,
+			),
 			'',
 			$batch_id
 		);

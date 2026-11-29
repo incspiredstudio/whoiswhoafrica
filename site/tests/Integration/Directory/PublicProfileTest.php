@@ -176,18 +176,19 @@ final class PublicProfileTest extends TestCase {
 		$this->assertContains( 'image_id', $props );
 	}
 
-	public function test_REQ_208_related_organisation_hidden_when_not_public(): void {
-		$org    = $this->profile( 'Linked Org Qwv', 'organisation', PubState::PUBLISHED_REVIEWED );
-		$hidden = $this->profile( 'Hidden Org Qwv', 'organisation', PubState::IMPORTED_NOT_PUBLIC );
+	public function test_REQ_003_the_current_organisation_is_stored_but_never_public(): void {
+		$org = $this->profile( 'Linked Org Qwv', 'organisation', PubState::PUBLISHED_REVIEWED );
 		update_post_meta( $org, PublicProfile::RECORD_ID_META, 'rec_org_a' );
-		update_post_meta( $hidden, PublicProfile::RECORD_ID_META, 'rec_org_b' );
 
 		$linked = $this->profile( 'Linked Person Qwv', 'individual', PubState::PUBLISHED_REVIEWED );
 		( new ProfileFields() )->set( $linked, 'current_organisation_ref', 'rec_org_a' );
-		$this->assertSame( 'Linked Org Qwv', PublicProfile::find_by_id( $linked )->organisation['name'] );
-
-		( new ProfileFields() )->set( $linked, 'current_organisation_ref', 'rec_org_b' );
-		$this->assertNull( PublicProfile::find_by_id( $linked )->organisation, 'An organisation that is not public is not linked.' );
+		( new ProfileFields() )->set( $linked, 'current_organisation', 'Linked Org Qwv' );
+		$public = PublicProfile::find_by_id( $linked );
+		$this->assertNotNull( $public );
+		$this->assertNull( $public->organisation, 'not linked, even to a public organisation (owner, 2026-11-29)' );
+		$this->assertArrayNotHasKey( 'current_organisation', $public->facts );
+		$this->assertSame( '', $public->share['organisation'] ?? '' );
+		$this->assertSame( 'rec_org_a', get_post_meta( $linked, 'wiw_current_organisation_ref', true ), 'the stored value stays' );
 	}
 
 	public function test_REQ_208_staff_preview_sees_a_hidden_profile_with_a_note(): void {

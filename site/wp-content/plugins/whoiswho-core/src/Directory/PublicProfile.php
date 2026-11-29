@@ -149,7 +149,14 @@ final class PublicProfile {
 	public array $switched_on_details = array();
 
 	/**
-	 * Related organisation, only when that organisation is itself public: array{name: string, url: string}.
+	 * Fields that are stored (and still imported) but never shown publicly: no profile page, card, search text, share card or
+	 * structured data reads them (REQ-003 and REQ-009 as amended 2026-11-29, owner). The stored values stay, so they can come back.
+	 */
+	public const HIDDEN_FACTS = array( 'current_organisation', 'org_type' );
+
+	/**
+	 * Related organisation (from the import's current_organisation_ref). Not shown since the current organisation was hidden on
+	 * 2026-11-29 (REQ-003), so it is always null.
 	 *
 	 * @var array<string, string>|null
 	 */
@@ -255,7 +262,7 @@ final class PublicProfile {
 		$profile->reviewed_at         = PubState::PUBLISHED_REVIEWED === $state && ! empty( $row['reviewed_at'] ) ? (string) $row['reviewed_at'] : null;
 		$profile->visibility_note     = $public ? null : 'Not public: ' . $state . '. Visitors see HTTP ' . $policy->status . '.';
 		$profile->facts               = self::facts( $id, (string) $row['entity_type'], $state );
-		$profile->organisation        = self::organisation( $profile );
+		$profile->organisation        = null;
 		$image                        = (int) get_post_meta( $id, self::IMAGE_META, true );
 		$profile->image_id            = $image > 0 ? $image : null;
 		$profile->share               = self::share( $profile );
@@ -344,40 +351,35 @@ final class PublicProfile {
 	}
 
 	/**
-	 * The organisation type (organisations and institutions), or null.
+	 * The city, its state and the primary country as plain-text names, or null when the profile has none of them (REQ-009 as
+	 * amended 2026-11-27). The state is the city's state (a city may sit under a state or directly under its country), else a
+	 * state term on the profile itself; null when there is none.
 	 *
-	 * @return array{name: string, slug: string}|null
-	 */
-	public function org_type(): ?array {
-		$terms = $this->terms( Taxonomies::ORG_TYPE );
-		if ( array() === $terms ) {
-			return null;
-		}
-		return array(
-			'name' => self::term_name( $terms[0] ),
-			'slug' => $terms[0]->slug,
-		);
-	}
-
-	/**
-	 * The city and the primary country as plain-text names, or null when the profile has neither.
-	 *
-	 * @return array{city: string|null, country: string|null}|null
+	 * @return array{city: string|null, state: string|null, country: string|null}|null
 	 */
 	public function place(): ?array {
-		$city = null;
+		$city  = null;
+		$state = null;
 		foreach ( $this->terms( Taxonomies::PLACE ) as $term ) {
-			if ( Taxonomies::KIND_CITY === (string) get_term_meta( $term->term_id, Taxonomies::META_KIND, true ) ) {
-				$city = self::term_name( $term );
-				break;
+			$kind = Places::kind( (int) $term->term_id );
+			if ( Taxonomies::KIND_CITY === $kind && null === $city ) {
+				$city = $term;
+			} elseif ( Taxonomies::KIND_STATE === $kind && null === $state ) {
+				$state = $term;
 			}
 		}
+		if ( null !== $city ) {
+			$own   = Places::state_of( (int) $city->term_id );
+			$found = null === $own ? null : get_term( $own, Taxonomies::PLACE );
+			$state = $found instanceof \WP_Term ? $found : null;
+		}
 		$country = $this->primary_country_term();
-		if ( null === $city && null === $country ) {
+		if ( null === $city && null === $state && null === $country ) {
 			return null;
 		}
 		return array(
-			'city'    => $city,
+			'city'    => null === $city ? null : self::term_name( $city ),
+			'state'   => null === $state ? null : self::term_name( $state ),
 			'country' => null === $country ? null : self::term_name( $country ),
 		);
 	}
@@ -401,7 +403,8 @@ final class PublicProfile {
 	}
 
 	/**
-	 * The primary country (or the Pan-African body): the stored primary, else the top-level place of the first place term.
+	 * The primary country (or the Pan-African body): the stored primary, else the country-kind ancestor of the first place term
+	 * (through its state, if any).
 	 */
 	private function primary_country_term(): ?\WP_Term {
 		$id   = (int) get_post_meta( $this->id, Classification::PRIMARY_COUNTRY_META, true );
@@ -410,7 +413,7 @@ final class PublicProfile {
 			return $term;
 		}
 		foreach ( $this->terms( Taxonomies::PLACE ) as $candidate ) {
-			$top  = ( new ProfileClassifier() )->country_of( $candidate->term_id );
+			$top  = Places::country_of( (int) $candidate->term_id );
 			$term = null === $top ? null : get_term( $top, Taxonomies::PLACE );
 			if ( $term instanceof \WP_Term ) {
 				return $term;
@@ -548,7 +551,7 @@ final class PublicProfile {
 		$facts = array();
 		foreach ( array_keys( $allow->for_type( $type ) ) as $key ) {
 			$meta_key = FieldAllowlist::meta_key( $key );
-			if ( null === $meta_key || ! isset( $prov[ $key ] ) || ( 'summary' === $key && PubState::PUBLISHED_REVIEWED !== $state ) ) {
+			if ( null === $meta_key || in_array( $key, self::HIDDEN_FACTS, true ) || ! isset( $prov[ $key ] ) || ( 'summary' === $key && PubState::PUBLISHED_REVIEWED !== $state ) ) {
 				continue;
 			}
 			$raw = get_post_meta( $id, $meta_key, true );
@@ -571,37 +574,13 @@ final class PublicProfile {
 	}
 
 	/**
-	 * The related organisation of a person, resolved now and returned only if that organisation is public.
-	 *
-	 * @param self $profile The person.
-	 * @return array<string, string>|null
-	 */
-	private static function organisation( self $profile ): ?array {
-		global $wpdb;
-		$ref = get_post_meta( $profile->id, FieldAllowlist::META_PREFIX . 'current_organisation_ref', true );
-		if ( ! is_string( $ref ) || '' === $ref ) {
-			return null;
-		}
-		$org_id = $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = %s LIMIT 1", self::RECORD_ID_META, $ref ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		if ( null === $org_id ) {
-			return null;
-		}
-		$org = self::find_by_id( (int) $org_id );
-		return null === $org ? null : array(
-			'name' => $org->name,
-			'url'  => $org->url,
-		);
-	}
-
-	/**
 	 * Share preview data.
 	 *
 	 * @param self $profile Profile.
 	 * @return array<string, mixed>
 	 */
 	private static function share( self $profile ): array {
-		$type  = $profile->org_type();
-		$title = $profile->facts['current_title']['value'] ?? ( null === $type ? '' : $type['name'] );
+		$title = $profile->facts['current_title']['value'] ?? '';
 		$org   = $profile->facts['current_organisation']['value'] ?? '';
 		return array(
 			'name'         => $profile->name,
