@@ -13,6 +13,7 @@ declare(strict_types=1);
 namespace WhoIsWho\Tests\Integration\Awards;
 
 use WhoIsWho\Core\Awards\Admin\AddProfileForm;
+use WhoIsWho\Core\Awards\Admin\NomineeContact;
 use WhoIsWho\Core\Awards\Admin\ProfilePicker;
 use WhoIsWho\Core\Awards\Admin\ProfileSearch;
 use WhoIsWho\Core\Awards\AwardGroups;
@@ -22,6 +23,7 @@ use WhoIsWho\Core\Awards\NominationService;
 use WhoIsWho\Core\Awards\NominationsScreen;
 use WhoIsWho\Core\Awards\NominationsSwitch;
 use WhoIsWho\Core\Awards\NominationsTable;
+use WhoIsWho\Core\Directory\Contact\ContactSwitches;
 use WhoIsWho\Core\Directory\ProfileType;
 use WhoIsWho\Core\Directory\State\PubState;
 use WhoIsWho\Core\Directory\State\StateRepository;
@@ -32,6 +34,7 @@ use WhoIsWho\Core\Platform\Capabilities\RoleSync;
 use WhoIsWho\Core\Platform\Migrations\Runner;
 use WhoIsWho\Core\Platform\Settings\SettingsService;
 use WhoIsWho\Core\Review\StateMachine;
+use WhoIsWho\Core\Trust\Account\OwnerRole;
 use WhoIsWho\Tests\WpTestCase;
 
 final class NominationsByGroupTest extends WpTestCase {
@@ -352,6 +355,57 @@ final class NominationsByGroupTest extends WpTestCase {
 		$this->assertSame( array(), ( new ProfileSearch() )->search( new Request( array( 'q' => 'Typeahead Org' ) ) )['results'], 'and the answer itself checks again' );
 	}
 
+	public function test_REQ_268_the_contact_email_defaults_to_the_claimed_owner_then_the_profile_contact(): void {
+		$profile = $this->profile( 'Unique Contactone Yq' );
+		$this->as_role( 'wiw_editor' );
+		$this->assertSame(
+			array(
+				'email'  => '',
+				'source' => '',
+			),
+			( new NomineeContact() )->for_profile( $profile ),
+			'no contact yet'
+		);
+
+		( new ContactSwitches() )->set_value( $profile, 'email', 'press@contactone.example' );
+		$this->assertSame(
+			array(
+				'email'  => 'press@contactone.example',
+				'source' => NomineeContact::SOURCE_PROFILE,
+			),
+			( new NomineeContact() )->for_profile( $profile )
+		);
+
+		$owner = self::factory()->user->create(
+			array(
+				'role'       => OwnerRole::ROLE,
+				'user_email' => 'owner@contactone.example',
+			)
+		);
+		( new StateRepository() )->update( $profile, array( 'assigned_user_id' => $owner ) );
+		$this->assertSame(
+			array(
+				'email'  => 'owner@contactone.example',
+				'source' => NomineeContact::SOURCE_OWNER,
+			),
+			( new NomineeContact() )->for_profile( $profile ),
+			'the claimed owner comes first'
+		);
+
+		$check = ( new ProfileSearch() )->check( new Request( array( 'profile_id' => (string) $profile ) ) );
+		$this->assertSame( 'owner@contactone.example', $check['contact'] );
+		$this->assertStringContainsString( 'claimed owner', $check['contact_note'] );
+		$this->assertFalse( $check['nominated'] );
+
+		// Coming back with the one match picked, the box is filled in on the server too.
+		$html = ( new AddProfileForm( NominationService::for_site() ) )->html( 'Unique Contactone Yq' );
+		$this->assertMatchesRegularExpression( '#name="contact_email"[^>]*value="owner@contactone\.example"#', $html );
+		$this->assertStringContainsString( 'Filled in from the profile&#039;s claimed owner.', $html );
+
+		$this->as_role( 'wiw_reviewer' );
+		$this->assertSame( '', ( new ProfileSearch() )->check( new Request( array( 'profile_id' => (string) $profile ) ) )['contact'], 'only staff who run the awards see it' );
+	}
+
 	public function test_REQ_267_add_profile_form_is_a_combobox_with_a_grouped_category_select_and_the_check_endpoint(): void {
 		$cat     = $this->category( 'technology-innovation', 'Digital Pioneer' );
 		$profile = $this->profile( 'Unique Pickone Yq', false );
@@ -387,7 +441,7 @@ final class NominationsByGroupTest extends WpTestCase {
 				'category_id' => $cat,
 			)
 		);
-		$this->assertSame( array( 'nominated' => false ), $check->check( $ask ) );
+		$this->assertFalse( $check->check( $ask )['nominated'] );
 		$form   = new AddProfileForm( NominationService::for_site() );
 		$notice = $form->handle(
 			new Request(
@@ -399,7 +453,7 @@ final class NominationsByGroupTest extends WpTestCase {
 		);
 		$this->assertStringContainsString( 'Not live', $notice );
 		$this->assertGreaterThan( 0, $form->created(), 'the new row can be highlighted' );
-		$this->assertSame( array( 'nominated' => true ), $check->check( $ask ) );
+		$this->assertTrue( $check->check( $ask )['nominated'] );
 		$again = new AddProfileForm( NominationService::for_site() );
 		$this->assertSame(
 			'Already nominated in this category.',

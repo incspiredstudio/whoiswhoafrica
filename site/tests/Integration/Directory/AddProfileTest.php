@@ -18,6 +18,7 @@ use WhoIsWho\Core\Directory\Admin\AddProfileScreen;
 
 use WhoIsWho\Core\Directory\ImageMeta;
 use WhoIsWho\Core\Import\Images\ImagePolicy;
+use WhoIsWho\Core\Directory\Contact\ContactSwitches;
 use WhoIsWho\Core\Directory\ProfileType;
 use WhoIsWho\Core\Directory\PublicProfile;
 use WhoIsWho\Core\Directory\State\ProvenanceRepository;
@@ -545,6 +546,38 @@ final class AddProfileTest extends TestCase {
 		$result = $this->submit( $this->person( array( 'entity_type' => 'entrepreneur' ) ) );
 		$this->assertSame( 'created', $result['status'] );
 		$this->assertSame( 'entrepreneur', ( new StateRepository() )->get( (int) $result['profile_id'] )['entity_type'] );
+	}
+
+	public function test_REQ_060_add_profile_takes_private_contact_details(): void {
+		$this->as_editor();
+		$html = ( new AddProfileScreen() )->html( new Request( array() ) );
+		foreach ( array( 'contact_email', 'contact_phone', 'contact_address' ) as $name ) {
+			$this->assertSame( 1, substr_count( $html, 'name="' . $name . '"' ), $name );
+		}
+		$this->assertStringContainsString( 'Contact details (private, optional)', $html );
+
+		$bad = $this->submit( $this->person( array( 'contact_email' => 'not an email' ) ) );
+		$this->assertSame( 'invalid', $bad['status'] );
+		$this->assertArrayHasKey( 'contact_email', $bad['errors'] );
+
+		$result = $this->submit(
+			$this->person(
+				array(
+					'contact_email'   => 'press@example.org',
+					'contact_phone'   => '+234 800 000 0000',
+					'contact_address' => '1 Fictional Road, Lagos',
+				)
+			)
+		);
+		$this->assertSame( 'created', $result['status'], (string) wp_json_encode( $result ) );
+		$details = ( new ContactSwitches() )->all( (int) $result['profile_id'] );
+		$this->assertSame( 'press@example.org', $details['email']['value'] );
+		$this->assertSame( '+234 800 000 0000', $details['phone']['value'] );
+		$this->assertFalse( $details['email']['public'], 'contact details start private' );
+		$this->assertSame( array(), ( new ContactSwitches() )->public_details( (int) $result['profile_id'] ) );
+
+		$this->expectException( \RuntimeException::class );
+		( new ContactSwitches() )->set_on_create( (int) $result['profile_id'], array( 'email' => 'other@example.org' ) );
 	}
 
 	public function test_REQ_209_labels_come_from_the_config_and_long_boxes_have_a_counter(): void {

@@ -115,32 +115,44 @@ final class AddProfileValidator extends Validator {
 				'max'      => $rule['max'],
 			);
 		}
-		$out['sources']       = array(
+		$out['sources']         = array(
 			'type'     => self::TYPE_TEXTAREA,
 			'required' => true,
 			'max'      => 5000,
 		);
-		$out['wikidata_qid']  = array(
+		$out['contact_email']   = array(
+			'type' => self::TYPE_EMAIL,
+			'max'  => 254,
+		);
+		$out['contact_phone']   = array(
+			'type' => self::TYPE_TEXT,
+			'max'  => 40,
+		);
+		$out['contact_address'] = array(
+			'type' => self::TYPE_TEXTAREA,
+			'max'  => 300,
+		);
+		$out['wikidata_qid']    = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 20,
 		);
-		$out['rc_number']     = array(
+		$out['rc_number']       = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 40,
 		);
-		$out['image_id']      = array(
+		$out['image_id']        = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 12,
 		);
-		$out['image_licence'] = array(
+		$out['image_licence']   = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 40,
 		);
-		$out['image_credit']  = array(
+		$out['image_credit']    = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 300,
 		);
-		$out['image_source']  = array(
+		$out['image_source']    = array(
 			'type' => self::TYPE_TEXT,
 			'max'  => 2000,
 		);

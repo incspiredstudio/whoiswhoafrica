@@ -208,6 +208,49 @@
 				} );
 		}
 
+		function contactField() {
+			return form.querySelector( '[data-wiw-contact]' );
+		}
+
+		// The Contact email follows the picked profile (its claimed owner, else its contact email) unless staff typed their own.
+		function fillContact( profileId ) {
+			var field = contactField();
+			var note = form.querySelector( '[data-wiw-contact-note]' );
+			if ( ! field || ( '' !== field.value && 'auto' !== field.getAttribute( 'data-wiw-contact' ) ) ) {
+				return;
+			}
+			post( url, {
+				action: box.getAttribute( 'data-check-action' ),
+				_wpnonce: box.getAttribute( 'data-check-nonce' ),
+				profile_id: String( profileId ),
+				category_id: category ? category.value : '',
+			} )
+				.then( function ( data ) {
+					if ( '' !== field.value && 'auto' !== field.getAttribute( 'data-wiw-contact' ) ) {
+						return;
+					}
+					field.value = data && data.contact ? data.contact : '';
+					field.setAttribute( 'data-wiw-contact', '' === field.value ? '1' : 'auto' );
+					if ( note ) {
+						note.textContent = data && data.contact_note ? data.contact_note : '';
+						note.hidden = '' === note.textContent;
+					}
+				} )
+				.catch( function () {} );
+		}
+
+		function clearContact() {
+			var field = contactField();
+			var note = form.querySelector( '[data-wiw-contact-note]' );
+			if ( field && 'auto' === field.getAttribute( 'data-wiw-contact' ) ) {
+				field.value = '';
+				field.setAttribute( 'data-wiw-contact', '1' );
+			}
+			if ( note ) {
+				note.hidden = true;
+			}
+		}
+
 		function checkDuplicate() {
 			if ( ! duplicate || ! category ) {
 				return;
@@ -278,6 +321,7 @@
 			}
 			say( box.getAttribute( 'data-msg-picked' ).replace( '%s', result.name ) );
 			checkDuplicate();
+			fillContact( result.id );
 			if ( category ) {
 				category.focus();
 			}
@@ -288,6 +332,7 @@
 				event.preventDefault();
 			}
 			profileField().value = '';
+			clearContact();
 			if ( picked ) {
 				picked.hidden = true;
 			}
@@ -343,6 +388,16 @@
 		}
 		if ( category ) {
 			category.addEventListener( 'change', checkDuplicate );
+		}
+		if ( contactField() ) {
+			contactField().addEventListener( 'input', function () {
+				// Staff typed their own address: a later pick no longer replaces it.
+				contactField().setAttribute( 'data-wiw-contact', '1' );
+				var note = form.querySelector( '[data-wiw-contact-note]' );
+				if ( note ) {
+					note.hidden = true;
+				}
+			} );
 		}
 		form.addEventListener( 'change', function ( event ) {
 			// A choice from the no-script list of matches counts as a pick for the duplicate check.

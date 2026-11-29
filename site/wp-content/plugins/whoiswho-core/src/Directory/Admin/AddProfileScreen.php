@@ -27,6 +27,7 @@ use WhoIsWho\Core\Directory\Add\AddProfileFields;
 use WhoIsWho\Core\Directory\Add\AddProfileService;
 use WhoIsWho\Core\Directory\Add\AddProfileValidator;
 use WhoIsWho\Core\Directory\Add\DuplicateFinder;
+use WhoIsWho\Core\Directory\Contact\ContactSwitches;
 use WhoIsWho\Core\Directory\ProfileType;
 use WhoIsWho\Core\Directory\State\PubState;
 use WhoIsWho\Core\Import\Images\ImagePolicy;
@@ -231,6 +232,9 @@ final class AddProfileScreen {
 			'primary_industry' => $request->string( 'primary_industry' ),
 			'org_type'         => '',
 			'sources'          => $request->text( 'sources' ),
+			'contact_email'    => $request->string( 'contact_email' ),
+			'contact_phone'    => $request->string( 'contact_phone' ),
+			'contact_address'  => $request->text( 'contact_address' ),
 			'wikidata_qid'     => strtoupper( $request->string( 'wikidata_qid' ) ),
 			'rc_number'        => $request->string( 'rc_number' ),
 			'image_id'         => $request->string( 'image_id' ),
@@ -290,6 +294,15 @@ final class AddProfileScreen {
 			);
 		} catch ( \DomainException $refusal ) {
 			return self::result( 'refused', $values, array(), array(), 0, $refusal->getMessage() );
+		}
+		$contact = array(
+			'email'   => $values['contact_email'],
+			'phone'   => $values['contact_phone'],
+			'address' => $values['contact_address'],
+		);
+		if ( '' !== implode( '', $contact ) ) {
+			// Private contact details (owner, 2026-11-29): they become the default Contact email when the profile is nominated.
+			( new ContactSwitches() )->set_on_create( $id, $contact );
 		}
 		return self::result( 'created', $values, array(), array(), $id );
 	}
@@ -499,7 +512,7 @@ final class AddProfileScreen {
 				$sections .= $this->row( 'f_' . $key, $form->label( $type, $key ), $this->input( $key, $rule, $value( 'f_' . $key ) ), $errors, $form->help( $type, $key ) );
 			}
 		}
-		$out    .= Form::section(
+		$out     .= Form::section(
 			__( 'Profile sections', 'whoiswho' ),
 			$sections,
 			array(
@@ -507,8 +520,19 @@ final class AddProfileScreen {
 				'description' => __( 'Plain text. Leave a blank line between paragraphs. Each section is optional.', 'whoiswho' ),
 			)
 		);
-		$out    .= $this->image_fields( $type, $values, $errors );
-		$sources = $this->row( 'sources', __( 'Source URLs *', 'whoiswho' ), '<textarea id="wiw-f-sources" name="sources" rows="4" class="large-text wiw-input wiw-textarea" required="required">' . esc_textarea( $value( 'sources' ) ) . '</textarea>', $errors, __( 'One web address per line, where these facts can be checked. At least one.', 'whoiswho' ) );
+		$out     .= $this->image_fields( $type, $values, $errors );
+		$contact  = $this->row( 'contact_email', __( 'Email', 'whoiswho' ), '<input type="email" id="wiw-f-contact_email" name="contact_email" class="regular-text" maxlength="254" autocomplete="off" value="' . esc_attr( $value( 'contact_email' ) ) . '" />', $errors, __( 'For example the press office or PA. Used for award nomination and winner emails.', 'whoiswho' ) );
+		$contact .= $this->row( 'contact_phone', __( 'Phone', 'whoiswho' ), '<input type="tel" id="wiw-f-contact_phone" name="contact_phone" class="regular-text" maxlength="40" autocomplete="off" value="' . esc_attr( $value( 'contact_phone' ) ) . '" />', $errors );
+		$contact .= $this->row( 'contact_address', __( 'Address', 'whoiswho' ), '<textarea id="wiw-f-contact_address" name="contact_address" rows="2" class="large-text wiw-input wiw-textarea" maxlength="300">' . esc_textarea( $value( 'contact_address' ) ) . '</textarea>', $errors );
+		$out     .= Form::section(
+			__( 'Contact details (private, optional)', 'whoiswho' ),
+			$contact,
+			array(
+				'id'          => 'wiw-add-contact',
+				'description' => __( 'Staff only. Never shown on the public profile unless a detail is switched on later, at the owner\'s request, on Edit profile.', 'whoiswho' ),
+			)
+		);
+		$sources  = $this->row( 'sources', __( 'Source URLs *', 'whoiswho' ), '<textarea id="wiw-f-sources" name="sources" rows="4" class="large-text wiw-input wiw-textarea" required="required">' . esc_textarea( $value( 'sources' ) ) . '</textarea>', $errors, __( 'One web address per line, where these facts can be checked. At least one.', 'whoiswho' ) );
 		if ( $duplicates ) {
 			$sources .= Form::checkbox( 'create_anyway', __( 'None of the matches above is the same. Create anyway.', 'whoiswho' ) );
 		}
@@ -653,13 +677,14 @@ final class AddProfileScreen {
 	 */
 	private static function error_text( string $code ): string {
 		$words = array(
-			'required'     => __( 'This is required.', 'whoiswho' ),
-			'too_long'     => __( 'This is too long.', 'whoiswho' ),
-			'too_many'     => __( 'Give at most 10 source URLs.', 'whoiswho' ),
-			'invalid_url'  => __( 'Enter a full web address that starts with http:// or https://.', 'whoiswho' ),
-			'not_allowed'  => __( 'Choose one of the open licences in the list.', 'whoiswho' ),
-			'invalid'      => __( 'Choose or enter a valid value.', 'whoiswho' ),
-			'not_in_state' => __( 'This city is not in the chosen state. Choose another city, or leave State empty.', 'whoiswho' ),
+			'required'      => __( 'This is required.', 'whoiswho' ),
+			'too_long'      => __( 'This is too long.', 'whoiswho' ),
+			'too_many'      => __( 'Give at most 10 source URLs.', 'whoiswho' ),
+			'invalid_url'   => __( 'Enter a full web address that starts with http:// or https://.', 'whoiswho' ),
+			'not_allowed'   => __( 'Choose one of the open licences in the list.', 'whoiswho' ),
+			'invalid'       => __( 'Choose or enter a valid value.', 'whoiswho' ),
+			'not_in_state'  => __( 'This city is not in the chosen state. Choose another city, or leave State empty.', 'whoiswho' ),
+			'invalid_email' => __( 'Enter a valid email address, for example press@example.com.', 'whoiswho' ),
 		);
 		return $words[ $code ] ?? __( 'Check this value.', 'whoiswho' );
 	}

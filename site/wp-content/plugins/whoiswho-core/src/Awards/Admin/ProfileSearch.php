@@ -106,15 +106,27 @@ final class ProfileSearch {
 	}
 
 	/**
-	 * Whether the profile already has a nomination in the category.
+	 * Whether the profile already has a nomination in the category, and its default contact email (the claimed owner's, else the
+	 * profile's contact email; NomineeContact) with a note saying where it came from. Staff with wiw_manage_awards only; the
+	 * address is never public and never logged.
 	 *
-	 * @param Request $request Request with profile_id and category_id.
-	 * @return array{nominated: bool}
+	 * @param Request $request Request with profile_id and, optionally, category_id.
+	 * @return array{nominated: bool, contact: string, contact_note: string}
 	 */
 	public function check( Request $request ): array {
-		if ( ! current_user_can( self::CAP ) ) {
-			return array( 'nominated' => false );
+		$none = array(
+			'nominated'    => false,
+			'contact'      => '',
+			'contact_note' => '',
+		);
+		if ( ! current_user_can( self::CAP ) || $request->int( 'profile_id' ) <= 0 ) {
+			return $none;
 		}
-		return array( 'nominated' => $this->service->is_nominated( $request->int( 'profile_id' ), $request->int( 'category_id' ) ) );
+		$contact = ( new NomineeContact() )->for_profile( $request->int( 'profile_id' ) );
+		return array(
+			'nominated'    => $request->int( 'category_id' ) > 0 && $this->service->is_nominated( $request->int( 'profile_id' ), $request->int( 'category_id' ) ),
+			'contact'      => $contact['email'],
+			'contact_note' => NomineeContact::note( $contact['source'] ),
+		);
 	}
 }

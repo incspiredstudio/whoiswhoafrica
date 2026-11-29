@@ -230,10 +230,10 @@ final class AddProfileForm {
 		} else {
 			$out .= '<input type="hidden" name="profile_id" value="' . esc_attr( null === $picked ? '' : (string) $picked['id'] ) . '" data-wiw-profile-id="1" />';
 		}
-		$none = '' !== $query && array() === $found;
-		$out .= '<p class="wiw-awards-inline-msg" data-wiw-none="1"' . ( $none ? '' : ' hidden="hidden"' ) . '>' . esc_html__( 'No existing profile matches. Only existing profiles can be nominated.', 'whoiswho' ) . '</p>';
-		$out .= $this->create_link( $query, $none );
-		$out .= Form::select(
+		$none    = '' !== $query && array() === $found;
+		$out    .= '<p class="wiw-awards-inline-msg" data-wiw-none="1"' . ( $none ? '' : ' hidden="hidden"' ) . '>' . esc_html__( 'No existing profile matches. Only existing profiles can be nominated.', 'whoiswho' ) . '</p>';
+		$out    .= $this->create_link( $query, $none );
+		$out    .= Form::select(
 			'category_id',
 			__( 'Award category', 'whoiswho' ),
 			NominationsScreen::category_options( null, '', false ),
@@ -245,8 +245,8 @@ final class AddProfileForm {
 				'attrs'       => array( 'data-wiw-category' => '1' ),
 			)
 		);
-		$out .= '<p class="wiw-awards-inline-msg wiw-awards-inline-msg--warn" data-wiw-duplicate="1" role="status" hidden="hidden">' . esc_html__( 'Already nominated in this category.', 'whoiswho' ) . '</p>';
-		$out .= Form::textarea(
+		$out    .= '<p class="wiw-awards-inline-msg wiw-awards-inline-msg--warn" data-wiw-duplicate="1" role="status" hidden="hidden">' . esc_html__( 'Already nominated in this category.', 'whoiswho' ) . '</p>';
+		$out    .= Form::textarea(
 			'note',
 			__( 'Note (optional, staff only)', 'whoiswho' ),
 			'',
@@ -256,13 +256,25 @@ final class AddProfileForm {
 				'counter'   => true,
 			)
 		);
-		$out .= Form::email(
+		$contact = null === $picked ? array(
+			'email'  => '',
+			'source' => '',
+		) : ( new NomineeContact() )->for_profile( (int) $picked['id'] );
+		$note    = NomineeContact::note( $contact['source'] );
+		$out    .= Form::email(
 			'contact_email',
 			__( 'Contact email (optional, staff only, never shown publicly)', 'whoiswho' ),
-			'',
-			array( 'attrs' => array( 'maxlength' => '254' ) )
+			$contact['email'],
+			array(
+				'attrs' => array(
+					'maxlength'        => '254',
+					'data-wiw-contact' => '' === $contact['email'] ? '1' : 'auto',
+				),
+				'help'  => __( 'Where the nomination and winner emails go. Filled in from the profile when it has a claimed owner or a contact email.', 'whoiswho' ),
+			)
 		);
-		$out .= Form::actions( '<button type="submit" class="button button-primary">' . esc_html__( 'Add to nominations', 'whoiswho' ) . '</button>' );
+		$out    .= '<p class="wiw-awards-inline-msg" data-wiw-contact-note="1"' . ( '' === $note ? ' hidden="hidden"' : '' ) . '>' . esc_html( $note ) . '</p>';
+		$out    .= Form::actions( '<button type="submit" class="button button-primary">' . esc_html__( 'Add to nominations', 'whoiswho' ) . '</button>' );
 		return $this->card( $out . '</form>' );
 	}
 
