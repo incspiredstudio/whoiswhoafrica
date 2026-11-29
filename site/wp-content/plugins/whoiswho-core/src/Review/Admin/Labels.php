@@ -37,13 +37,12 @@ final class Labels {
 	 * @param string $origin Where the profile came from, when known.
 	 */
 	public static function state( string $state, string $origin = '' ): string {
-		if ( PubState::IMPORTED_NOT_PUBLIC === $state && 'manual' === $origin ) {
-			return __( 'Added by hand, not public yet', 'whoiswho' );
-		}
+		unset( $origin );
+		// Kept for callers; every draft is a draft (D-076).
 		$labels = array(
-			PubState::IMPORTED_NOT_PUBLIC => __( 'Imported, not public', 'whoiswho' ),
-			PubState::PUBLISHED_PENDING   => __( 'Published, waiting for review', 'whoiswho' ),
-			PubState::PUBLISHED_REVIEWED  => __( 'Published and reviewed', 'whoiswho' ),
+			PubState::IMPORTED_NOT_PUBLIC => __( 'Draft', 'whoiswho' ),
+			PubState::PUBLISHED_PENDING   => __( 'Live, review pending', 'whoiswho' ),
+			PubState::PUBLISHED_REVIEWED  => __( 'Live', 'whoiswho' ),
 			PubState::UNPUBLISHED         => __( 'Unpublished', 'whoiswho' ),
 			PubState::REJECTED            => __( 'Rejected', 'whoiswho' ),
 			PubState::REMOVED_SUPPRESSED  => __( 'Removed and suppressed', 'whoiswho' ),

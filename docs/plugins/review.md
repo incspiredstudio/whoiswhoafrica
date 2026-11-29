@@ -24,7 +24,7 @@ The module that decides what is public. It owns the publication state machine, t
 | Screen | What it does |
 |---|---|
 | Dashboard (review tiles) | Counts by state: imported, pending review, reviewed, published |
-| Review queue | Items to review, including customer submissions marked "submitted" and pending revisions on claimed profiles |
+| Pending changes (was Review queue) | Changes waiting for approval only: owners' pending revisions and import changes to live profiles. Draft profiles are not here (D-076) |
 | Review item | Field-level diff, each claim beside its source and retrieval date, the verification report, a neutral checklist, approve, edit or reject with a reason |
 | Duplicates | Side-by-side human merge review. Individuals are never auto-merged |
 | Bulk unpublish | On the Profiles list: filter, live match count, mandatory reason, confirmation showing the count and first names, and a recent-actions list with restore |
@@ -91,3 +91,12 @@ Directory (the profile and state row), Platform (audit, capabilities, cache purg
 ## Requirement ids covered
 
 REQ-084, 091, 123, 146 to 149, 160, 163, 193, 208 to 210, 214, 216, 217, 221, 222, 226, 239, 241, 253.
+
+## Drafts in the Profiles list (D-076, 2026-11-29)
+
+Drafts sit in Directory > Profiles with every other profile, like draft posts. Status words: Draft (Imported not public), Live (Published and reviewed), Live, review pending (Published pending), Unpublished, Rejected, Removed (`Review\Admin\Labels::state()`). The list has status links with counts (All, Live, Live review pending when there are some, Drafts, Unpublished, Needs classification).
+
+- **Publish** (row action) and **Publish selected** (bulk action), for `wiw_review_records`, on drafts, review-pending and unpublished profiles: `Review\Admin\PublishDraft` calls `ReviewService::publish()`, which moves the profile to Published and reviewed through the state machine with the acting user as reviewer and writes the decision log. The importer may publish their own import.
+- A profile the free-text scan flagged shows a "Flagged text" pill. Its row action reads "Publish (text was flagged: check it first)" and clears the flag with a recorded reason (`ScanBlock::clear()`, audited); the bulk action skips flagged profiles with that reason.
+- The Review queue screen is renamed **Pending changes** and lists only pending revisions and import changes (`ReviewQueue::items()`).
+

@@ -107,25 +107,30 @@ final class ReviewQueueTest extends WpTestCase {
 		foreach ( $this->mine() as $item ) {
 			$kinds[ $item['profile_id'] . ':' . $item['version_id'] ] = $item['kind'];
 		}
-		$this->assertSame( ReviewQueue::KIND_NEW, $kinds[ $new . ':0' ] );
-		$this->assertSame( ReviewQueue::KIND_CLAIM, $kinds[ $claim . ':0' ] );
-		$this->assertSame( ReviewQueue::KIND_SUBMISSION, $kinds[ $sub . ':0' ] );
+		foreach ( array( $new, $claim, $sub ) as $draft ) {
+			$this->assertArrayNotHasKey( $draft . ':0', $kinds, 'drafts are in the Profiles list, not in Pending changes (D-076)' );
+		}
 		$this->assertSame( ReviewQueue::KIND_REVISION, $kinds[ $rev . ':' . $rev_id ] );
 		$this->assertSame( ReviewQueue::KIND_FLAGGED, $kinds[ $flag . ':' . $flag_id ] );
-		$this->assertCount( 5, $kinds, 'A reviewed profile with no open revision, and a decided revision, are not in the queue.' );
+		$this->assertCount( 2, $kinds, 'A reviewed profile with no open revision, and a decided revision, are not listed.' );
 	}
 
-	public function test_REQ_222_queue_default_order(): void {
-		$person = $this->profile( 'Q Person Zxk', 'individual', 'imported' );
-		$org    = $this->profile( 'Q Org Zxk', 'organisation', 'imported' );
-		$pilot  = $this->profile( 'Q Pilot Zxk', 'individual', 'imported', array( 'tier' => 'T1' ) );
-		$claim  = $this->profile( 'Q Claim Zxk', 'individual', 'pending', array( 'claimed' => 1 ) );
+	public function test_REQ_222_pending_changes_are_listed_pilot_first_then_organisations(): void {
+		$vers   = new VersionRepository();
+		$person = $this->profile( 'Q Person Zxk', 'individual', 'reviewed' );
+		$org    = $this->profile( 'Q Org Zxk', 'organisation', 'reviewed' );
+		$pilot  = $this->profile( 'Q Pilot Zxk', 'individual', 'reviewed', array( 'tier' => 'T1' ) );
+		foreach ( array( $person, $org, $pilot ) as $id ) {
+			$vers->append( $id, 5, 'revision', '', array( 'a' => 1 ), array( 'a' => 2 ), 'pending' );
+		}
+		$this->profile( 'Q Draft Zxk', 'individual', 'imported' );
 
-		$this->assertSame( array( $claim, $pilot, $org, $person ), array_column( $this->mine(), 'profile_id' ) );
+		$this->assertSame( array( $pilot, $org, $person ), array_column( $this->mine(), 'profile_id' ), 'drafts are not listed' );
 	}
 
 	public function test_REQ_222_queue_marks_pilot_and_assignment(): void {
-		$pilot = $this->profile( 'Q Pilot2 Zxk', 'organisation', 'imported', array( 'tier' => 'T1' ) );
+		$pilot = $this->profile( 'Q Pilot2 Zxk', 'organisation', 'reviewed', array( 'tier' => 'T1' ) );
+		( new VersionRepository() )->append( $pilot, 5, 'revision', '', array( 'a' => 1 ), array( 'a' => 2 ), 'pending' );
 		( new ReviewQueue() )->assign( $pilot, 77 );
 		$item = $this->mine()[0];
 		$this->assertTrue( $item['pilot'] );

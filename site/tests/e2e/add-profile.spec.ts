@@ -90,7 +90,7 @@ test.describe("add a profile by hand", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(adminUrl("admin.php?page=wiw-profile-add"));
       await expect(page.locator(".wiw-required-note")).toContainText("Fields marked * are required");
-      await expect(page.locator("#wiw-add-next")).toContainText("Review queue");
+      await expect(page.locator("#wiw-add-next")).toContainText("goes live");
       // Skip the browser's own required checks so the server answers.
       await page.locator("form.wiw-add-profile-form").evaluate((form) => form.setAttribute("novalidate", "novalidate"));
       await page.fill("#wiw-f-f_website", "not a web address");

@@ -393,7 +393,7 @@ final class ImportScreen {
 	private static function publish_choice(): string {
 		$options = array(
 			BatchRepository::PUBLISH_LIVE  => array( __( 'Publish them now', 'whoiswho' ), __( 'Each profile goes live straight away, reviewed by you.', 'whoiswho' ) ),
-			BatchRepository::PUBLISH_DRAFT => array( __( 'Keep them as drafts', 'whoiswho' ), __( 'Nothing goes public; publish them later from the Review queue.', 'whoiswho' ) ),
+			BatchRepository::PUBLISH_DRAFT => array( __( 'Keep them as drafts', 'whoiswho' ), __( 'Nothing goes public; publish them later from Directory > Profiles, under Drafts.', 'whoiswho' ) ),
 		);
 		$out     = '<fieldset class="wiw-field wiw-import-publish"><legend>' . esc_html__( 'When imported *', 'whoiswho' ) . '</legend>';
 		foreach ( $options as $value => $words ) {

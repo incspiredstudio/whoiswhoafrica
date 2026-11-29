@@ -389,11 +389,8 @@ final class InvitationsTest extends TestCase {
 				)
 			)
 		);
-		$kinds = array();
-		foreach ( ( new ReviewQueue() )->items( 1 )['items'] as $item ) {
-			$kinds[ $item['profile_id'] ] = $item['kind'];
-		}
-		$this->assertSame( ReviewQueue::KIND_SUBMISSION, $kinds[ $ids[0] ] ?? '', 'The submission waits in the review queue.' );
+		$this->assertSame( PubState::IMPORTED_NOT_PUBLIC, ( new StateRepository() )->get( $ids[0] )['pub_state'], 'The submission waits as a draft in the Profiles list (D-076).' );
+		$this->assertNotContains( $ids[0], array_column( ( new ReviewQueue() )->items( 1 )['items'], 'profile_id' ), 'not in Pending changes' );
 	}
 
 	public function test_REQ_013_intake_enforces_image_type_and_size(): void {

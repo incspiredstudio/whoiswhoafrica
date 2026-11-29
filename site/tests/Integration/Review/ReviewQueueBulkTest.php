@@ -209,15 +209,39 @@ final class ReviewQueueBulkTest extends TestCase {
 		$this->assertSame( ListTable::REFUSED_CAP, $result['status'] );
 	}
 
-	public function test_REQ_275_queue_shows_row_actions_and_checkboxes_for_profile_items(): void {
+	public function test_REQ_275_drafts_are_published_from_the_profiles_list_not_the_queue(): void {
 		$this->reviewer();
 		$a    = $this->pending( 'Bulk Row Alpha Qzx' );
 		$html = ( new ReviewQueueTable() )->html( new Request( array() ) );
-		$this->assertStringContainsString( 'name="ids[]" value="' . $a . '"', $html );
-		$this->assertStringContainsString( '>Review<', $html );
-		$this->assertStringContainsString( '>Approve<', $html );
-		$this->assertStringContainsString( 'wiw_confirm=approve', $html, 'Approve opens the checklist step for that row' );
-		$this->assertStringContainsString( '<option value="approve" data-wiw-step="1">Approve</option>', $html );
+		$this->assertStringNotContainsString( 'name="ids[]" value="' . $a . '"', $html, 'drafts are not in Pending changes (D-076)' );
 		$this->assertStringContainsString( '<th scope="col" id=\'kind\'', $html, 'the Kind heading stays' );
+
+		$list = ( new \WhoIsWho\Core\Directory\Admin\ProfilesTable( array( 'state' => PubState::PUBLISHED_PENDING ) ) )->html( new Request( array() ) );
+		$this->assertStringContainsString( 'name="ids[]" value="' . $a . '"', $list );
+		$this->assertStringContainsString( 'action=wiw_profile_publish', $list, 'each unreviewed profile has a Publish row action' );
+		$this->assertStringContainsString( '<option value="publish"', $list, 'and Publish selected is a bulk action' );
+		$this->assertStringContainsString( '>Live, review pending<', $list, 'the status is in plain words' );
+	}
+
+	public function test_REQ_148_publish_lets_the_importer_publish_and_needs_a_reason_for_flagged_text(): void {
+		$actor = $this->reviewer();
+		$plain = $this->pending( 'Publish Plain Qzx' );
+		( new \WhoIsWho\Core\Directory\State\StateRepository() )->update( $plain, array( 'importer_id' => $actor ) );
+		( new \WhoIsWho\Core\Review\ReviewService() )->publish( $plain, $actor );
+		$this->assertSame( PubState::PUBLISHED_REVIEWED, ( new \WhoIsWho\Core\Directory\State\StateRepository() )->get( $plain )['pub_state'], 'the importer may publish their own draft (D-076)' );
+
+		$flagged = $this->pending( 'Publish Flagged Qzx' );
+		( new \WhoIsWho\Core\Import\Scan\ScanBlock() )->set(
+			$flagged,
+			array(
+				array(
+					'field'    => 'bio',
+					'category' => 'sensitive_term',
+				),
+			)
+		);
+		$this->assertInstanceOf( \WP_Error::class, \WhoIsWho\Core\Review\Admin\PublishDraft::bulk_one( $flagged ), 'the bulk action skips flagged text' );
+		$this->assertSame( 'published', \WhoIsWho\Core\Review\Admin\PublishDraft::publish_one( $flagged, $actor, true ), 'the flagged row action publishes after showing the flag' );
+		$this->assertFalse( \WhoIsWho\Core\Import\Scan\ScanBlock::is_blocked( $flagged ), 'and clears it with a reason' );
 	}
 }

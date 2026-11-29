@@ -17,7 +17,10 @@ namespace WhoIsWho\Core\Directory\Admin;
 use WhoIsWho\Core\Platform\Admin\ActionGuard;
 use WhoIsWho\Core\Platform\Admin\Request;
 use WhoIsWho\Core\Platform\Admin\Ui\ListTable;
+use WhoIsWho\Core\Import\Scan\ScanBlock;
 use WhoIsWho\Core\Review\Admin\BulkUnpublishPanel;
+use WhoIsWho\Core\Review\Admin\Labels;
+use WhoIsWho\Core\Review\Admin\PublishDraft;
 
 /**
  * Profiles table.
@@ -151,7 +154,11 @@ final class ProfilesTable extends ListTable {
 			case 'state':
 				$state = (string) $item['state'];
 				$tone  = 0 === strpos( $state, 'published_' ) ? 'success' : ( in_array( $state, array( 'unpublished', 'rejected', 'removed_suppressed' ), true ) ? 'danger' : 'neutral' );
-				return self::pill( $state, $tone );
+				$out   = self::pill( Labels::state( $state ), $tone );
+				if ( ScanBlock::is_blocked( $id ) ) {
+					$out .= ' ' . self::pill( __( 'Flagged text', 'whoiswho' ), 'warning' );
+				}
+				return $out;
 			case 'visitor':
 				$http = (int) $item['visitor_http'];
 				return self::pill( (string) $item['visitor'] . ' (' . $http . ')', 200 === $http ? 'success' : ( 410 === $http ? 'danger' : 'neutral' ) );
@@ -162,7 +169,7 @@ final class ProfilesTable extends ListTable {
 			case 'source':
 			case 'batch':
 				return esc_html( (string) $item[ $column ] );
-		}
+		}//end switch
 		return '';
 	}
 
@@ -188,6 +195,14 @@ final class ProfilesTable extends ListTable {
 				'capability' => ProfilesScreen::CAPABILITY,
 			);
 		}
+		if ( in_array( (string) $item['state'], PublishDraft::FROM, true ) ) {
+			$flagged            = ScanBlock::is_blocked( $id );
+			$actions['publish'] = array(
+				'label'      => $flagged ? __( 'Publish (text was flagged: check it first)', 'whoiswho' ) : __( 'Publish', 'whoiswho' ),
+				'url'        => add_query_arg( 'back_state', (string) ( $this->filters['state'] ?? '' ), PublishDraft::url( $id, $flagged ) ),
+				'capability' => PublishDraft::CAPABILITY,
+			);
+		}
 		if ( $public && has_action( 'admin_post_' . ProfilesScreen::UNPUBLISH_ACT ) ) {
 			$actions['unpublish'] = array(
 				'label'       => __( 'Unpublish', 'whoiswho' ),
@@ -211,6 +226,13 @@ final class ProfilesTable extends ListTable {
 	 */
 	protected function bulk_action_definitions(): array {
 		return array(
+			'publish'   => array(
+				'label'      => __( 'Publish selected', 'whoiswho' ),
+				'capability' => PublishDraft::CAPABILITY,
+				/* translators: %d: number of profiles published. */
+				'done'       => __( '%d published', 'whoiswho' ),
+				'handler'    => static fn ( int $id ) => PublishDraft::bulk_one( $id ),
+			),
 			'unpublish' => array(
 				'label'       => __( 'Unpublish selected', 'whoiswho' ),
 				'capability'  => ProfilesScreen::UNPUBLISH_CAP,

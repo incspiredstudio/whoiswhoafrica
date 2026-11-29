@@ -35,7 +35,7 @@ final class ReviewQueueScreen {
 	public static function register( ?ScreenRegistry $registry = null ): void {
 		( $registry ?? ScreenRegistry::shared() )->register(
 			self::SCREEN,
-			__( 'Review queue', 'whoiswho' ),
+			__( 'Pending changes', 'whoiswho' ),
 			self::CAPABILITY,
 			static function (): void {
 				( new self() )->render();
@@ -147,9 +147,9 @@ final class ReviewQueueScreen {
 			wp_die( esc_html__( 'You are not allowed to see this page.', 'whoiswho' ), '', array( 'response' => 403 ) );
 		}
 		$total = (int) ( new ReviewQueue() )->items( 1, 1 )['total'];
-		$out   = '<div class="wrap wiw-staff"><h1>' . esc_html__( 'Review queue', 'whoiswho' ) . '</h1>';
+		$out   = '<div class="wrap wiw-staff"><h1>' . esc_html__( 'Pending changes', 'whoiswho' ) . '</h1>';
 		/* translators: %d: number of items. */
-		$out .= '<p class="wiw-lead">' . esc_html( sprintf( _n( '%d item to review', '%d items to review', $total, 'whoiswho' ), $total ) ) . '</p>';
+		$out .= '<p class="wiw-lead">' . esc_html( sprintf( _n( '%d change waiting for approval', '%d changes waiting for approval', $total, 'whoiswho' ), $total ) ) . ' ' . esc_html__( 'Edits sent in by profile owners, and source updates to live profiles. Draft profiles are in Directory > Profiles, under Drafts.', 'whoiswho' ) . '</p>';
 		$out .= ( new ReviewMetrics() )->html();
 		return $out . ( new ReviewQueueTable() )->html( $request ) . '</div>';
 	}

@@ -68,6 +68,32 @@ final class ReviewService {
 	}
 
 	/**
+	 * Publish a draft (or an unpublished or review-pending profile) from the Profiles list, like a post (D-076, owner 2026-11-29):
+	 * it goes to Published and reviewed with the acting user as reviewer. Unlike approve(), the person who imported it may publish
+	 * it. A profile the free-text scan flagged is published only with a reason, which clears the flag (ScanBlock audits it).
+	 *
+	 * @param int    $profile_id   Profile.
+	 * @param int    $actor_id     Acting user.
+	 * @param string $clear_reason Why a flagged profile may be published; empty refuses a flagged one.
+	 * @throws StateException When refused.
+	 */
+	public function publish( int $profile_id, int $actor_id, string $clear_reason = '' ): void {
+		$this->require_cap( $actor_id, 'wiw_review_records' );
+		$row = $this->row( $profile_id );
+		if ( ! in_array( (string) $row['pub_state'], array( PubState::IMPORTED_NOT_PUBLIC, PubState::PUBLISHED_PENDING, PubState::UNPUBLISHED ), true ) ) {
+			throw StateException::refuse( 'Only a draft, a review-pending or an unpublished profile can be published.' );
+		}
+		if ( ScanBlock::is_blocked( $profile_id ) ) {
+			if ( '' === trim( $clear_reason ) ) {
+				throw StateException::refuse( 'The free-text scan flagged this profile. Publish it on its own, after checking the text.' );
+			}
+			( new ScanBlock() )->clear( $profile_id, $actor_id, $clear_reason );
+		}
+		$this->machine->transition( $profile_id, PubState::PUBLISHED_REVIEWED, 'Published from the Profiles list', $actor_id );
+		( new DecisionLog() )->record( $profile_id, $actor_id, DecisionLog::APPROVED, '', self::waited( $row ) );
+	}
+
+	/**
 	 * Reject with a reason. A profile that was live (pending review) goes to Unpublished so it answers 410; one that was never
 	 * public goes to Rejected.
 	 *

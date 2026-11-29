@@ -31,6 +31,7 @@ final class Module implements ModuleInterface {
 		Admin\ReviewQueueScreen::hooks();
 		Bulk\BulkUnpublish::for_site()->register();
 		Admin\BulkUnpublishPanel::hooks();
+		Admin\PublishDraft::hooks();
 		Admin\DuplicatesScreen::hooks();
 		Admin\ReviewItemScreen::hooks();
 	}
