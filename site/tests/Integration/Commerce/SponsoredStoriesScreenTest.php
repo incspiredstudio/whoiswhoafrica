@@ -153,6 +153,19 @@ final class SponsoredStoriesScreenTest extends WpTestCase {
 			)
 		);
 		$this->assertSame( array(), ( new ArrangementRepository() )->all() );
+		$this->assertSame( array(), ( new CustomerRepository() )->search( 'Obi Holdings' ), 'a refused deal saves no customer' );
+		$this->assertStringContainsString(
+			'email',
+			$this->post(
+				array(
+					'op'             => 'create',
+					'customer_mode'  => 'new',
+					'customer_name'  => 'Bad Email Ltd',
+					'customer_email' => 'not-an-email',
+					'amount'         => '1000',
+				)
+			)
+		);
 		$this->assertSame(
 			'Sponsored story deal created. Next: choose the story.',
 			$this->post(

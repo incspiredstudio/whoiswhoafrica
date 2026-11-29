@@ -64,6 +64,7 @@ final class SponsoredStoriesScreen {
 	 * Register the screen and the action, in the admin only.
 	 */
 	public static function hooks(): void {
+		add_action( 'admin_enqueue_scripts', array( self::class, 'enqueue' ) );
 		add_action(
 			'init',
 			static function (): void {
@@ -129,6 +130,17 @@ final class SponsoredStoriesScreen {
 	}
 
 	/**
+	 * The New sponsored story page's script: Existing customer or New customer shows only that block.
+	 *
+	 * @param string $hook Hook suffix.
+	 */
+	public static function enqueue( $hook ): void {
+		if ( str_ends_with( (string) $hook, '_page_' . self::NEW_SCREEN ) ) {
+			wp_enqueue_script( 'wiw-new-deal', plugins_url( 'assets/admin/commerce/new-deal.js', WIW_CORE_FILE ), array(), WIW_CORE_VERSION, true );
+		}
+	}
+
+	/**
 	 * Whole naira with up to two decimals to minor units, without floating point.
 	 *
 	 * @param string $text For example 500000 or 500000.50.
@@ -155,13 +167,12 @@ final class SponsoredStoriesScreen {
 		try {
 			switch ( $op ) {
 				case 'create':
-					$customer = $request->int( 'customer_id' );
-					if ( $customer < 1 && '' !== $request->string( 'customer_name' ) ) {
-						$customer = ( new CustomerService( new CustomerRepository(), AuditLogger::for_site() ) )->create( array( 'name' => $request->string( 'customer_name' ) ) );
-					}
+					// The amount is checked before a new customer is saved, so a refused deal leaves no stray customer.
+					$amount          = self::minor_from_naira( $request->string( 'amount' ) );
+					$customer        = $this->customer_from( $request );
 					$fields          = array(
 						'customer_id'  => $customer,
-						'amount_minor' => self::minor_from_naira( $request->string( 'amount' ) ),
+						'amount_minor' => $amount,
 						'currency'     => '' === $request->string( 'currency' ) ? Money::DEFAULT_CURRENCY : $request->string( 'currency' ),
 						'notes'        => $request->text( 'notes' ),
 					);
@@ -191,6 +202,39 @@ final class SponsoredStoriesScreen {
 			return $refusal->getMessage();
 		}//end try
 		return 'Nothing was changed.';
+	}
+
+	/**
+	 * The sponsor of a new deal: the chosen existing customer, or a new customer made from the New customer fields (name required,
+	 * a contact email checked when given). The deal is refused without one.
+	 *
+	 * @param Request $request Request.
+	 * @throws \DomainException When no customer is chosen or the new customer's details are not valid.
+	 */
+	private function customer_from( Request $request ): int {
+		$new = 'new' === $request->string( 'customer_mode' ) || ( '' === $request->string( 'customer_mode' ) && '' !== $request->string( 'customer_name' ) );
+		if ( ! $new ) {
+			if ( $request->int( 'customer_id' ) < 1 ) {
+				throw new \DomainException( 'Choose the customer, or choose New customer and give their details.' );
+			}
+			return $request->int( 'customer_id' );
+		}
+		$name  = trim( $request->string( 'customer_name' ) );
+		$email = trim( $request->string( 'customer_email' ) );
+		if ( '' === $name ) {
+			throw new \DomainException( 'Give the new customer a name.' );
+		}
+		if ( '' !== $email && ! is_email( $email ) ) {
+			throw new \DomainException( 'The customer contact email is not a valid email address.' );
+		}
+		return ( new CustomerService( new CustomerRepository(), AuditLogger::for_site() ) )->create(
+			array(
+				'name'          => $name,
+				'contact_email' => $email,
+				'contact_phone' => trim( $request->string( 'customer_phone' ) ),
+				'notes'         => $request->text( 'customer_notes' ),
+			)
+		);
 	}
 
 	/**
@@ -497,9 +541,36 @@ final class SponsoredStoriesScreen {
 		}
 		$hidden = '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '" /><input type="hidden" name="op" value="create" />'
 			. '<input type="hidden" name="_wpnonce" value="' . esc_attr( ActionGuard::nonce_for( self::ACTION ) ) . '" />';
-		$deal   = '<div class="wiw-field-grid">'
-			. Form::select( 'customer_id', __( 'Existing customer', 'whoiswho' ), $customers, '0', array( 'searchable' => count( $customers ) > 10 ) )
-			. Form::text( 'customer_name', __( 'or add a new customer', 'whoiswho' ), '', array( 'maxlength' => 190 ) )
+		$has    = count( $customers ) > 1;
+		$mode   = '<fieldset class="wiw-field wiw-customer-mode"><legend>' . esc_html__( 'Customer *', 'whoiswho' ) . '</legend>'
+			. '<label class="wiw-choice"><input type="radio" name="customer_mode" value="existing" data-wiw-customer-mode="1"' . ( $has ? ' checked="checked"' : ' disabled="disabled"' ) . ' /> ' . esc_html__( 'Existing customer', 'whoiswho' ) . '</label> '
+			. '<label class="wiw-choice"><input type="radio" name="customer_mode" value="new" data-wiw-customer-mode="1"' . ( $has ? '' : ' checked="checked"' ) . ' /> ' . esc_html__( 'New customer', 'whoiswho' ) . '</label>'
+			. ( $has ? '' : '<p class="wiw-help">' . esc_html__( 'There are no customers yet, so this deal adds one.', 'whoiswho' ) . '</p>' )
+			. '</fieldset>';
+		$pick   = '<div data-wiw-customer-block="existing">' . Form::select( 'customer_id', __( 'Choose the customer', 'whoiswho' ), $customers, '0', array( 'searchable' => count( $customers ) > 10 ) ) . '</div>';
+		$create = '<div data-wiw-customer-block="new">' . Form::section(
+			__( 'New customer', 'whoiswho' ),
+			'<div class="wiw-field-grid">'
+			. Form::text(
+				'customer_name',
+				__( 'Name *', 'whoiswho' ),
+				'',
+				array(
+					'maxlength' => 190,
+					'help'      => __( 'The company or person paying for the sponsorship.', 'whoiswho' ),
+				)
+			)
+			. Form::email( 'customer_email', __( 'Contact email', 'whoiswho' ), '', array( 'attrs' => array( 'maxlength' => '190' ) ) )
+			. Form::text( 'customer_phone', __( 'Contact phone', 'whoiswho' ), '', array( 'maxlength' => 40 ) )
+			. '</div>'
+			. Form::textarea( 'customer_notes', __( 'Notes about the customer (staff only)', 'whoiswho' ), '', array( 'rows' => 2 ) ),
+			array(
+				'level'       => 3,
+				'class'       => 'wiw-card--inset',
+				'description' => __( 'Saved to Commercial > Customers, where you can add more later.', 'whoiswho' ),
+			)
+		) . '</div>';
+		$deal   = $mode . $pick . $create . '<div class="wiw-field-grid">'
 			. Form::text(
 				'amount',
 				__( 'Amount agreed', 'whoiswho' ),

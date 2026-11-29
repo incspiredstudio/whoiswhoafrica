@@ -39,7 +39,7 @@ Status is computed from the deal, never typed. A live or scheduled deal with no 
 
 | Step | What staff do | Who |
 |---|---|---|
-| 1. Deal agreed | Add the deal: pick the sponsor customer (or add a new one on the spot), the agreed amount and currency, and a note | Administrator |
+| 1. Deal agreed | Add the deal: choose **Existing customer** (pick one) or **New customer** (name, contact email, contact phone and notes, saved to Commercial > Customers), then the agreed amount and currency, and a note. A refused deal saves no customer | Administrator |
 | 2. Payment received | Record the method, reference, date received and the named admin who confirmed it. Optional at creation | Administrator |
 | 3. Story ready | Choose an existing story, or use "Create the story", which opens the Stories screen with the deal noted and links the new story to the deal when saved. A draft story can be chosen but must be published before step 4 | Editor, Administrator |
 | 4. Placement | Choose Home, Stories or Both, and a start and end date. "End now" stops a slot early; "Schedule again" books a new one after it ended | Editor, Administrator |
