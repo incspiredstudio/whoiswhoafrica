@@ -48,15 +48,22 @@ test.describe("sponsored story journey", () => {
   }) => {
     await loginAs(page, baseURL as string, "admin");
     await page.goto(SCREEN());
+    // New sponsored story is its own page (owner, 2026-11-29).
+    await page.getByRole("link", { name: "New sponsored story" }).click();
+    await expect(page).toHaveURL(/page=wiw-sponsored-new/);
     await page.locator("input[name=customer_name]").fill(SPONSOR);
     await page.locator("input[name=amount]").fill("500000");
     await page.locator("input[name=method]").fill("Bank transfer");
     await page.locator("input[name=reference]").fill("E2E-REF-1");
     await page.locator("input[name=received_on]").fill(iso(0));
     await Promise.all([
-      page.waitForURL(/wiw-sponsored-stories/, { timeout: 60_000 }),
+      page.waitForURL(/wiw-sponsored-deal/, { timeout: 60_000 }),
       page.getByRole("button", { name: "Create deal" }).click(),
     ]);
+    // The deal page walks the remaining steps.
+    await expect(page.getByRole("heading", { name: "3. Story ready" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "4. Placement" })).toBeVisible();
+    await page.goto(SCREEN());
     const row = page.locator("tr", { hasText: SPONSOR });
     await expect(row).toBeVisible();
     await expect(row).toContainText(/500,000/);

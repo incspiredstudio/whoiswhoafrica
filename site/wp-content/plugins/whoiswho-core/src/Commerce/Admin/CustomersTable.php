@@ -75,7 +75,6 @@ final class CustomersTable extends ListTable {
 		return array(
 			'name'        => __( 'Name', 'whoiswho' ),
 			'external_id' => __( 'External ID', 'whoiswho' ),
-			'segment'     => __( 'Segment', 'whoiswho' ),
 		);
 	}
 
@@ -163,8 +162,6 @@ final class CustomersTable extends ListTable {
 				return '<a class="row-title" href="' . esc_url( self::edit_url( (int) $item['id'] ) ) . '">' . esc_html( (string) $item['name'] ) . '</a>';
 			case 'external_id':
 				return '<code>' . esc_html( (string) $item['external_id'] ) . '</code>';
-			case 'segment':
-				return esc_html( (string) $item['segment'] );
 		}
 		return '';
 	}

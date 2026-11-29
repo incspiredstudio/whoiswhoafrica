@@ -8,7 +8,7 @@ How the team runs a sponsored story from an offline deal to a live labelled slot
 |---|---|---|---|
 | Add a deal, change the agreed amount, record the payment | Sponsored stories | `wiw_manage_register` (fixed) | Administrator |
 | Choose the story, schedule or end the labelled slot | Sponsored stories | `wiw_set_sponsored` | Editor, Administrator |
-| Keep sponsor customers | Customers | `wiw_manage_register` (fixed) | Administrator |
+| Keep sponsor customers | Commercial > Customers (moved from Audience, 2026-11-29) | `wiw_manage_register` (fixed) | Administrator |
 | Revenue and sprint tiles | Dashboard | `wiw_view_dashboard_commercial` | Administrator |
 | Set the sprint targets | Sprint thresholds (removed 2026-11-29, D-077) | `wiw_manage_register` (fixed) | Administrator |
 | Export deals | WordPress list-table export (not drawn in the prototype) | `wiw_export_data` | Administrator |
@@ -44,7 +44,16 @@ Status is computed from the deal, never typed. A live or scheduled deal with no 
 | 3. Story ready | Choose an existing story, or use "Create the story", which opens the Stories screen with the deal noted and links the new story to the deal when saved. A draft story can be chosen but must be published before step 4 | Editor, Administrator |
 | 4. Placement | Choose Home, Stories or Both, and a start and end date. "End now" stops a slot early; "Schedule again" books a new one after it ended | Editor, Administrator |
 
-A **New sponsored story** button opens one page that covers steps 1 and 2 together, so an Administrator can record a paid deal in one go.
+A **New sponsored story** button opens its own page that covers steps 1 and 2 together, so an Administrator can record a paid deal in one go (owner, 2026-11-29). Saving opens the deal's own page.
+
+### The deal page (2026-11-29)
+
+Each deal has one page (open it from the sponsor's name or the **Open** row action) that walks the four steps as cards:
+
+1. **Deal agreed:** sponsor and amount (Administrator), and **Cancel this deal**.
+2. **Payment received** (Administrator): what is recorded, or the form to record it.
+3. **Story ready:** the chosen story with its state and an Edit link; a picker of your stories, newest first (a draft can be chosen); **Use this story**; and **Write a new story**, which opens the editor in a new tab: save it, come back, reload and choose it.
+4. **Placement:** each slot with its dates and state (scheduled, live now, ended) and **End now**; then **Where** (Home, Stories or Both), **Starts** and **Ends**, and **Schedule the slot** (or **Schedule again**). It needs a published story.
 
 ### The slot
 
@@ -64,7 +73,7 @@ The only settings screen in the product. It is shown only while the **Sprint tra
 
 ## Customers
 
-A customer record holds an external ID, name, segment and contact. Enquiries arrive on the Enquiries screen as type Enquiry; when a deal is agreed, an Administrator creates the sponsor as a customer, either on the Customers screen or from New sponsored story. Customers have stable external IDs and change timestamps so a CaromHQ link can be added later (REQ-205).
+A customer record holds an external ID, name and contact. The Segment field was removed from the form and the list on 2026-11-29 (a stored value is kept). Customers are under Commercial, next to Sponsored stories. Enquiries arrive on the Enquiries screen as type Enquiry; when a deal is agreed, an Administrator creates the sponsor as a customer, either on the Customers screen or from New sponsored story. Customers have stable external IDs and change timestamps so a CaromHQ link can be added later (REQ-205).
 
 ## Sponsor records for the Awards page
 
